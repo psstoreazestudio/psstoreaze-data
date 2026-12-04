@@ -71,7 +71,7 @@ def pick(html, title):
     # on the page are used (GTA V and GTA Online on PS5 are one app, PPSA01721_00) — never those of another game.
     # Returns (pid, name, voice, screen) or ("", name, {}, {}) when the game is there but has no languages yet (pre-orders).
     P = objs(html); best = None; named = []
-    m = re.search(r"<title>([^<|]+)", html); ptitle = (m.group(1).strip() if m else "")
+    m = re.search(r"<title[^>]*>([^<|]+)", html); ptitle = (m.group(1).strip() if m else "")
     langful = [(pid, o) for pid, o in P.items() if plat(o, "spoken") or plat(o, "screen")]
     for pid, o in P.items():
         nm = o.get("invariantName") or o.get("name") or ""
