@@ -182,6 +182,9 @@ def main():
     items = [("v", g) for g in V.get("games", [])]
     for sec in S.get("secs", []):
         if sec.get("k") in ("pre", "new", "custom", "cat", "ask") and not sec.get("auto"): items += [("s", it) for it in sec.get("items", [])]
+    # 10.50.5 his own ready posters in Endirim / PS Plus endirim (site.extra) get the language support too
+    for k in ("games", "plussale"):
+        items += [("s", it) for it in ((S.get("extra") or {}).get(k) or []) if isinstance(it, dict)]
     cache, n, miss = {}, 0, []
     for kind, it in items:
         t = it.get("t") or ""
