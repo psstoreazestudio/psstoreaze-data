@@ -107,7 +107,7 @@ def main():
     V = json.load(open(vp, encoding="utf-8")); S = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
     items = [("v", g) for g in V.get("games", [])]
     for sec in S.get("secs", []):
-        if sec.get("k") in ("pre", "new", "custom") and not sec.get("auto"): items += [("s", it) for it in sec.get("items", [])]
+        if sec.get("k") in ("pre", "new", "custom", "cat", "ask") and not sec.get("auto"): items += [("s", it) for it in sec.get("items", [])]
     cache, n, miss = {}, 0, []
     for kind, it in items:
         t = it.get("t") or ""
