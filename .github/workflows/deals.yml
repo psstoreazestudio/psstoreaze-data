@@ -1,0 +1,21 @@
+# 10.49 the PS Store sale list (TR + UKR) for the app's "📥 PS Store" section, 4 times a day
+name: deals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+permissions:
+  contents: write
+concurrency: { group: deals, cancel-in-progress: false }
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/deals.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/deals.json
+          git diff --cached --quiet && exit 0
+          git commit -m "deals: PS Store endirimləri"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
