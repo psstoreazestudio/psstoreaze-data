@@ -1,9 +1,11 @@
-# 10.49 PS Store sale list for the app's "📥 PS Store" section: every game on sale in the Turkish (tr-TR) and Ukrainian (uk-UA)
-# store (name, PS4 / PS5, discount, official cover), joined into one list → pub/deals.json. Store PRICES are not kept on purpose
-# (he writes his own prices). Run by .github/workflows/deals.yml.
-import json, os, time, urllib.request, urllib.parse, hashlib
+# 10.49.1 PS Store sale list for the app's "📥 PS Store" section: the stores' own "all deals" category (~4700 items) in the Turkish
+# store read in ENGLISH (en-TR, his wish) and the Ukrainian store (uk-UA); only games, game bundles and game editions
+# (FULL_GAME / GAME_BUNDLE / PREMIUM_EDITION — no DLC, maps, add-ons, currency); name, PS4 / PS5, cover, discount, the store's old
+# and sale price (he asked to see them at the real rate) → pub/deals.json. Run by .github/workflows/deals.yml.
+import json, os, re, time, urllib.request, urllib.parse, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HS = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35'; CAT = '803cee19-e5a1-4d59-a463-0b6b2701bf7c'
+HS = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35'; CAT = '3f772501-f6f8-49b7-abac-874a88ca4897'
+KEEP = ('FULL_GAME', 'GAME_BUNDLE', 'PREMIUM_EDITION')
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "content-type": "application/json"}
 def page(loc, off):
     var = {"id": CAT, "pageArgs": {"size": 24, "offset": off}, "sortBy": {"name": "sales30", "isAscending": False}, "filterBy": [], "facetOptions": []}
@@ -12,6 +14,13 @@ def page(loc, off):
         try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **{"x-psn-store-locale-override": loc})), timeout=30).read())['data']['categoryGridRetrieve']
         except Exception as e: time.sleep(2 + 3 * k)
     return None
+def num(t):
+    # '5.499,00 TL' / 'UAH 3 999,00' → 5499.0 / 3999.0
+    t = re.sub(r'[^\d,.]', '', str(t or ''))
+    if not t: return 0
+    t = t.replace('.', '').replace(',', '.') if ',' in t else t.replace('.', '') if re.search(r'\.\d{3}$', t) else t
+    try: return round(float(t), 2)
+    except Exception: return 0
 def cover(p):
     M = p.get('media') or []
     for role in ('MASTER', 'GAMEHUB_COVER_ART', 'PORTRAIT_BANNER', 'FOUR_BY_THREE_BANNER'):
@@ -26,8 +35,8 @@ def store(loc):
         total = (g.get('pageInfo') or {}).get('totalCount') or 0
         for p in g.get('products') or []:
             pr = p.get('price') or {}
-            if not pr.get('discountText') or pr.get('isFree'): continue
-            out.append({'id': p.get('id'), 'n': p.get('name') or '', 'pf': [x for x in (p.get('platforms') or []) if x in ('PS4', 'PS5')], 'd': pr['discountText'].replace('%', '').replace('-', '−') + '%', 'img': cover(p), 'c': p.get('storeDisplayClassification') or '', 'ps': bool(pr.get('isTiedToSubscription'))})
+            if not pr.get('discountText') or pr.get('isFree') or p.get('storeDisplayClassification') not in KEEP: continue
+            out.append({'id': p.get('id'), 'n': p.get('name') or '', 'pf': [x for x in (p.get('platforms') or []) if x in ('PS4', 'PS5')], 'd': pr['discountText'].replace('%', '').replace('-', '−') + '%', 'img': cover(p), 'c': p.get('storeDisplayClassification') or '', 'ps': bool(pr.get('isTiedToSubscription')), 'b': num(pr.get('basePrice')), 'p': num(pr.get('discountedPrice'))})
         off += 24; time.sleep(0.25)
     return out, total
 import re
@@ -37,14 +46,15 @@ def clean(n):
     n = re.sub(r'\s*[\(\[]\s*(PS4|PS5|PlayStation\s*[45]?)[^\)\]]*[\)\]]\s*$', '', n, flags=re.I)
     n = re.sub(r'\s*[-–—:]?\s*(PS4\s*(&|ve|та|and|и|/|\+)\s*PS5|PS5\s*(&|ve|та|and|и|/|\+)\s*PS4|PS4|PS5)\s*$', '', n, flags=re.I)
     return re.sub(r'\s{2,}', ' ', n).strip(' -–—:')
-tr, ttr = store('tr-TR'); ua, tua = store('uk-UA')
+tr, ttr = store('en-TR'); ua, tua = store('uk-UA')
 print('tr', len(tr), 'of', ttr, '| ua', len(ua), 'of', tua)
 if len(tr) + len(ua) < 20: raise SystemExit('too few, keeping the old list')
 A = {}
 for k, src in (('tr', tr), ('ua', ua)):
     for x in src:
         a = A.setdefault(x['id'], {'id': x['id'], 'n': x['n'], 'pf': x['pf'], 'img': x['img'], 'c': x['c'], 'tr': '', 'ua': '', 'o': len(A)})
-        a[k] = ('PS+ ' if x['ps'] else '') + x['d']
+        a[k] = {'d': x['d'], 'b': x['b'], 'p': x['p']}
+        if x['ps']: a[k]['ps'] = 1
         if k == 'ua': a['nua'] = x['n']
         if k == 'tr': a['ntr'] = x['n']
         if not a['img']: a['img'] = x['img']
@@ -52,8 +62,8 @@ for k, src in (('tr', tr), ('ua', ua)):
 items = sorted(A.values(), key=lambda a: a['o'])
 for a in items:
     a.pop('o', None); nua, ntr = a.pop('nua', ''), a.pop('ntr', '')
-    # the Ukrainian store mostly uses the English name; when it is in Cyrillic the Turkish one is taken; platform words and ™ are cut
-    a['n'] = clean(nua if nua and not CYR.search(nua) else (ntr or nua))
+    # the English name from the Turkish store (en-TR); a Ukraine-only game keeps its Ukrainian-store name; platform words and ™ are cut
+    a['n'] = clean(ntr or nua)
 body = {'items': items}
 p = os.path.join(ROOT, 'pub/deals.json')
 old = json.load(open(p)) if os.path.exists(p) else {}
