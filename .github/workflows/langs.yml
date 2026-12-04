@@ -1,0 +1,34 @@
+# 10.38 Dil dəstəyi: fills "lg" (voice / screen languages per region TR = tr-tr, UKR = uk-ua) for site games from the official
+# playstation.com game pages. Runs twice a day, after every data push from the phone, and by hand. Never guesses (tools/langs.py).
+name: langs
+on:
+  schedule:
+    - cron: "23 3,15 * * *"
+  workflow_dispatch:
+  push:
+    paths: ["pub/vitrin.json", "pub/site.json"]
+permissions:
+  contents: write
+concurrency:
+  group: langs
+  cancel-in-progress: false
+jobs:
+  langs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: fill languages
+        run: |
+          git config user.name "psstoreazestudio"; git config user.email "psstoreazestudio@users.noreply.github.com"
+          MISS=""; [ "${{ github.event_name }}" = "schedule" ] && MISS="--miss"
+          for i in 1 2 3; do
+            git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+            python3 tools/langs.py pub $MISS | tail -60
+            git diff --quiet -- pub && { echo "no change"; exit 0; }
+            git add pub/vitrin.json pub/site.json
+            git commit -q -m "dil dəstəyi: playstation.com (TR / UKR)"
+            git push -q origin HEAD:main && exit 0
+            echo "push failed (phone wrote meanwhile), retry $i"; sleep 20
+          done
+          exit 1
