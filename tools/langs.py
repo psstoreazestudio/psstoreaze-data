@@ -13,25 +13,30 @@ def norm(t):
     t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower(); return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9&' ]+", " ", t)).strip()
 ROM = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10", "xi": "11", "xii": "12", "xiii": "13", "xiv": "14", "xv": "15", "xvi": "16"}
 def clean(t): return re.sub(r"\(\s*\d+\s*oyun\s*\)", " ", str(t), flags=re.I)
+ALIAS = {"grand theft auto online": "grand-theft-auto-v"}  # GTA Online lives on the GTA V page
 def slugs(title):
     t = norm(clean(title)); out = []
     base = re.sub(r"\s+", " ", re.sub(ED, " ", t)).strip(" -&")
-    dig = " ".join(ROM.get(w, w) for w in base.split())
-    for s in [base, t, dig]:
-        s = re.sub(r"'", "", s); s = re.sub(r"&", "and", s); s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
-        if s and s not in out: out.append(s)
-    w = base.split()
+    if base in ALIAS: out.append(ALIAS[base])
+    cand = [base, t]; w = base.split()
     for k in (1, 2):
-        if len(w) - k >= 2:
-            s = re.sub(r"[^a-z0-9]+", "-", " ".join(w[:-k]).replace("'", "")).strip("-")
-            if s not in out: out.append(s)
-    return out
+        if len(w) - k >= 1: cand.append(" ".join(w[:-k]))
+    for c in cand:
+        for v in (c, " ".join(ROM.get(x, x) for x in c.split())):
+            s = re.sub(r"'", "", v); s = re.sub(r"&", "and", s); s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+            if s and s not in out and (len(s) > 4 or s == base.replace(" ", "-")): out.append(s)
+    return out[:8]
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r: return r.status, r.read().decode("utf-8", "ignore")
-    except urllib.error.HTTPError as e: return e.code, ""
-    except Exception: return 0, ""
+    # 404 = no such page; anything else that failed (rate limit, network) is tried again
+    for k in range(3):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: return r.status, r.read().decode("utf-8", "ignore")
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return 404, ""
+        except Exception: pass
+        time.sleep(2 + 3 * k)
+    return 0, ""
 def objs(html):
     # every apollo "Product:<id>": {...} object on the page, merged per id (the page keeps several caches)
     P = {}
@@ -63,10 +68,15 @@ def tid(pid):
 def pick(html, title):
     # the product whose English (invariant) name is the same game as the title, with languages on it; when that product
     # carries no languages itself (e.g. GTA V's PS4 & PS5 bundle), the languages of another product of the SAME application
-    # on the page are used (GTA V and GTA Online on PS5 are one app, PPSA01721_00) — never those of another game
+    # on the page are used (GTA V and GTA Online on PS5 are one app, PPSA01721_00) — never those of another game.
+    # Returns (pid, name, voice, screen) or ("", name, {}, {}) when the game is there but has no languages yet (pre-orders).
     P = objs(html); best = None; named = []
+    m = re.search(r"<title>([^<|]+)", html); ptitle = (m.group(1).strip() if m else "")
+    langful = [(pid, o) for pid, o in P.items() if plat(o, "spoken") or plat(o, "screen")]
     for pid, o in P.items():
-        nm = o.get("invariantName") or ""
+        nm = o.get("invariantName") or o.get("name") or ""
+        # older pages carry no product names: a page with ONE product with languages is named by its own <title>
+        if not nm and len(langful) == 1 and langful[0][0] == pid: nm = ptitle
         if not nm or not close(nm, title): continue
         named.append((pid, nm)); v, s = plat(o, "spoken"), plat(o, "screen")
         if v or s:
@@ -80,6 +90,7 @@ def pick(html, title):
             if qid != pid and tid(qid) == t:
                 v, s = plat(o, "spoken"), plat(o, "screen")
                 if v or s: return (pid + " (" + qid + ")", nm, v, s)
+    if named: return ("", named[0][1], {}, {})
     return None
 STOP = {"the", "of", "and", "a", "s", "&"}
 def toks(t): return {ROM.get(w, w) for w in norm(re.sub(ED, " ", norm(clean(t)))).replace("'", " ").split()} - STOP
@@ -88,20 +99,20 @@ def close(name, title):
     a, b = toks(name), toks(title)
     return bool(a) and a == b
 def lookup(title, cache):
-    for sl in slugs(title):
-        key = sl + "|" + title
-        if key in cache: return cache[key]
-        res = {}; src = ""
-        for r, loc in LOC.items():
-            code, html = get("https://www.playstation.com/%s/games/%s/" % (loc, sl)); time.sleep(0.6)
-            if code != 200 or "LanguagesByPlatform" not in html: res = None; break
-            p = pick(html, title)
-            if not p: res = None; break
-            pid, nm, v, s = p; src = src or (sl + " · " + pid)
-            res[r] = {"v4": v.get("PS4", []), "s4": s.get("PS4", []), "v5": v.get("PS5", []), "s5": s.get("PS5", [])}
-        cache[key] = (src, res) if res else None
-        if res: return cache[key]
-    return None
+    # each region on its own: TR from tr-tr, UKR from uk-ua; a region whose page lacks the game simply has no entry
+    res, src, pend = {}, "", False
+    for r, loc in LOC.items():
+        for sl in slugs(title):
+            key = loc + "|" + sl + "|" + title
+            if key not in cache:
+                code, html = get("https://www.playstation.com/%s/games/%s/" % (loc, sl)); time.sleep(0.5)
+                cache[key] = pick(html, title) if code == 200 and html else None
+            p = cache[key]
+            if not p: continue
+            pid, nm, v, s = p
+            if not pid: pend = True; continue
+            res[r] = {"v4": v.get("PS4", []), "s4": s.get("PS4", []), "v5": v.get("PS5", []), "s5": s.get("PS5", [])}; src = src or (sl + " · " + pid); break
+    return (src, res, pend)
 def main():
     vp, sp = os.path.join(PUB, "vitrin.json"), os.path.join(PUB, "site.json")
     V = json.load(open(vp, encoding="utf-8")); S = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
@@ -111,9 +122,13 @@ def main():
     cache, n, miss = {}, 0, []
     for kind, it in items:
         t = it.get("t") or ""
-        if not t or it.get("lg") or (it.get("lgx", 0) >= 14): continue
-        r = lookup(t, cache)
-        if r: it["lg"] = r[1]; it["lgs"] = r[0]; it.pop("lgx", None); n += 1; print("OK ", t, "->", r[0], json.dumps(r[1], ensure_ascii=False))
+        if not t or it.get("lg") or (it.get("lgx", 0) >= 14 and not it.get("lgp")): continue
+        src, res, pend = lookup(t, cache)
+        if res: it["lg"] = res; it["lgs"] = src; it.pop("lgx", None); it.pop("lgp", None); n += 1; print("OK ", t, "->", src, json.dumps(res, ensure_ascii=False)[:160])
+        elif pend:
+            # the game's page is there but its languages are not published yet (usually a pre-order): keep trying, never give up
+            if not it.get("lgp"): it["lgp"] = 1; n += 1
+            print("WAIT", t)
         else:
             miss.append(t); print("MISS", t, slugs(t)[:3])
             if MISS: it["lgx"] = it.get("lgx", 0) + 1
