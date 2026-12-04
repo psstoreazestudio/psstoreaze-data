@@ -57,17 +57,30 @@ def plat(o, kind):
     for el in o.get(kind + "LanguagesByPlatform") or []:
         if el.get("platform") in ("PS4", "PS5") and el.get(kind + "Languages"): r[el["platform"]] = el[kind + "Languages"]
     return r
+def tid(pid):
+    # the application inside a product id: EP1004-PPSA01721_00-GTAVCROSSGENBUND -> PPSA01721_00 (same app = same languages)
+    m = re.match(r"^[A-Z]{2}\d{4}-([A-Z]{4}\d{5}_\d{2})-", pid); return m.group(1) if m else ""
 def pick(html, title):
-    # the product whose English (invariant) name is the same game as the title, with languages on it
-    best = None
-    for pid, o in objs(html).items():
+    # the product whose English (invariant) name is the same game as the title, with languages on it; when that product
+    # carries no languages itself (e.g. GTA V's PS4 & PS5 bundle), the languages of another product of the SAME application
+    # on the page are used (GTA V and GTA Online on PS5 are one app, PPSA01721_00) — never those of another game
+    P = objs(html); best = None; named = []
+    for pid, o in P.items():
         nm = o.get("invariantName") or ""
         if not nm or not close(nm, title): continue
-        v, s = plat(o, "spoken"), plat(o, "screen")
+        named.append((pid, nm)); v, s = plat(o, "spoken"), plat(o, "screen")
         if v or s:
             best = (pid, nm, v, s)
             if not re.search(r"(bundle|upgrade|demo|trial)", nm, re.I): break
-    return best
+    if best: return best
+    for pid, nm in named:
+        t = tid(pid)
+        if not t: continue
+        for qid, o in P.items():
+            if qid != pid and tid(qid) == t:
+                v, s = plat(o, "spoken"), plat(o, "screen")
+                if v or s: return (pid + " (" + qid + ")", nm, v, s)
+    return None
 STOP = {"the", "of", "and", "a", "s", "&"}
 def toks(t): return {ROM.get(w, w) for w in norm(re.sub(ED, " ", norm(clean(t)))).replace("'", " ").split()} - STOP
 def close(name, title):
