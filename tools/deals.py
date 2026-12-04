@@ -30,6 +30,13 @@ def store(loc):
             out.append({'id': p.get('id'), 'n': p.get('name') or '', 'pf': [x for x in (p.get('platforms') or []) if x in ('PS4', 'PS5')], 'd': pr['discountText'].replace('%', '').replace('-', '−') + '%', 'img': cover(p), 'c': p.get('storeDisplayClassification') or '', 'ps': bool(pr.get('isTiedToSubscription'))})
         off += 24; time.sleep(0.25)
     return out, total
+import re
+CYR = re.compile('[\u0400-\u04FF]')
+def clean(n):
+    n = str(n or '').replace('\xa0', ' ').replace('™', '').replace('®', '').replace('©', '')
+    n = re.sub(r'\s*[\(\[]\s*(PS4|PS5|PlayStation\s*[45]?)[^\)\]]*[\)\]]\s*$', '', n, flags=re.I)
+    n = re.sub(r'\s*[-–—:]?\s*(PS4\s*(&|ve|та|and|и|/|\+)\s*PS5|PS5\s*(&|ve|та|and|и|/|\+)\s*PS4|PS4|PS5)\s*$', '', n, flags=re.I)
+    return re.sub(r'\s{2,}', ' ', n).strip(' -–—:')
 tr, ttr = store('tr-TR'); ua, tua = store('uk-UA')
 print('tr', len(tr), 'of', ttr, '| ua', len(ua), 'of', tua)
 if len(tr) + len(ua) < 20: raise SystemExit('too few, keeping the old list')
@@ -38,12 +45,15 @@ for k, src in (('tr', tr), ('ua', ua)):
     for x in src:
         a = A.setdefault(x['id'], {'id': x['id'], 'n': x['n'], 'pf': x['pf'], 'img': x['img'], 'c': x['c'], 'tr': '', 'ua': '', 'o': len(A)})
         a[k] = ('PS+ ' if x['ps'] else '') + x['d']
-        if k == 'ua': a['n'] = x['n'] or a['n']   # the Ukrainian store mostly uses the English names
-        if k == 'tr' and x['n']: a['ntr'] = x['n']
+        if k == 'ua': a['nua'] = x['n']
+        if k == 'tr': a['ntr'] = x['n']
         if not a['img']: a['img'] = x['img']
         a['pf'] = sorted(set(a['pf']) | set(x['pf']))
 items = sorted(A.values(), key=lambda a: a['o'])
-for a in items: a.pop('o', None)
+for a in items:
+    a.pop('o', None); nua, ntr = a.pop('nua', ''), a.pop('ntr', '')
+    # the Ukrainian store mostly uses the English name; when it is in Cyrillic the Turkish one is taken; platform words and ™ are cut
+    a['n'] = clean(nua if nua and not CYR.search(nua) else (ntr or nua))
 body = {'items': items}
 p = os.path.join(ROOT, 'pub/deals.json')
 old = json.load(open(p)) if os.path.exists(p) else {}
