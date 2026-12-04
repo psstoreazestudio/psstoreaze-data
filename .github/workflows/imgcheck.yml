@@ -1,0 +1,7 @@
+name: imgcheck
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s -o /tmp/a -w "%{http_code} %{content_type} %{size_download}\n" "https://www.psstoreaze.com/api/img?u=https://image.api.playstation.com/vulcan/ap/rnd/202203/1409/oltI7Zc96usbdvhVVXcV1EAi.png" || true; curl -sI "https://www.psstoreaze.com/api/img?u=https://image.api.playstation.com/vulcan/ap/rnd/202203/1409/oltI7Zc96usbdvhVVXcV1EAi.png" | grep -i "access-control" || true
