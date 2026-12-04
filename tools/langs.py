@@ -113,6 +113,69 @@ def lookup(title, cache):
             if not pid: pend = True; continue
             res[r] = {"v4": v.get("PS4", []), "s4": s.get("PS4", []), "v5": v.get("PS5", []), "s5": s.get("PS5", [])}; src = src or (sl + " · " + pid); break
     return (src, res, pend)
+# 10.41.1 PS Store itself (the same data the store app shows) for games without a playstation.com game page:
+# its search (getSearchResults) finds the product per region, productRetrieve gives that product's languages.
+GQL = "https://web.np.playstation.com/api/graphql/v1/op"
+HASH = {"getSearchResults": "4df6284f982e57bec70f23c77e2c219dc792eb19af7fb3d3a81767aa3f1958aa", "metGetProductById": "a128042177bd93dd831164103d53b73ef790d56f51dae647064cb8f9d9fc9d1a"}
+SLOC = {"tr": ("TR", "tr", "tr-TR"), "ua": ("UA", "uk", "uk-UA")}
+def gql(op, var, loc):
+    import urllib.parse
+    u = GQL + "?operationName=" + op + "&variables=" + urllib.parse.quote(json.dumps(var, separators=(",", ":"))) + "&extensions=" + urllib.parse.quote(json.dumps({"persistedQuery": {"version": 1, "sha256Hash": HASH[op]}}, separators=(",", ":")))
+    for k in range(3):
+        try:
+            req = urllib.request.Request(u, headers={"x-psn-store-locale-override": loc, "content-type": "application/json", "User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r: return json.loads(r.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            try: return json.loads(e.read().decode("utf-8", "ignore"))
+            except Exception: pass
+        except Exception: pass
+        time.sleep(2 + 3 * k)
+    return {}
+def walk(o, out):
+    if isinstance(o, dict):
+        i = o.get("id")
+        if isinstance(i, str) and re.match(r"^[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d{2}-", i): out.append(o)
+        for v in o.values(): walk(v, out)
+    elif isinstance(o, list):
+        for v in o: walk(v, out)
+    return out
+def langs_of(o):
+    # productRetrieve: spoken / screen languages by platform (or plain lists when the platform split is missing)
+    v, s = plat(o, "spoken"), plat(o, "screen")
+    if not (v or s):
+        pf = [x for x in (o.get("platforms") or []) if x in ("PS4", "PS5")] or ["PS5"]
+        sv, ss = o.get("spokenLanguages") or [], o.get("screenLanguages") or []
+        if sv or ss: v = {p: sv for p in pf if sv}; s = {p: ss for p in pf if ss}
+    return v, s
+def product(pid, loc):
+    j = gql("metGetProductById", {"productId": pid}, loc); d = (j.get("data") or {}).get("productRetrieve") if isinstance(j, dict) else None
+    return d if isinstance(d, dict) else None
+def store_lookup(title):
+    res, src, pend = {}, "", False
+    term = re.sub(r"\s+", " ", re.sub(ED, " ", norm(clean(title)))).strip() or norm(title)
+    trp = None
+    for r in ("tr", "ua"):
+        C, Lg, loc = SLOC[r]
+        # the product found in the TR store is asked for directly in the UA store first (same product, its UA data)
+        cands = []
+        if r == "ua" and trp: cands.append(trp)
+        sj = gql("getSearchResults", {"countryCode": C, "languageCode": Lg, "nextCursor": "", "pageOffset": 0, "pageSize": 24, "searchTerm": term}, loc)
+        for o in walk(sj, []):
+            nm = o.get("invariantName") or o.get("name") or ""
+            if nm and close(nm, title) and o["id"] not in cands: cands.append(o["id"])
+        got = None
+        for pid in cands[:4]:
+            d = product(pid, loc); time.sleep(0.4)
+            if not d: continue
+            nm = d.get("invariantName") or d.get("name") or ""
+            if r == "tr" and nm and not close(nm, title): continue
+            v, s = langs_of(d)
+            if v or s: got = (pid, v, s); break
+            pend = pend or bool(nm)
+        if got:
+            pid, v, s = got; trp = trp or pid
+            res[r] = {"v4": v.get("PS4", []), "s4": s.get("PS4", []), "v5": v.get("PS5", []), "s5": s.get("PS5", [])}; src = src or ("store · " + pid)
+    return (src, res, pend and not res)
 def main():
     vp, sp = os.path.join(PUB, "vitrin.json"), os.path.join(PUB, "site.json")
     V = json.load(open(vp, encoding="utf-8")); S = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
@@ -124,6 +187,10 @@ def main():
         t = it.get("t") or ""
         if not t or it.get("lg") or (it.get("lgx", 0) >= 14 and not it.get("lgp")): continue
         src, res, pend = lookup(t, cache)
+        if not res:
+            s2, r2, p2 = store_lookup(t)
+            if r2: src, res, pend = s2, r2, False
+            else: pend = pend or p2
         if res: it["lg"] = res; it["lgs"] = src; it.pop("lgx", None); it.pop("lgp", None); n += 1; print("OK ", t, "->", src, json.dumps(res, ensure_ascii=False)[:160])
         elif pend:
             # the game's page is there but its languages are not published yet (usually a pre-order): keep trying, never give up
