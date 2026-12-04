@@ -1,0 +1,26 @@
+# 10.48 makes pub/og.jpg (the picture shown when psstoreaze.com is shared) after every change of the sale list or the site sections
+name: og
+on:
+  push:
+    paths: ['pub/vitrin.json', 'pub/site.json']
+  workflow_dispatch:
+  schedule:
+    - cron: '7 21 * * *'
+permissions:
+  contents: write
+concurrency: { group: og, cancel-in-progress: true }
+jobs:
+  og:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet pillow
+      - run: python tools/og.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/og.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "og: link önizləməsi"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
