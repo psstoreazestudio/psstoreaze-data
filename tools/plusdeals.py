@@ -1,0 +1,58 @@
+# 10.64 (his pick "11"): PS Plus-a özəl endirimlər. The store's sale list (deals.py) has only discounts for everyone; a members-only
+# discount shows in the game grid as upsellServiceBranding PS_PLUS + "Save 15%" with no discountText. Every PS5 game of the Turkish and
+# Ukrainian stores is read; such games are added to pub/deals.json as {d, b: normal price, p: PS Plus price, ps: 1} per store.
+import json, re, time, os, urllib.request, urllib.parse
+HS = "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"; CAT = "4cbf39e2-5749-4970-ba81-93a489e4570c"
+UA = {"User-Agent": "Mozilla/5.0 Chrome/131", "content-type": "application/json"}
+KEEP = ("FULL_GAME", "GAME_BUNDLE", "PREMIUM_EDITION")
+def num(t):
+    t = re.sub(r"[^\d,.]", "", str(t or ""))
+    if not t: return 0
+    t = t.replace(".", "").replace(",", ".") if "," in t else t.replace(".", "") if re.search(r"\.\d{3}$", t) else t
+    try: return round(float(t), 2)
+    except Exception: return 0
+def page(loc, off):
+    var = {"id": CAT, "pageArgs": {"size": 24, "offset": off}, "sortBy": {"name": "productReleaseDate", "isAscending": False}, "filterBy": [], "facetOptions": []}
+    u = "https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s" % (urllib.parse.quote(json.dumps(var)), urllib.parse.quote(json.dumps({"persistedQuery": {"version": 1, "sha256Hash": HS}})))
+    for k in range(3):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **{"x-psn-store-locale-override": loc})), timeout=30).read())["data"]["categoryGridRetrieve"]
+        except Exception: time.sleep(2)
+    return None
+def cover(p):
+    for role in ("MASTER", "GAMEHUB_COVER_ART"):
+        for m in p.get("media") or []:
+            if m.get("role") == role and m.get("type") == "IMAGE" and m.get("url"): return m["url"]
+    return ""
+clean = lambda n: re.sub(r"\s+", " ", re.sub(r"[™®©]", "", str(n or "").replace("\xa0", " "))).strip()
+def read(loc):
+    out, off, total = {}, 0, None
+    while total is None or off < min(total, 9000):
+        g = page(loc, off)
+        if not g: break
+        total = (g.get("pageInfo") or {}).get("totalCount") or 0
+        for p in g.get("products") or []:
+            if p.get("storeDisplayClassification") not in KEEP: continue
+            pr = p.get("price") or {}
+            if pr.get("discountText") or "PS_PLUS" not in (pr.get("upsellServiceBranding") or []): continue
+            m = re.search(r"(\d{1,2})\s*%", str(pr.get("upsellText") or ""))
+            b = num(pr.get("basePrice"))
+            if not m or not b: continue
+            pct = int(m.group(1)); out[p.get("id")] = {"n": clean(p.get("name")), "img": cover(p), "pf": [x for x in (p.get("platforms") or []) if x in ("PS4", "PS5")], "c": p.get("storeDisplayClassification"),
+                "x": {"d": "−%d%%" % pct, "b": b, "p": round(b * (100 - pct) / 100, 2), "ps": 1}}
+        off += 24; time.sleep(0.12)
+    return out
+tr, ua = read("en-TR"), read("uk-UA")
+print("plus-only: tr", len(tr), "ua", len(ua))
+p = "pub/deals.json"
+if not os.path.exists(p) or not (tr or ua): raise SystemExit(0)
+D = json.load(open(p)); items = D.get("items") or []; by = {x["id"]: x for x in items}; added = 0
+for k, src in (("tr", tr), ("ua", ua)):
+    for pid, x in src.items():
+        a = by.get(pid)
+        if not a:
+            a = {"id": pid, "n": x["n"], "pf": x["pf"], "img": x["img"], "c": x["c"], "tr": "", "ua": ""}; by[pid] = a; items.append(a); added += 1
+        if not a.get(k): a[k] = x["x"]
+        if k == "tr": a["n"] = x["n"]
+D["items"] = items; D["n"] = len(items); D["ps"] = len(set(tr) | set(ua))
+json.dump(D, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+print("deals + plus-only:", len(items), "added", added)

@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/deals.py
+      - run: python3 tools/plusdeals.py || true
       - run: python3 tools/changes.py || true
       - run: python3 tools/subs.py || true
       - run: python3 tools/newgames.py || true
