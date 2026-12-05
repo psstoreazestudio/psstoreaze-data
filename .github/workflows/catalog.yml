@@ -12,6 +12,6 @@ jobs:
       - run: python3 tools/couch.py
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/catalog.json pub/couch.json; git diff --cached --quiet && exit 0
+          git add pub/catalog.json; git add pub/couch.json 2>/dev/null || true; git diff --cached --quiet && exit 0
           git commit -q -m "catalog: rəsmi üz qabıqları"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

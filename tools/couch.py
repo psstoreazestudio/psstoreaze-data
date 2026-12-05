@@ -11,7 +11,7 @@ for sysid in (30, 22):
             s = urllib.request.urlopen(urllib.request.Request("https://www.co-optimus.com/ajax/ajax_games.php?" + q, headers=dict(UA, Referer="https://www.co-optimus.com/games.php?" + q)), timeout=30).read().decode("utf-8", "ignore")
         except Exception as e:
             print("stop", sysid, pg, e); break
-        got = [html.unescape(re.sub(r"<[^>]+>", "", m)).strip() for m in re.findall(r'<a[^>]+href="[^"]*/game/\d+/playstation-[45]/[^"]+"[^>]*>(.*?)</a>', s, re.S)]
+        got = [html.unescape(re.sub(r"<[^>]+>", "", m)).strip() for m in re.findall(r'<tr class="result_row"[^>]*>\s*<td><strong>(.*?)</strong>', s, re.S)]
         got = [g for g in got if g]
         if not got: break
         before = len(names); names.update(got)
