@@ -1,0 +1,10 @@
+name: seocheck
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for l in "" /ru /en; do echo "PAGE$l $(curl -s -o /tmp/p -w '%{http_code}' https://www.psstoreaze.com$l/g/ea-sports-fc-27-ultimate-edition) $(grep -o '<title>[^<]*' /tmp/p | head -1)"; done
+          echo "MAP urls=$(curl -s https://www.psstoreaze.com/sitemap.xml | grep -c '<url>')"
+          true
