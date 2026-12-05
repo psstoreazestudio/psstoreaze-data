@@ -1,0 +1,14 @@
+name: seocheck
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U='Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile Safari/537.36'; G='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+          for ua in "$U" "$G"; do echo "PAGE $(curl -s -A "$ua" -o /tmp/p -w '%{http_code} %{content_type}' https://www.psstoreaze.com/g/ea-sports-fc-27-ultimate-edition) $(grep -o '<title>[^<]*' /tmp/p | head -1) LD=$(grep -c 'schema.org' /tmp/p)"; done
+          echo "MAP $(curl -s -o /tmp/m -w '%{http_code} %{content_type}' https://www.psstoreaze.com/sitemap.xml) urls=$(grep -c '<url>' /tmp/m)"
+          echo "404 $(curl -s -o /dev/null -w '%{http_code}' https://www.psstoreaze.com/g/no-such-game-xyz)"
+          echo "WA $(curl -s -A 'WhatsApp/2.23' https://www.psstoreaze.com/g/ea-sports-fc-27-ultimate-edition | grep -o 'og:title" content="[^"]*' | head -1)"
+          echo "HOME $(curl -s -o /dev/null -w '%{http_code}' https://www.psstoreaze.com/)"
+          true
