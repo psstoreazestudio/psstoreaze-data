@@ -1,0 +1,10 @@
+name: tmpchk
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "PV $(curl -s https://www.psstoreaze.com/pro-version.json)"
+          for i in $(seq 1 25); do curl -s https://www.psstoreaze.com/js/s$i.js | grep -o '\["11\.0[.0-9]*", "' | head -1; done | sort -u | sed 's/^/VER /'
+          curl -s https://www.psstoreaze.com/ | grep -o 'PsStoreAze[^<"]\{0,14\}versiya' | head -2 | sed 's/^/FOOT /'
