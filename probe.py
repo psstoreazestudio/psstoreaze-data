@@ -17,8 +17,10 @@ def apollo(h):
     return out
 h=get("https://store.playstation.com/en-tr/product/UP0006-PPSA34015_00-27STANDARDBUNDLE")
 ap=apollo(h); print("prod len",len(h),"apollo",len(ap)); print(collections.Counter(v.get('__typename') for v in ap.values() if isinstance(v,dict)))
-cid=re.findall(r'"conceptId"\s*:\s*"?(\d+)',h)[:3]; print("cid",cid, re.findall(r'concept/(\d+)',h)[:3])
-c=(cid or re.findall(r'concept/(\d+)',h))[0]
+cks=[k for k in ap if k.startswith('Concept:')]; print("concept keys",cks)
+for k,v in ap.items():
+    if isinstance(v,dict) and v.get('__typename') in ('Concept','Product'): print(k, v.get('name'), v.get('storeDisplayClassification'), list(v.keys())[:25])
+c=cks[0].split(':')[1]
 a=get(f"https://store.playstation.com/en-tr/concept/{c}/add-ons"); ap=apollo(a)
 print("addons len",len(a),"apollo",len(ap), collections.Counter(v.get('__typename') for v in ap.values() if isinstance(v,dict)))
 n=0
