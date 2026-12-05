@@ -1,0 +1,13 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          S=https://www.psstoreaze.com
+          echo "SW:"; curl -sI $S/sw.js | grep -i -E "^HTTP|content-type|service-worker|cache-control"; curl -s $S/sw.js | grep -c psstoreaze-site
+          echo "WEBP:"; curl -s -o /tmp/a -w "%{http_code} %{content_type} %{size_download}\n" "$S/api/d?p=pub/g/hotline-miami-2-wrong-number-11-9.jpg&v=1lyg5vm4tpv&w=1"
+          echo "JPG:"; curl -s -o /tmp/b -w "%{http_code} %{content_type} %{size_download}\n" "$S/api/d?p=pub/g/hotline-miami-2-wrong-number-11-9.jpg&v=1lyg5vm4tpv"
+          echo "HOME:"; curl -s $S/ | grep -c "v.js?v=10.58"; curl -s "$S/pub/v.js?v=10.58" | grep -c 'register("/sw.js")'
+          echo "GAME:"; curl -s $S/g/ea-sports-fc-27-ultimate-edition | grep -o '<picture><source type="image/webp"' | head -1; curl -s $S/g/ea-sports-fc-27-ultimate-edition | grep -c 'class="gal"'
