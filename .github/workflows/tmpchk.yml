@@ -6,12 +6,11 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
-          curl -s -A "$UA" -L "https://www.co-optimus.com/games.php?system=30&couch=true&playerCount=2&countDirection=at%20least" -o c.html -w "CODE %{http_code} %{size_download}\n"
+          for q in "system=30&couch=true&playerCount=2&countDirection=at%20least" "system=30&couch=true&playerCount=2&countDirection=at%20least&page=2" "name=hela"; do
+          curl -s -A "$UA" -H "X-Requested-With: XMLHttpRequest" -e "https://www.co-optimus.com/games.php?$q" "https://www.co-optimus.com/ajax/ajax_games.php?$q" -o a.html -w "CODE %{http_code} %{size_download}\n"
           python3 - <<'P'
-          import re;s=open('c.html',encoding='utf-8',errors='ignore').read()
-          print('GAMELINKS',len(re.findall(r'/game/\d+',s)))
-          for k in ('ajax','.php?','fetch(','$.get','$.post','json'):
-            for m in re.finditer(re.escape(k),s):
-              print('K',k,s[max(0,m.start()-80):m.start()+120].replace('\n',' ')); break
-          i=s.find('results'); print('R',s[i-200:i+400].replace('\n',' '))
+          import re;s=open('a.html',encoding='utf-8',errors='ignore').read()
+          L=re.findall(r'/game/(\d+)/([a-z0-9-]+)/([a-z0-9-]+)\.html',s); print('N',len(set(L)), sorted(set(L))[:5])
+          t=re.sub(r'<[^>]+>',' ',s); t=re.sub(r'\s+',' ',t); print('T',t[:500])
           P
+          done
