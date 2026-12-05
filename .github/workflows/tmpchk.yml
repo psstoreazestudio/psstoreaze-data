@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 probe.py
+      - run: python3 probe.py EP0002-PPSA07950_00-CODBO7CROSSGEN01 UP0006-PPSA34015_00-27STANDARDBUNDLE
