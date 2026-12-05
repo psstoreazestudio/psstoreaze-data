@@ -1,0 +1,12 @@
+name: tmpchk
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for H in https://psstoreazestudio.vercel.app https://www.psstoreaze.com; do
+            echo "IDX $H $(curl -s -o /tmp/i.html -w '%{http_code}' $H/) $(grep -o 'versiya [0-9.]*' /tmp/i.html | head -2 | tr '\n' ' ') $(grep -o '<title>[^<]*' /tmp/i.html | head -1) $(grep -o 'js/s1\.js[^"]*' /tmp/i.html | head -1)"
+            S=$(grep -o 'js/s[0-9]*\.js[^"]*' /tmp/i.html | head -30 | tr '\n' ' ')
+            for f in $S; do curl -s "$H/$f" | grep -o '\["11\.0[.0-9]*", "' | head -1; done | sort -u | sed "s|^|VER $H |"
+          done
