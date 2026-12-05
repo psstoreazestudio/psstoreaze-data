@@ -1,0 +1,10 @@
+name: edgecheck
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2 3; do echo "EDGE $(curl -s -o /dev/null -D /tmp/h -w '%{http_code} %{content_type} %{size_download} %{time_total}' 'https://www.psstoreaze.com/api/d?p=pub/g/dragon-age-inquisition-13-13.jpg&v=ww2xy23vnv') $(grep -i '^x-vercel-cache' /tmp/h | tr -d '\r')"; sleep 2; done
+          echo "VJS $(curl -s https://www.psstoreaze.com/pub/v.js | grep -c 'api/d?p=')"
+          true
