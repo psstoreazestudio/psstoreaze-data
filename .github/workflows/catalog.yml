@@ -1,0 +1,16 @@
+# 10.61 the official cover list (tools/catalog.py) by hand; it also runs every morning inside "deals"
+name: catalog
+on: { workflow_dispatch: }
+permissions: { contents: write }
+concurrency: { group: deals, cancel-in-progress: false }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/catalog.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/catalog.json; git diff --cached --quiet && exit 0
+          git commit -q -m "catalog: rəsmi üz qabıqları"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
