@@ -1,0 +1,13 @@
+name: tmpchk
+on: push
+permissions: { contents: write }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tp; A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+          for r in en-tr uk-ua; do curl -s -A "$A" -H "Accept-Language: en" "https://store.playstation.com/$r/product/EP3847-PPSA20711_00-VALORANT00000000" -o tp/val_$r.html; done
+          for u in $(grep -ho 'https://image.api.playstation.com/vulcan/ap/rnd/[^"]*\.png' tp/val_en-tr.html | sort -u | head -80); do f=$(echo -n $u | md5sum | cut -c1-12); curl -s "$u?w=512" -o tp/img_$f.png; echo "$u $f" >> tp/imgs.txt; done
+          git config user.name bot; git config user.email bot@x; git checkout -b tmppages; git add tp; git commit -qm pages; git push -f -q origin tmppages
