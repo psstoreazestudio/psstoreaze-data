@@ -1,0 +1,9 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          S=https://www.psstoreaze.com
+          echo "HOME:"; curl -s $S/ | grep -c "v.js?v=10.64.1"; curl -s $S/g/sackboy-a-big-adventure-digital-deluxe-edition | grep -o '<li>👥[^<]*</li>'
