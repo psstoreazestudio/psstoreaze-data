@@ -1,0 +1,19 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'P'
+          import json,sys
+          sys.path.insert(0,'tools')
+          src=open('tools/catalog.py').read().split('clean = lambda')[0]
+          exec(src)
+          for loc in ('en-TR','uk-UA'):
+            for off in range(0,600,24):
+              g=page(loc,off)
+              for p in (g or {}).get('products') or []:
+                if 'Hela' in (p.get('name') or ''): print(loc, json.dumps(p.get('price'),ensure_ascii=False)); break
+          P
