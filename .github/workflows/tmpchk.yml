@@ -1,0 +1,14 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+          q="system=30&couch=true&playerCount=2&countDirection=at%20least&page=1"
+          curl -s -A "$UA" -H "X-Requested-With: XMLHttpRequest" -e "https://www.co-optimus.com/games.php?$q" "https://www.co-optimus.com/ajax/ajax_games.php?$q" -o a.html
+          python3 - <<'P'
+          import re;s=open('a.html',encoding='utf-8',errors='ignore').read()
+          i=s.find('/game/'); print('SNIP',s[i-400:i+700].replace('\n',' '))
+          P
