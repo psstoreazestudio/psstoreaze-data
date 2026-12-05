@@ -1,0 +1,26 @@
+name: shots
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tmp-shots }
+      - run: |
+          python3 - <<'P'
+          import re, urllib.request, json, os
+          UA={"User-Agent":"Mozilla/5.0 Chrome/131","Accept-Language":"en"}
+          h=urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/UP0006-PPSA34015_00-27ULTIMATEBUNDLE",headers=UA),timeout=30).read().decode('utf-8','ignore')
+          sh=[]
+          for m in re.finditer(r'"role":"SCREENSHOT","type":"IMAGE","url":"([^"]+)"|"type":"IMAGE","role":"SCREENSHOT","url":"([^"]+)"|"url":"([^"]+)","role":"SCREENSHOT"',h):
+              u=next(x for x in m.groups() if x)
+              if u not in sh: sh.append(u)
+          vids=re.findall(r'"url":"(https://[^"]+\.mp4)"',h)[:2]
+          print("SHOTS",len(sh),sh[:6]); print("VIDS",vids)
+          os.makedirs("tmp",exist_ok=True)
+          for i,u in enumerate(sh[:6]):
+              open("tmp/s%d.jpg"%i,"wb").write(urllib.request.urlopen(urllib.request.Request(u+"?w=720",headers=UA),timeout=30).read())
+          P
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm shots && git push -q origin tmp-shots || true
