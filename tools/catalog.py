@@ -27,7 +27,7 @@ while total is None or off < min(total, 9000):
         if p.get("storeDisplayClassification") not in KEEP: continue
         n, img = clean(p.get("name")), cover(p)
         if not n or not img or (n.lower(), img) in seen: continue
-        seen.add((n.lower(), img)); out.append([n, img, "".join("4" if x == "PS4" else "5" for x in (p.get("platforms") or []) if x in ("PS4", "PS5"))])
+        seen.add((n.lower(), img)); out.append([n, img, "".join("4" if x == "PS4" else "5" for x in (p.get("platforms") or []) if x in ("PS4", "PS5")), p.get("id") or ""])
     off += 24; time.sleep(0.15)
 print("catalog:", len(out), "of", total)
 if len(out) > 500: os.makedirs("pub", exist_ok=True); json.dump({"at": int(time.time() * 1000), "items": out}, open("pub/catalog.json", "w"), ensure_ascii=False, separators=(",", ":"))
