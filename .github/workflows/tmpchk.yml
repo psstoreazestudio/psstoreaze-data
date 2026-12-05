@@ -4,5 +4,9 @@ jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: node probe.js
+      - run: |
+          mkdir out; for r in en-tr uk-ua; do curl -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36" -H "Accept-Language: en" "https://store.playstation.com/$r/product/EP3847-PPSA20711_00-VALORANT00000000" -o out/val_$r.html; curl -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36" "https://store.playstation.com/$r/product/UP0006-PPSA34015_00-27STANDARDBUNDLE" -o out/fc_$r.html; done
+          for u in $(grep -ho 'https://image.api.playstation.com/vulcan/ap/rnd/[^"]*\.png' out/val_en-tr.html | sort -u | head -60); do f=$(echo $u | md5sum | cut -c1-12); curl -s "$u?w=512" -o out/img_$f.png; echo "$u $f" >> out/imgs.txt; done
+          ls -la out | head
+      - uses: actions/upload-artifact@v4
+        with: { name: pages, path: out }
