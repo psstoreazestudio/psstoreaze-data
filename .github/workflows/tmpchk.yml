@@ -1,9 +1,0 @@
-name: tmpchk
-on: { workflow_dispatch: }
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
-          for id in UP0006-PPSA34015_00-27ULTIMATEBUNDLE UP2282-PPSA25907_00-0800523305631713; do curl -s -A "$UA" "https://store.playstation.com/en-tr/product/$id" -o p.html; echo "ID $id"; grep -o '"endTime":"[^"]*"' p.html | sort -u | head -3; grep -o '"[a-zA-Z]*[Ee]nd[a-zA-Z]*":"\?[0-9T:.Z-]\{8,\}' p.html | sort -u | head -6; grep -o 'Offer ends[^<]\{0,40\}' p.html | head -2; done
