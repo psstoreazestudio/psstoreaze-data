@@ -1,6 +1,6 @@
 # 10.57 official screenshots for the game pages (his pick "10"): for every game on the site the PS Store product page is read once
 # (product id from the language lookup "lgs" or from today's deals list) and its SCREENSHOT pictures are kept → pub/shots.json
-# {slug: [urls]}. Only games without pictures yet are read, at most 60 per run.
+# {slug: [urls]}. Only games without pictures yet are read, at most 200 per run.
 import json, re, time, urllib.request, os
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36", "Accept-Language": "en"}
 def slugN(n):
@@ -28,7 +28,7 @@ for g in games:
     pid = pid or D.get(sl, "")
     if pid: todo.append((sl, pid))
 n = 0
-for sl, pid in todo[:60]:
+for sl, pid in todo[:200]:
     try:
         h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
         sh = []
