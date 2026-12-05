@@ -1,0 +1,57 @@
+# 10.54 new pre-orders and new games in the PlayStation Store (his pick "3"): every morning the store's PS5 game list sorted by
+# release date (newest and upcoming first: pre-orders sit at the top) is read for Turkey and Ukraine; games, editions and bundles
+# from ~1500 TL are kept; anything not seen before gets today's date → pub/newgames.json. The app shows "🆕 Yeni gələnlər"
+# with the new ones marked, so he can make the pre-order poster first.
+import json, re, time, os, urllib.request, urllib.parse, datetime
+HS = "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"; CAT = "4cbf39e2-5749-4970-ba81-93a489e4570c"
+UA = {"User-Agent": "Mozilla/5.0 Chrome/131", "content-type": "application/json"}
+KEEP = ("FULL_GAME", "GAME_BUNDLE", "PREMIUM_EDITION")
+def num(t):
+    t = re.sub(r"[^\d,.]", "", str(t or ""))
+    if not t: return 0
+    t = t.replace(".", "").replace(",", ".") if "," in t else t.replace(".", "") if re.search(r"\.\d{3}$", t) else t
+    try: return round(float(t), 2)
+    except Exception: return 0
+def page(loc, off):
+    var = {"id": CAT, "pageArgs": {"size": 24, "offset": off}, "sortBy": {"name": "productReleaseDate", "isAscending": False}, "filterBy": [], "facetOptions": []}
+    u = "https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s" % (urllib.parse.quote(json.dumps(var)), urllib.parse.quote(json.dumps({"persistedQuery": {"version": 1, "sha256Hash": HS}})))
+    for k in range(3):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **{"x-psn-store-locale-override": loc})), timeout=30).read())["data"]["categoryGridRetrieve"]
+        except Exception: time.sleep(2)
+    return None
+def cover(p):
+    for m in p.get("media") or []:
+        if m.get("role") == "MASTER" and m.get("url"): return m["url"]
+    for m in p.get("media") or []:
+        if m.get("type") == "IMAGE" and m.get("url"): return m["url"]
+    return ""
+def clean(n): return re.sub(r"\s+", " ", re.sub(r"[™®©]", "", str(n or "").replace("\xa0", " "))).strip()
+def read(loc, pages=8):
+    out = []
+    for i in range(pages):
+        g = page(loc, i * 24)
+        if not g: break
+        for p in g.get("products") or []:
+            if p.get("storeDisplayClassification") not in KEEP or re.search(r"(?i)\bupgrade\b", p.get("name") or ""): continue
+            pr = p.get("price") or {}
+            out.append({"id": p.get("id"), "n": clean(p.get("name")), "img": cover(p), "pf": [x for x in (p.get("platforms") or []) if x in ("PS4", "PS5")], "c": p.get("storeDisplayClassification"), "p": num(pr.get("discountedPrice") or pr.get("basePrice"))})
+        time.sleep(0.2)
+    return out
+tr, ua = read("en-TR"), read("uk-UA")
+U = {x["id"]: x for x in ua}
+today = (datetime.datetime.utcnow() + datetime.timedelta(hours=4)).strftime("%d.%m.%Y")
+old = {}; first_run = True
+try:
+    o = json.load(open("pub/newgames.json")); first_run = False
+    old = {x["id"]: x for x in o.get("items", [])}; known = set(o.get("known", []))
+except Exception: known = set()
+items = []
+for x in tr:
+    if x["p"] and x["p"] < 1500: continue
+    u = U.get(x["id"]) or {}
+    seen = old.get(x["id"], {}).get("first") if x["id"] in old else ("" if (first_run or x["id"] in known) else today)
+    items.append({"id": x["id"], "n": x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "tr": x["p"], "ua": u.get("p", 0), "first": seen})
+known |= {x["id"] for x in tr} | {x["id"] for x in ua}
+R = {"at": int(time.time() * 1000), "today": today, "items": items[:80], "known": sorted(known)[-4000:]}
+print("newgames:", len(items), "new today:", sum(1 for x in items if x["first"] == today), [x["n"] for x in items[:8]])
+if items: os.makedirs("pub", exist_ok=True); json.dump(R, open("pub/newgames.json", "w"), ensure_ascii=False, separators=(",", ":"))
