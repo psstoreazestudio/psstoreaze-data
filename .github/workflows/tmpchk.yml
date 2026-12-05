@@ -6,9 +6,10 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
-          curl -s -A "$UA" -L "https://www.co-optimus.com/games.php?name=hela" -o q.html
-          grep -o 'href="[^"]*game[^"]*"' q.html | sort -u | head -12
-          python3 -c "
-          import re;s=open('q.html',encoding='utf-8',errors='ignore').read();t=re.sub(r'<[^>]+>',' ',s);t=re.sub(r'\s+',' ',t);i=t.lower().find('hela');print(t[i-200:i+400])"
-          curl -s -A "$UA" -L "https://www.co-optimus.com/search.php?q=hela" -o p.html; python3 -c "
-          import re;s=open('p.html',encoding='utf-8',errors='ignore').read();i=s.lower().find('hela',3000);print(s[i-600:i+600])"
+          curl -s -A "$UA" -L "https://www.co-optimus.com/games.php" -o g.html
+          python3 - <<'P'
+          import re;s=open('g.html',encoding='utf-8',errors='ignore').read()
+          for m in re.finditer(r'<option[^>]*value="(\d+)"[^>]*>([^<]*PlayStation[^<]*)<',s): print('SYS',m.group(1),m.group(2))
+          P
+          curl -s -A "$UA" -L "https://www.co-optimus.com/games.php?system=37&couch=true&playerCount=2&countDirection=at%20least&page=1" -o c.html -w "%{http_code} %{size_download}\n"
+          grep -o '/game/[0-9]*/[a-z0-9-]*/[a-z0-9-]*\.html' c.html | sort -u | head -8; grep -o 'page=[0-9]*' c.html | sort -u | tail -3
