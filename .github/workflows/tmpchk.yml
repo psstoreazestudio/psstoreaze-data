@@ -1,0 +1,23 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+          curl -s -A "$UA" "https://store.playstation.com/en-tr/search/hela%20of%20mice" -o s.html; wc -c s.html
+          python3 - <<'P'
+          import re,json
+          s=open('s.html',encoding='utf-8',errors='ignore').read()
+          print('next' , '__NEXT_DATA__' in s, 'apollo', 'apolloState' in s)
+          m=re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',s,re.S)
+          if m:
+            d=json.loads(m.group(1)); st=json.dumps(d)
+            ids=re.findall(r'"Product:([A-Z]{2}\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16})',st)[:5]; print('ids',ids)
+            ap=d.get('props',{}).get('apolloState',{})
+            for k,v in list(ap.items())[:400]:
+              if k.startswith('Product:') and isinstance(v,dict):
+                print(k, v.get('name'), [ (x.get('role'), x.get('url')) for x in [ap.get(r['__ref'],r) if isinstance(r,dict) and '__ref' in r else r for r in (v.get('media') or [])] if isinstance(x,dict)][:4]); break
+          print(re.findall(r'https://image\.api\.playstation\.com/[^"\\ ]+',s)[:6])
+          P
