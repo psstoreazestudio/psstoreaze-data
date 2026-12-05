@@ -1,9 +1,9 @@
-# 10.49 the PS Store sale list (TR + UKR) for the app's "📥 PS Store" section, 4 times a day
+# 10.49 the PS Store sale list (TR + UKR) for the app's "📥 PS Store" section; 10.50.9 once a day (07:23 Baku), he can start it from the app
 name: deals
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 1,7,13,19 * * *'
+    - cron: '23 3 * * *'
 permissions:
   contents: write
 concurrency: { group: deals, cancel-in-progress: false }
