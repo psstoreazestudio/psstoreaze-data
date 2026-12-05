@@ -1,0 +1,14 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'P'
+          import json
+          src=open('tools/catalog.py').read().split('clean = lambda')[0]; exec(src)
+          g=page('en-TR',0); p=(g.get('products') or [])[0]; print('KEYS',list(p.keys())); print('REL',{k:p.get(k) for k in p if 'elease' in k.lower() or 'date' in k.lower()})
+          P
+          curl -sI -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/psstoreazestudio/psstoreaze-data | grep -i "expiration\|x-oauth" || echo "no expiry header (GITHUB_TOKEN)"
