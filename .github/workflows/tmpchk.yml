@@ -1,0 +1,11 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          S=https://www.psstoreaze.com
+          echo "HOME:"; curl -s $S/ | grep -c "v.js?v=10.60"; curl -s -o /dev/null -w "%{http_code}\n" "$S/pub/v.js?v=10.60"
+          echo "APK:"; curl -sI $S/apk.zip | grep -i "content-disposition"
+          echo "LINKS:"; curl -s -o /dev/null -w "%{http_code}\n" $S/links
