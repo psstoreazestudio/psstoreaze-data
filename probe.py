@@ -1,16 +1,30 @@
-import json, urllib.request, urllib.parse, collections
-HS="4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"; CAT="4cbf39e2-5749-4970-ba81-93a489e4570c"
-UA={"User-Agent":"Mozilla/5.0 Chrome/131","content-type":"application/json"}
-def grid(cat,off=0,fb=[],fo=[],loc="en-TR",size=24):
-    var={"id":cat,"pageArgs":{"size":size,"offset":off},"sortBy":{"name":"productReleaseDate","isAscending":False},"filterBy":fb,"facetOptions":fo}
-    u="https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s"%(urllib.parse.quote(json.dumps(var)),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":HS}})))
-    try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=dict(UA,**{"x-psn-store-locale-override":loc})),timeout=30).read())
-    except Exception as e: return {"err":str(e)}
-g=grid(CAT,0,[],["storeDisplayClassification","conceptGenres","productType","webBasePrice"])
-d=g.get("data",{}).get("categoryGridRetrieve",{})
-print("total",d.get("pageInfo"))
-print(json.dumps(d.get("facetOptions"))[:2500])
-print(json.dumps(d.get("products",[{}])[0])[:1500])
-for fb in [["storeDisplayClassification:VIRTUAL_CURRENCY"],["storeDisplayClassification:ADD_ON"]]:
-    g=grid(CAT,0,fb); d=(g.get("data") or {}).get("categoryGridRetrieve") or {}
-    print(fb, d.get("pageInfo"), [ (p.get("name"),p.get("storeDisplayClassification")) for p in (d.get("products") or [])][:8], str(g)[:200] if not d else "")
+import urllib.request, re, json, collections
+UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36","Accept-Language":"en"}
+def get(u):
+    try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode('utf8','ignore')
+    except Exception as e: return "ERR "+str(e)
+def apollo(h):
+    out={}
+    for m in re.finditer(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',h,re.S):
+        try: out.update(json.loads(m.group(1)).get('props',{}).get('apolloState',{}))
+        except Exception: pass
+    # also env:... json scripts
+    for m in re.finditer(r'<script id="env:[^"]*" type="application/json">(.*?)</script>',h,re.S):
+        try:
+            j=json.loads(m.group(1)); c=j.get('cache') or {}
+            out.update(c)
+        except Exception: pass
+    return out
+h=get("https://store.playstation.com/en-tr/product/UP0006-PPSA34015_00-27STANDARDBUNDLE")
+ap=apollo(h); print("prod len",len(h),"apollo",len(ap)); print(collections.Counter(v.get('__typename') for v in ap.values() if isinstance(v,dict)))
+cid=re.findall(r'"conceptId"\s*:\s*"?(\d+)',h)[:3]; print("cid",cid, re.findall(r'concept/(\d+)',h)[:3])
+c=(cid or re.findall(r'concept/(\d+)',h))[0]
+a=get(f"https://store.playstation.com/en-tr/concept/{c}/add-ons"); ap=apollo(a)
+print("addons len",len(a),"apollo",len(ap), collections.Counter(v.get('__typename') for v in ap.values() if isinstance(v,dict)))
+n=0
+for k,v in ap.items():
+    if isinstance(v,dict) and v.get('__typename')=='Product':
+        n+=1
+        if n<=40: print(" P",v.get('name'),'|',v.get('localizedStoreDisplayClassification'),v.get('storeDisplayClassification'),'|',json.dumps(v.get('price'))[:160])
+print(re.findall(r'<script id="([^"]+)"',a)[:20])
+i=a.find('Points'); print(a[i-300:i+300] if i>0 else 'no Points')
