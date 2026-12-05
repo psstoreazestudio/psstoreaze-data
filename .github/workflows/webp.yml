@@ -1,0 +1,32 @@
+# 10.58 Daha yüngül şəkillər: a WebP copy (about half the size) of every site picture, made after every data push from the
+# phone and by hand (tools/webp.py). The site asks for the copy with the picture's own hash; no copy yet → the original.
+name: webp
+on:
+  workflow_dispatch:
+  push:
+    paths: ["pub/g/**", "pub/s/**", "pub/svc/**", "pub/ban/**"]
+permissions:
+  contents: write
+concurrency:
+  group: webp
+  cancel-in-progress: false
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - run: pip install -q pillow
+      - name: make webp copies
+        run: |
+          git config user.name "psstoreazestudio"; git config user.email "psstoreazestudio@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+            python3 tools/webp.py pub
+            git add -A pub/w
+            git diff --cached --quiet && { echo "no change"; exit 0; }
+            git commit -q -m "webp: yüngül şəkillər"
+            git push -q origin HEAD:main && exit 0
+            echo "push failed (phone wrote meanwhile), retry $i"; sleep 20
+          done
+          exit 1
