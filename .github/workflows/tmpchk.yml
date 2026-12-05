@@ -1,8 +1,0 @@
-name: tmpchk
-on: { workflow_dispatch: }
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "HOME:"; curl -s https://www.psstoreaze.com/ | grep -c "v.js?v=10.67"
