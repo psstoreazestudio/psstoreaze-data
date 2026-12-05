@@ -1,0 +1,10 @@
+name: tmpchk
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          R=https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main
+          for i in m n o p q; do echo "IMG $i $(curl -s -o /dev/null -w '%{http_code} %{size_download}' $R/pub/s/rev-rmxar8gj${i}m.jpg)"; done
+          echo "JSON $(curl -s $R/pub/site.json | grep -o 'rmxar8gj.m' | sort -u | tr '\n' ' ')"
