@@ -1,5 +1,7 @@
 name: shots
-on: workflow_dispatch
+on:
+  push:
+    branches: [tmp-shots]
 permissions:
   contents: write
 jobs:
