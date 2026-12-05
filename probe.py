@@ -1,35 +1,21 @@
-import urllib.request, re, json, sys
+import urllib.request, re, json
 UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36","Accept-Language":"en"}
 def get(u):
     try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode('utf8','ignore')
     except Exception as e: return "ERR "+str(e)
-for reg in ["en-tr","uk-ua"]:
-    h=get(f"https://store.playstation.com/{reg}/search/valorant")
-    print("==",reg,"search len",len(h))
-    m=re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',h,re.S)
-    if m:
-        d=json.loads(m.group(1)); s=json.dumps(d)
-        print("next keys", list(d.get('props',{}).get('apolloState',{}).keys())[:40])
-        ap=d.get('props',{}).get('apolloState',{})
-        for k,v in list(ap.items())[:60]:
-            if isinstance(v,dict) and v.get('__typename') in ('Concept','Product'):
-                print(k, v.get('name'), v.get('__typename'), str(v.get('price'))[:120], v.get('localizedStoreDisplayClassification'), v.get('storeDisplayClassification'))
-    else:
-        print(h[:300])
-    # concept add-ons
-    cids=re.findall(r'Concept:(\d+)',h)
-    print("concepts",cids[:5])
-    if cids:
-        a=get(f"https://store.playstation.com/{reg}/concept/{cids[0]}/add-ons")
-        print("addons len",len(a))
-        m=re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',a,re.S)
-        if m:
-            ap=json.loads(m.group(1)).get('props',{}).get('apolloState',{})
-            n=0
-            for k,v in ap.items():
-                if isinstance(v,dict) and v.get('__typename')=='Product':
-                    n+=1
-                    if n<=12: print(" P",k,v.get('name'),v.get('localizedStoreDisplayClassification'),v.get('storeDisplayClassification'),json.dumps(v.get('price'))[:200], [x.get('url') for x in (v.get('media') or [])][:1] if isinstance(v.get('media'),list) else str(v.get('media'))[:100])
-            print(" products",n)
-            ks=[k for k in ap.keys()][:30]; print(ks)
-        else: print(a[:500])
+h=get("https://store.playstation.com/en-tr/search/valorant")
+srcs=set(re.findall(r'src="([^"]+\.js)"',h)); print(len(srcs))
+seen={}
+for s in srcs:
+    u=s if s.startswith('http') else 'https://store.playstation.com'+s
+    j=get(u)
+    for m in re.finditer(r'([a-zA-Z]{6,60})["\']?\s*[,:]\s*[^"\']{0,80}?["\']([0-9a-f]{64})["\']',j):
+        seen.setdefault(m.group(1),set()).add(m.group(2))
+    for m in re.finditer(r'"?(getSearchResults|metGetAddOns[A-Za-z]*|[a-zA-Z]*AddOn[a-zA-Z]*|[a-zA-Z]*Search[a-zA-Z]*)"?',j):
+        pass
+    for m in re.finditer(r'.{0,120}(AddOn|addOn|SearchResult).{0,160}',j):
+        t=m.group(0)
+        if re.search(r'[0-9a-f]{64}',t): print("CTX",t[:300])
+for k,v in seen.items():
+    if re.search('search|add|concept|product',k,re.I): print(k,v)
+print(sorted(seen.keys())[:80])
