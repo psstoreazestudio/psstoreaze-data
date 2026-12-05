@@ -19,7 +19,7 @@ def cover(p):
     return ""
 clean = lambda n: re.sub(r"\s+", " ", re.sub(r"[™®©]", "", str(n or "").replace("\xa0", " "))).strip()
 out, seen, off, total = [], set(), 0, None
-while total is None or off < min(total, 9000):
+while total is None or off < min(total, 20000):
     g = page("en-TR", off)
     if not g: break
     total = (g.get("pageInfo") or {}).get("totalCount") or 0
