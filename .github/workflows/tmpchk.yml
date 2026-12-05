@@ -6,12 +6,8 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
-          for u in "https://www.co-optimus.com/search.php?q=hela" "https://api.co-optimus.com/games.php?search=true&name=hela" "https://www.co-optimus.com/game/17063/playstation-5/hela-of-mice-amp-magic.html"; do
-            echo "== $u"; curl -s -A "$UA" -L "$u" -o p.html -w "%{http_code} %{size_download}\n"
-            python3 -c "
-          import re;s=open('p.html',encoding='utf-8',errors='ignore').read()
-          print(re.findall(r'href=\"(/game/\d+/[^\"]+)\"',s)[:6])
-          t=re.sub(r'<[^>]+>',' ',s); t=re.sub(r'\s+',' ',t)
-          i=t.find('Local Co-Op'); print(t[i-50:i+260] if i>=0 else 'no local'); print(t[:300] if len(s)<3000 else '')
-          "
+          curl -s -A "$UA" -L "https://www.co-optimus.com/search.php?q=hela" -o p.html
+          grep -o -i '<form[^>]*>' p.html | head; grep -o -i 'ajax[^"'"'"' ]*' p.html | sort -u | head -20
+          for u in "https://www.co-optimus.com/ajax/ajax_search.php?q=hela" "https://www.co-optimus.com/games.php?name=hela" "https://www.co-optimus.com/search_results.php?q=hela" "https://html.duckduckgo.com/html/?q=site%3Aco-optimus.com+playstation-5+hela+of+mice"; do
+            echo "== $u"; curl -s -A "$UA" -L "$u" -o q.html -w "%{http_code} %{size_download}\n"; grep -o '/game/[0-9]*/[a-z0-9-]*/[a-z0-9-]*\.html' q.html | sort -u | head -5
           done
