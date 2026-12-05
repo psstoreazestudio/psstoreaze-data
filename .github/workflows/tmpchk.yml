@@ -1,0 +1,9 @@
+name: tmpchk
+on: { workflow_dispatch: }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          S=https://www.psstoreaze.com
+          echo "HOME:"; curl -s $S/ | grep -c "v.js?v=10.62"; curl -s -o /dev/null -w "%{http_code}\n" "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/couch.json"
