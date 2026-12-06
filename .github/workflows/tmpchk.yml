@@ -1,0 +1,9 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" | grep -o "versiya 11\.13\.1" | sort | uniq -c | sed 's/^/R /'
+          curl -sL -A "Mozilla/5.0 Chrome/131" "https://psstoreaze.com/pub/v.js?v=11.13.1" | grep -c "steps its letters down" | sed 's/^/R js /'
