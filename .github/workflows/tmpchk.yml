@@ -1,0 +1,11 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          curl -sL --compressed -A PsStoreAzePro https://www.psstoreaze.com/ -o a.html
+          echo "R app1118=$(grep -o '11\.18' a.html | wc -l)"
+          for j in $(grep -o 'js/s[0-9]*\.js?v=[^"]*' a.html | sort -u); do n=$(curl -s --compressed -A PsStoreAzePro "https://www.psstoreaze.com/$j" | grep -c "Bütün oyunlar"); [ "$n" -gt 0 ] && echo "R found in $j"; done
