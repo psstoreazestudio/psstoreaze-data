@@ -1,0 +1,11 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          curl -sL --compressed -A PsStoreAzePro "https://www.psstoreaze.com/" -o a.html
+          echo "R size=$(wc -c < a.html) v1117=$(grep -o '11\.17' a.html | wc -l) layer=$(grep -c gxs-layer a.html) js=$(grep -o 'js/s45\.js[^"]*' a.html | head -1)"
+          j=$(grep -o 'js/s45\.js[^"]*' a.html | head -1); echo "R s45_mrow=$(curl -s --compressed -A PsStoreAzePro "https://www.psstoreaze.com/$j" | grep -c gxs-mrow)"
