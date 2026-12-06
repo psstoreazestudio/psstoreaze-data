@@ -1,0 +1,9 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -A PsStoreAzePro "https://psstoreaze.com/pub/v.css?x=$RANDOM" | grep -c "11.8.1: the banner keeps" || true
+          curl -s -A PsStoreAzePro "https://psstoreaze.com/pub/v.css?x=$RANDOM" | grep -c "round arrows instead" || true
