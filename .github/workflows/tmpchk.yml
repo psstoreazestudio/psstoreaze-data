@@ -1,9 +1,0 @@
-name: tmpchk
-on: push
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" > a.html; wc -c a.html | sed 's/^/R size /'; grep -o "11\.9\.1\|gxlate" a.html | sort | uniq -c | sed 's/^/R /'
-          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/app?x=$RANDOM" | grep -o "11\.9\.1\|gxlate" | sort | uniq -c | sed 's/^/R app /'
