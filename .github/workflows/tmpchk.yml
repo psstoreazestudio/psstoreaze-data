@@ -1,9 +1,0 @@
-name: tmpchk
-on: push
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" | grep -o "versiya 11\.11\|psstudio-bg" | sort | uniq -c | sed 's/^/R /'
-          curl -sL -A "Mozilla/5.0 Chrome/131" "https://psstoreaze.com/pub/v.css?v=11.11" | grep -c "no shadow in either theme" | sed 's/^/R css /'
