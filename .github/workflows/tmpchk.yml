@@ -1,0 +1,23 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          curl -sL -A "$UA" -H "Accept-Language: en" "https://store.playstation.com/en-tr/search/ghost%20of%20tsushima" -o s.html
+          echo "R size=$(wc -c < s.html)"
+          python3 - <<'P'
+          import re,json
+          s=open('s.html',encoding='utf-8',errors='ignore').read()
+          print('R next', '__NEXT_DATA__' in s, 'apollo', s.count('"__typename":"Product"'), s.count('basePrice'), s.count('discountedPrice'))
+          m=re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', s, re.S)
+          if m:
+              d=json.loads(m.group(1)); a=d.get('props',{}).get('apolloState',{})
+              ks=[k for k in a if k.startswith('Product:')][:4]; print('R keys', len(a), ks)
+              for k in ks[:2]: print('R', json.dumps(a[k])[:700])
+              ps=[k for k in a if 'price' in k.lower()][:3]; print('R pk', ps)
+          i=s.find('discountedPrice'); print('R ctx', s[i-400:i+300].replace('\n',' ') if i>0 else 'none')
+          P
