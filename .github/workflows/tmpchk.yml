@@ -1,0 +1,7 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s --compressed -A PsStoreAzePro https://psstoreaze.com/ -o a.html; wc -c a.html; grep -io "versiya[^<]\{0,14\}" a.html | head -3; grep -o "v\.js?v=[^\"]*" a.html | head -2
