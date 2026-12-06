@@ -1,9 +1,0 @@
-name: tmpchk
-on: push
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -s "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/site.json?x=$RANDOM" | grep -o "FORTNITE V-BUCKS TR" | head -1 | sed 's/^/R /'
-          curl -sI "https://psstoreaze.com/pub/s/a-cur-fortnite-v-bucks-tr.jpg" | head -1 | sed 's/^/R img /'
