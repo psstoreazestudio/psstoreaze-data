@@ -1,0 +1,12 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36"
+          curl -s -A PsStoreAzePro "https://psstoreaze.com/pub/v.css" | head -c 60 | sed 's/^/R a /'; echo
+          curl -sL -A "$U" "https://psstoreaze.com/" > i.html; grep -o 'v\.css[^"]*' i.html | head -2 | sed 's/^/R b /'
+          P=$(grep -o '[^"]*v\.css[^"]*' i.html | head -1); echo "R p $P"
+          curl -sL -A "$U" "https://psstoreaze.com${P#https://psstoreaze.com}" > v.css; wc -c v.css | sed 's/^/R c /'; grep -o "12.8 - 19px\|banner keeps" v.css | sed 's/^/R d /'
