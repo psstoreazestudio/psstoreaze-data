@@ -1,0 +1,9 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -A PsStoreAzePro "https://psstoreazestudio.vercel.app/?t=$RANDOM" | grep -o "versiya 11\.[0-9.]*" | head -1
+          curl -s "https://psstoreazestudio.vercel.app/pro-version.json?t=$RANDOM"
