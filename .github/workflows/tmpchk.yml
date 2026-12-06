@@ -1,0 +1,10 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sI -A PsStoreAzePro "https://psstoreaze.com/pub/v.css?x=$RANDOM" | grep -i "age\|cache\|etag\|length" | sed 's/^/H /'
+          curl -s -A PsStoreAzePro "https://psstoreaze.com/pub/v.css?x=$RANDOM" > v.css; wc -c v.css | sed 's/^/R /'; grep -o "12.8 - 19px\|12.8 - 19px\|banner keeps" v.css | sed 's/^/R /'
+          curl -s -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" | grep -o "11\.8\.1" | head -1 | sed 's/^/R /'
