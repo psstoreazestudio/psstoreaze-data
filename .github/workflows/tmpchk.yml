@@ -1,0 +1,25 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          python3 - <<'P'
+          import re,json,urllib.request
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
+          h=urllib.request.urlopen(urllib.request.Request('https://store.playstation.com/en-tr/product/EP9000-PPSA03208_00-GHOSTDIRECTORPS5',headers=UA),timeout=30).read().decode('utf-8','ignore')
+          out={}
+          for m in re.finditer(r'<script id="env:[^"]*" type="application/json">([\s\S]*?)</script>',h):
+              try: out.update((json.loads(m.group(1)) or {}).get('cache') or {})
+              except Exception: pass
+          print('R types', sorted(set(str(v.get('__typename')) for v in out.values() if isinstance(v,dict))))
+          for k,v in out.items():
+              s=json.dumps(v)
+              if 'basePrice' in s and 'VIRTUAL' not in s: print('R K',k[:90],'|',s[:500])
+          i=h.find('GHOSTDIRECTORPS5'); 
+          for m in re.finditer(r'"basePrice":"([^"]+)","discountedPrice":"([^"]+)"',h): print('R bp',m.group(0)[:120]); break
+          for m in re.finditer(r'data-qa="mfeCtaMain#offer0#finalPrice"[^>]*>([^<]+)<',h): print('R final',m.group(1))
+          for m in re.finditer(r'data-qa="mfeCtaMain#offer0#originalPrice"[^>]*>([^<]+)<',h): print('R orig',m.group(1))
+          P
