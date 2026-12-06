@@ -1,0 +1,7 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sL --compressed -A PsStoreAzePro https://www.psstoreaze.com/ -o a.html; grep -o 'v:"11\.1[0-9.]*"' a.html | head -2; grep -c "gxcurst" a.html; grep -o "11\.16" a.html | wc -l
