@@ -1,0 +1,34 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          python3 - <<'P'
+          import re,json,urllib.request,urllib.parse
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
+          def get(u,h={}):
+              return urllib.request.urlopen(urllib.request.Request(u,headers=dict(UA,**h)),timeout=30).read().decode('utf-8','ignore')
+          def parse(html):
+              out={}
+              for m in re.finditer(r'<script id="env:[^"]*" type="application/json">([\s\S]*?)</script>',html):
+                  try: out.update((json.loads(m.group(1)) or {}).get('cache') or {})
+                  except Exception: pass
+              return out
+          for loc in ['en-tr','uk-ua']:
+              h=get('https://store.playstation.com/%s/product/EP9000-PPSA01761_00-GHOSTDCPS5000000'%loc)
+              c=parse(h); P=[v for v in c.values() if isinstance(v,dict) and v.get('storeDisplayClassification') in ('FULL_GAME','PREMIUM_EDITION','GAME_BUNDLE')]
+              print('R',loc,len(h),len(c),len(P))
+              for v in P[:5]: print('R  ',v.get('id'),'|',v.get('name'),'|',json.dumps(v.get('price'))[:200],'|',v.get('platforms'))
+          HS='4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35'
+          for cat in ['44d8bb20-653e-431e-8ad0-c0a365f68d2f','28c9c2b2-cecc-415c-9a08-482a605cb104']:
+              var={"id":cat,"pageArgs":{"size":2,"offset":0},"sortBy":{"name":"productReleaseDate","isAscending":False},"filterBy":[],"facetOptions":[]}
+              u='https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s'%(urllib.parse.quote(json.dumps(var)),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":HS}})))
+              try:
+                  j=json.loads(get(u,{"x-psn-store-locale-override":"en-TR","content-type":"application/json"}))
+                  g=(j.get('data') or {}).get('categoryGridRetrieve') or {}
+                  print('R cat',cat,(g.get('pageInfo') or {}).get('totalCount'),[ (p.get('name'),p.get('platforms')) for p in (g.get('products') or [])])
+              except Exception as e: print('R cat err',cat,e)
+          P
