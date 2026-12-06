@@ -1,0 +1,8 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" | grep -o "versiya 11\.14" | sort | uniq -c | sed 's/^/R /'
