@@ -1,9 +1,0 @@
-name: tmpchk
-on: push
-jobs:
-  c:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -sL --compressed -A PsStoreAzePro "https://psstoreaze.com/?x=$RANDOM" | grep -o "versiya 11\.13\.2" | sort | uniq -c | sed 's/^/R /'
-          curl -s "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/site.json?x=$RANDOM" | grep -o '"t":"FORTNITE[^"]*"' | sed 's/^/R /'
