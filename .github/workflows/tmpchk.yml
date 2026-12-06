@@ -1,0 +1,31 @@
+name: tmpchk
+on: push
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          python3 - <<'P'
+          import re,json,urllib.request
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
+          def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode('utf-8','ignore')
+          def parse(html):
+              out={}
+              for m in re.finditer(r'<script id="env:[^"]*" type="application/json">([\s\S]*?)</script>',html):
+                  try: out.update((json.loads(m.group(1)) or {}).get('cache') or {})
+                  except Exception: pass
+              m=re.search(r'<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>',html)
+              if m:
+                  try: out.update(json.loads(m.group(1)).get('props',{}).get('apolloState') or {})
+                  except Exception: pass
+              return out
+          for pid in ['EP9000-PPSA03208_00-GHOSTDIRECTORPS5','EP1004-PPSA01721_00-GTAVCROSSGENBUND']:
+            for loc in ['en-tr','uk-ua']:
+              try: h=get('https://store.playstation.com/%s/product/%s'%(loc,pid))
+              except Exception as e: print('R err',loc,e); continue
+              c=parse(h); P=[(k,v) for k,v in c.items() if isinstance(v,dict) and v.get('__typename')=='Product']
+              print('R',pid[-12:],loc,len(h),len(c),len(P))
+              for k,v in P[:6]: print('R  ',k[:60],'|',v.get('name'),'|',v.get('storeDisplayClassification'),'|',json.dumps(v.get('price'))[:220],'|',v.get('platforms'))
+              if not P: print('R types', list(set(v.get('__typename') for v in c.values() if isinstance(v,dict)))[:20])
+          P
