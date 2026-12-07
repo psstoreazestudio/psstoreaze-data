@@ -1,4 +1,4 @@
-# 10.51 PS Plus and EA Play sale check (his wish): every morning reads the PS Plus prices for Turkey and Ukraine from playstation.com
+# 10.51 PS Plus and EA Play sale check (11.28: + GTA+, Ubisoft+ Classics, Fortnite Crew) (his wish): every morning reads the PS Plus prices for Turkey and Ukraine from playstation.com
 # (/<loc>/ps-plus/: each tier and term with the store's base and sale price) and looks for EA Play in the stores' "all deals"
 # list → pub/subs.json. The app shows which subscription is on sale, by how much, old / new price and AZN at the real rate.
 import json, re, time, urllib.request, urllib.parse, os
@@ -46,7 +46,35 @@ def eaplay(loc):
                 out.append({"n": re.sub(r"[™®©]", "", n).strip(), "b": num(pr.get("basePrice")), "p": num(pr.get("discountedPrice")), "d": pr["discountText"].replace("-", "−")})
         off += 24; time.sleep(0.1)
     return out
-R = {"at": int(time.time() * 1000), "plus": {"tr": plus("en-tr"), "ua": plus("uk-ua")}, "ea": {"tr": eaplay("en-TR"), "ua": eaplay("uk-UA")}}
+# 11.28 (his wish): other subscriptions too — GTA+ and Ubisoft+ Classics (1 month) from their store pages, TR and UKR.
+# Fortnite Crew is not sold in PS Store as a product (it is bought inside the game), so it has no store price: the app says so.
+OTH = [("gta", "GTA+", "10008506", "GTAPLUS00001T01M"), ("ubi", "Ubisoft+ Classics", "10007950", "UBISOFTPLUS1T01M")]
+def one(loc, concept, tail):
+    h = get("https://store.playstation.com/%s/concept/%s" % (loc, concept))
+    if not h: return None
+    img = re.search(r'"image":"(https://image\.api\.playstation\.com/[^"]+)"', h)
+    for m in re.finditer(r'"basePriceValue":(\d+),"discountedValue":(\d+)', h):
+        w = h[max(0, m.start() - 1500): m.start()]
+        if tail not in w: continue
+        b, p = int(m.group(1)) / 100, int(m.group(2)) / 100; d = re.findall(r'"displayDiscountText":(null|"[^"]*")', w)
+        dd = d[-1].strip('"') if d and d[-1] != "null" else ""
+        if b: return {"b": b, "p": p, "d": (dd.replace("-", "−") if p < b else ""), "img": img and img.group(1)}
+    for m in re.finditer(r'"priceOrText":"([^"]*)","originalPrice":"([^"]*)"', h):
+        w = h[max(0, m.start() - 600): m.start()]
+        if tail not in w: continue
+        p = num(m.group(1)); b = num(m.group(2)) or p
+        if p: return {"b": b, "p": p, "d": ("−%d%%" % round((1 - p / b) * 100) if p < b else ""), "img": img and img.group(1)}
+    return None
+def others():
+    out = []
+    for k, n, c, t in OTH:
+        tr, ua = one("en-tr", c, t), one("uk-ua", c, t)
+        img = (tr or {}).pop("img", None) or (ua or {}).pop("img", None)
+        if ua: ua.pop("img", None)
+        out.append({"k": k, "n": n, "m": 1, "tr": tr, "ua": ua, "img": img, "u": "https://store.playstation.com/en-tr/concept/" + c})
+    out.append({"k": "fn", "n": "Fortnite Crew", "m": 1, "tr": None, "ua": None, "ingame": True})
+    return out
+R = {"at": int(time.time() * 1000), "plus": {"tr": plus("en-tr"), "ua": plus("uk-ua")}, "ea": {"tr": eaplay("en-TR"), "ua": eaplay("uk-UA")}, "oth": others()}
 print("subs:", json.dumps(R, ensure_ascii=False)[:1500])
 if R["plus"]["tr"] or R["plus"]["ua"]:
     os.makedirs("pub", exist_ok=True); json.dump(R, open("pub/subs.json", "w"), ensure_ascii=False, separators=(",", ":"))
