@@ -1,0 +1,19 @@
+# 11.26 the best sellers of the TR and UKR stores (pub/topsell.json) every morning
+name: topsell
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
+permissions: { contents: write }
+concurrency: { group: topsell, cancel-in-progress: false }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/topsell.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/topsell.json; git diff --cached --quiet && exit 0
+          git commit -q -m "topsell: TR və UKR çox satılanlar"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
