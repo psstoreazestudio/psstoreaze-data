@@ -39,9 +39,15 @@ def read(loc, pages=6):
     return out[:120]
 tr, ua = read("en-TR"), read("uk-UA")
 T, U = {x["id"]: x for x in tr}, {x["id"]: x for x in ua}
+# the Ukrainian store gives Ukrainian names: the English one from the Turkish list or the catalogue (same product id) when known
+EN = {}
+try:
+    for c in json.load(open("pub/catalog.json")).get("items", []):
+        if len(c) > 3 and c[3]: EN[c[3]] = c[0]
+except Exception: pass
 def row(x, k):
     a, b = T.get(x["id"]) or {}, U.get(x["id"]) or {}
-    return {"id": x["id"], "n": x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "r": k + 1, "tr": a.get("p", 0), "trd": a.get("d", ""), "ua": b.get("p", 0), "uad": b.get("d", "")}
+    return {"id": x["id"], "n": a.get("n") or EN.get(x["id"]) or x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "r": k + 1, "tr": a.get("p", 0), "trd": a.get("d", ""), "ua": b.get("p", 0), "uad": b.get("d", "")}
 out = {"tr": [row(x, k) for k, x in enumerate(tr)], "ua": [row(x, k) for k, x in enumerate(ua)]}
 print("tr", len(out["tr"]), [x["n"] for x in out["tr"][:8]]); print("ua", len(out["ua"]), [x["n"] for x in out["ua"][:8]])
 if len(out["tr"]) < 20 or len(out["ua"]) < 20: raise SystemExit("too few — keeping the old file")
