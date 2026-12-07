@@ -57,3 +57,54 @@ old = open(out, 'rb').read() if os.path.exists(out) else b''
 new = open(tmp, 'rb').read()
 if hashlib.md5(old).digest() == hashlib.md5(new).digest(): os.remove(tmp); print('og: same')
 else: os.replace(tmp, out); print('og: updated', name, last, len(paths))
+
+# 11.23 (his wish 07.12 19:12): every section's link (psstoreaze.com/b/<name>) has its own preview picture: pub/og/<name>.jpg —
+# logo, a yellow strip with the section's name (and the sale's last day for Endirim) and that section's first 4 posters
+def card(label, end, files, out):
+    im = Image.new('RGB', (W, H)); dd = ImageDraw.Draw(im)
+    for x in range(W):
+        t = x / W; dd.line([(x, 0), (x, H)], fill=(int(8 + 10 * t), int(18 + 30 * t), int(48 - 10 * t)))
+    im.paste(logo, (48, 40), logo)
+    dd.text((156, 44), 'PsStore', font=F(58), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(58)); dd.text((156 + ww, 44), 'Aze', font=F(58), fill=(61, 220, 90))
+    dd.text((158, 108), 'PlayStation dünyasına dair hər şey!', font=F(24), fill=(200, 215, 235))
+    tp = 168; up = label.replace('i', 'İ').upper()
+    dd.rounded_rectangle((48, tp, 1152, tp + 84), radius=20, fill=(251, 191, 36)); fs = 40
+    while fs > 24 and dd.textlength(up, font=F(fs)) > (700 if end else 1040): fs -= 2
+    dd.text((76, tp + 42 - fs * 0.62), up, font=F(fs), fill=(17, 17, 17))
+    if end:
+        lt = end + '-dək'; lw = dd.textlength(lt, font=F(32))
+        dd.rounded_rectangle((1128 - lw - 44, tp + 16, 1128, tp + 68), radius=12, fill=(17, 17, 17)); dd.text((1128 - lw - 22, tp + 22), lt, font=F(32), fill=(251, 191, 36))
+    tp += 104; x = 48; ph = H - tp - 28
+    for f in files:
+        try: pim = Image.open(f).convert('RGB')
+        except Exception: continue
+        w = int(pim.width * ph / pim.height); pim = pim.resize((w, ph))
+        if x + w > W - 40: break
+        m = Image.new('L', (w, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w, ph), radius=18, fill=255); im.paste(pim, (x, tp), m); x += w + 16
+    os.makedirs(os.path.dirname(out), exist_ok=True); tmp = out + '.new.jpg'; im.save(tmp, quality=84, optimize=True)
+    if os.path.exists(out) and hashlib.md5(open(out, 'rb').read()).digest() == hashlib.md5(open(tmp, 'rb').read()).digest(): os.remove(tmp); return False
+    os.replace(tmp, out); return True
+fp = lambda i: os.path.join(ROOT, str(i or '').split('?')[0].lstrip('/'))
+ex = s.get('extra') or {}
+def files(items, n=4):
+    o = []
+    for it in items:
+        if it.get('to') and (dmy(it.get('to')) or today) < today: continue  # an ended sale poster is not shown on the site either
+        f = fp(it.get('i') or it.get('u'))
+        if os.path.isfile(f) and f not in o: o.append(f)
+        if len(o) == n: break
+    return o
+SEC = []
+SEC.append(('endirim', name or 'Endirim', last.strftime('%d.%m.%Y') if last else '', files(pool + list(ex.get('games') or []))))
+NM = {'pre': 'on-sifaris', 'new': 'yeni-oyunlar', 'ask': 'cox-sorusulan', 'all': 'oyunlar', 'a-cur': 'oyun-valyutasi'}
+for sec in s.get('secs', []):
+    if sec.get('k') == 'rev' or not sec.get('items'): continue
+    slug = NM.get(sec['id']) or re.sub(r'^[ca]-', '', sec['id'])
+    SEC.append((slug, sec.get('t') or slug, '', files(sec['items'])))
+svc = [x for x in v.get('svc', []) if x]
+for k, slug, label in (('plus', 'ps-plus', 'PS Plus'), ('ea', 'ea-play', 'EA Play'), ('bal', 'balans', 'Balans artımı')):
+    SEC.append((slug, label, '', files([x for x in svc if x.get('s') == k] + list(ex.get(k) or []))))
+sale = [x for x in svc if x.get('s') == 'plus' and x.get('sale')]
+if sale and (dmy(sale[0].get('to')) or today) >= today: SEC.append(('ps-plus-endirim', 'PS Plus endirimi', sale[0].get('to') or '', files(sale + list(ex.get('plussale') or []))))
+ch = [slug for slug, label, end, fl in SEC if fl and card(label, end, fl, os.path.join(ROOT, 'pub/og', slug + '.jpg'))]
+print('og sections:', len(SEC), 'changed:', ch)
