@@ -1,0 +1,27 @@
+# 11.27 (his wish 07.12 21:54): a game he put in the site's Oyunlar (or another games section) that goes on sale in the PS Store
+# shows its sale price there by itself, and goes back to the old price when the sale ends. Every morning after "deals": each
+# such site game is matched with the store's sale list (by product id when the card has it, else by name) → pub/catsale.json
+# {item id: {tr: [sale, base], ua: [sale, base]}}; the site turns that ratio into the sale price from HIS own AZN price.
+import json, re, time
+nk = lambda s: re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", re.sub(r"\(?\s*ps4\s*(?:&|and)\s*ps5\s*\)?|\bps[45]\b", " ", str(s or "").lower().replace("’", "'")))).strip()
+D = json.load(open("pub/deals.json")).get("items", [])
+byid, byn = {}, {}
+for x in D:
+    byid[x.get("id")] = x; byn.setdefault(nk(x.get("n")), x)
+S = json.load(open("pub/site.json")); out = {}
+for sec in S.get("secs", []):
+    if sec.get("id") in ("pre",) or sec.get("k") in ("rev", "acc"): continue
+    for it in sec.get("items") or []:
+        x = byid.get(it.get("pid")) or byn.get(nk(it.get("t")))
+        if not x: continue
+        r = {}
+        for k in ("tr", "ua"):
+            o = x.get(k) or {}
+            if o.get("p") and o.get("b") and o["p"] < o["b"]: r[k] = [o["p"], o["b"]]
+        if r: out[it["id"]] = r
+print("site games on sale in the store:", len(out))
+p = "pub/catsale.json"
+try: old = json.load(open(p)).get("items")
+except Exception: old = None
+if old == out: print("same"); raise SystemExit(0)
+json.dump({"at": int(time.time() * 1000), "items": out}, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
