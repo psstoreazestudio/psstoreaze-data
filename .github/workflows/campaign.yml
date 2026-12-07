@@ -1,0 +1,19 @@
+# 11.25 a new PS Store sale campaign (name, picture, end date) → pub/campaign.json, every morning and after "deals"
+name: campaign
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 4 * * *'
+permissions: { contents: write }
+concurrency: { group: campaign, cancel-in-progress: false }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/campaign.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/campaign.json 2>/dev/null || true; git diff --cached --quiet && exit 0
+          git commit -q -m "campaign: PS Store endirim kampaniyası"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
