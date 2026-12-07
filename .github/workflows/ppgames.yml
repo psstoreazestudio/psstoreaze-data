@@ -1,0 +1,19 @@
+# 11.25 this month's PS Plus games (pub/ppgames.json) every morning, for the app's "PS+ oyunları" poster
+name: ppgames
+on:
+  workflow_dispatch: { inputs: { probe: { default: '' } } }
+  schedule:
+    - cron: '41 4 * * *'
+permissions: { contents: write }
+concurrency: { group: ppgames, cancel-in-progress: false }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/ppgames.py ${{ github.event.inputs.probe }}
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/ppgames.json 2>/dev/null || true; git diff --cached --quiet && exit 0
+          git commit -q -m "ppgames: bu ayın PS Plus oyunları"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
