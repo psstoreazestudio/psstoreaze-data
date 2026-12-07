@@ -45,6 +45,23 @@ try:
     for c in json.load(open("pub/catalog.json")).get("items", []):
         if len(c) > 3 and c[3]: EN[c[3]] = c[0]
 except Exception: pass
+# 11.26.1 (his rule: "names only from the TR store, in English; UKR only for prices"): a Ukrainian best seller not in the Turkish
+# list or the catalogue gets its name from its Turkish (en-tr) store page; only if Turkey does not sell it, from the English (en-gb) one
+def page_name(pid, loc):
+    try:
+        h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/%s/product/%s" % (loc, pid), headers={"User-Agent": UA["User-Agent"]}), timeout=20).read().decode("utf-8", "ignore")
+        m = re.search(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', h, re.S)
+        if m:
+            j = json.loads(m.group(1)); n = j.get("name") if isinstance(j, dict) else None
+            if n: return clean(n)
+        m = re.search(r"<title>(.*?)</title>", h, re.S)
+        return clean(re.sub(r"\s*\|.*$", "", m.group(1))) if m and "PlayStation" not in m.group(1)[:20] else ""
+    except Exception: return ""
+for x in ua:
+    if x["id"] in T or x["id"] in EN: continue
+    n = page_name(x["id"], "en-tr") or page_name(x["id"], "en-gb")
+    if n: EN[x["id"]] = n
+    time.sleep(0.15)
 def row(x, k):
     a, b = T.get(x["id"]) or {}, U.get(x["id"]) or {}
     return {"id": x["id"], "n": a.get("n") or EN.get(x["id"]) or x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "r": k + 1, "tr": a.get("p", 0), "trd": a.get("d", ""), "ua": b.get("p", 0), "uad": b.get("d", "")}
