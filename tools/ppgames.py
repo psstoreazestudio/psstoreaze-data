@@ -9,7 +9,10 @@ def get(u):
 h = get('https://www.playstation.com/en-tr/ps-plus/whats-new/')
 print('len', len(h))
 if '--probe' in sys.argv:
-    for kw in ['Monthly Games', 'Tony Hawk', 'Dragon Ball', 'Amnesia', 'Game Catalogue', 'Helldivers', 'Death Stranding']:
+    for kw in []: pass
+    for kw in ['XXXX', 'Tony Hawk', 'Dragon Ball', 'Amnesia', 'Game Catalogue', 'Helldivers', 'Death Stranding']:
         for m in list(re.finditer(re.escape(kw), h))[:3]:
             print('=====', kw, m.start()); print(h[max(0, m.start() - 700): m.start() + 500].replace('\n', ' '))
+    for m in re.finditer(r'<h[1-4][^>]*>(.*?)</h[1-4]>|href="(https://store\.playstation\.com/[^"]+)"|data-src="(https://gmedia[^"]+)"', h):
+        print(m.start(), (m.group(1) or '')[:90], m.group(2) or '', (m.group(3) or '')[-70:])
     raise SystemExit(0)
