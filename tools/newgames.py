@@ -52,6 +52,20 @@ for x in tr:
     seen = old.get(x["id"], {}).get("first") if x["id"] in old else ("" if (first_run or x["id"] in known) else today)
     items.append({"id": x["id"], "n": x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "tr": x["p"], "ua": u.get("p", 0), "first": seen})
 known |= {x["id"] for x in tr} | {x["id"] for x in ua}
+# 11.22 (his wish: pre-orders from the store with name, cover and both prices): each game's release date from its store page
+# (kept from the last run when the page is not read), so the app's PS Store "Ön sifarişlər" shows only games not out yet
+def rel(pid):
+    try:
+        h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/" + pid, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"}), timeout=20).read().decode("utf-8", "ignore")
+        i = h.find('"id":"' + pid + '"'); seg = h[i:i + 20000] if i >= 0 else h
+        m = re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', seg) or re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', h)
+        return "%s.%s.%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
+    except Exception: return ""
+for x in items[:80]:
+    r = rel(x["id"]) or old.get(x["id"], {}).get("rel", "")
+    if r: x["rel"] = r
+    time.sleep(0.15)
+print("release dates:", sum(1 for x in items[:80] if x.get("rel")))
 R = {"at": int(time.time() * 1000), "today": today, "items": items[:80], "known": sorted(known)[-4000:]}
 print("newgames:", len(items), "new today:", sum(1 for x in items if x["first"] == today), [x["n"] for x in items[:8]])
 if items: os.makedirs("pub", exist_ok=True); json.dump(R, open("pub/newgames.json", "w"), ensure_ascii=False, separators=(",", ":"))
