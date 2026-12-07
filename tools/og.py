@@ -102,7 +102,7 @@ for sec in s.get('secs', []):
     slug = NM.get(sec['id']) or re.sub(r'^[ca]-', '', sec['id'])
     SEC.append((slug, sec.get('t') or slug, '', files(sec['items'])))
 svc = [x for x in v.get('svc', []) if x]
-for k, slug, label in (('plus', 'ps-plus', 'PS Plus'), ('ea', 'ea-play', 'EA Play'), ('bal', 'balans', 'Balans artımı')):
+for k, slug, label in (('plus', 'ps-plus', 'PS Plus'), ('ea', 'ea-play', 'EA Play'), ('bal', 'balans', 'Balans artımı'), ('oth', 'abunelikler', 'Abunəliklər')):
     SEC.append((slug, label, '', files([x for x in svc if x.get('s') == k] + list(ex.get(k) or []))))
 sale = [x for x in svc if x.get('s') == 'plus' and x.get('sale')]
 if sale and (dmy(sale[0].get('to')) or today) >= today: SEC.append(('ps-plus-endirim', 'PS Plus endirimi', sale[0].get('to') or '', files(sale + list(ex.get('plussale') or []))))
