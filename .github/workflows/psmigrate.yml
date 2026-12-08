@@ -1,0 +1,21 @@
+# 11.44 one-off: fills the PS Store cover / name / platforms of the games already on the site (tools/psmigrate.py).
+# Run by hand: without "apply" it only reports; with apply=1 it writes and commits.
+name: psmigrate
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "1 = write", required: false, default: "0" }
+permissions:
+  contents: write
+concurrency: { group: langs, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - run: |
+          git config user.name "psstoreazestudio"; git config user.email "psstoreazestudio@users.noreply.github.com"
+          A=""; [ "${{ github.event.inputs.apply }}" = "1" ] && A="--apply"
+          python3 tools/psmigrate.py pub $A
+          if [ -n "$A" ]; then git add pub/vitrin.json pub/site.json; git commit -q -m "sayt: PS Store şəkilləri və adları (Mağaza görünüşü)" || exit 0; for i in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done; exit 1; fi

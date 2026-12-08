@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+# 11.44 (his choice "Mağaza"): the site shows each game like the PlayStation Store page — the store's own cover (ps), its name
+# as the store writes it (n), PS4 / PS5 (pf) and "(N oyun)" for a bundle (k). This fills those fields for the games already on
+# the site, from the PS Store product id each game already carries (lgs / lgp / pid; written when the game was taken from the
+# store), else from the store's search by name. His prices, dates, texts stay as they are; a game not found keeps its poster.
+# Usage: psmigrate.py <pub dir> [--apply]   (without --apply it only reports)
+import json, re, sys, time, os
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+PUB = sys.argv[1]; APPLY = "--apply" in sys.argv
+# langs.py's helpers (PS Store GraphQL, name matching) without running its main part
+_argv = sys.argv[:]; sys.argv = [sys.argv[0], PUB, "--dry"]
+src = open(os.path.join(HERE, "langs.py"), encoding="utf-8").read(); src = src[:src.index("\ndef main()")]
+L = {"__name__": "langs"}; exec(compile(src, "langs.py", "exec"), L); sys.argv = _argv
+gql, product, norm, close, ED, clean, walk = L["gql"], L["product"], L["norm"], L["close"], L["ED"], L["clean"], L["walk"]
+IDRE = re.compile(r"[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d{2}-[A-Z0-9]{16}")
+
+def cover(d):
+    # the square store cover: MASTER first, then the other square roles
+    media = d.get("media") or []
+    for role in ("MASTER", "GAMEHUB_COVER_ART", "FOUR_BY_THREE_BANNER"):
+        for m in media:
+            if isinstance(m, dict) and m.get("role") == role and m.get("type") == "IMAGE" and str(m.get("url", "")).startswith("https://image.api.playstation.com/"):
+                return m["url"].split("?")[0]
+    return ""
+def info(pid):
+    for loc in ("tr-TR", "uk-UA"):
+        d = product(pid, loc); time.sleep(0.35)
+        if d:
+            img = cover(d)
+            if img: return {"ps": img, "n": d.get("invariantName") or d.get("name") or "", "pf": [p.lower() for p in (d.get("platforms") or []) if p in ("PS4", "PS5")]}
+    return None
+def search(title):
+    term = re.sub(r"\s+", " ", re.sub(r"\(\s*\d+\s*oyun\s*\)", " ", str(title), flags=re.I)).strip()
+    for C, Lg, loc in (("TR", "tr", "tr-TR"), ("UA", "uk", "uk-UA")):
+        sj = gql("getSearchResults", {"countryCode": C, "languageCode": Lg, "nextCursor": "", "pageOffset": 0, "pageSize": 24, "searchTerm": term}, loc); time.sleep(0.4)
+        best = None
+        for o in walk(sj, []):
+            nm = o.get("invariantName") or o.get("name") or ""
+            if not nm: continue
+            # the same game AND the same edition words (Deluxe is not Standard)
+            if norm(nm) == norm(clean(title)) or (close(nm, title) and set(re.findall(ED, norm(nm))) == set(re.findall(ED, norm(clean(title))))):
+                best = o["id"]; break
+        if best:
+            r = info(best)
+            if r: return best, r
+    return "", None
+def count(t, n):
+    m = re.search(r"\((\d+)\s*oyun\)", str(t), re.I)
+    if m: return int(m.group(1))
+    l = (str(n) + " " + str(t)).lower()
+    if "quadrilogy" in l: return 4
+    if "trilogy" in l: return 3
+    if re.search(r"\s(&|\+)\s", str(n)) and re.search(r"bundle|paket", l): return 2
+    return 0
+
+V = json.load(open(os.path.join(PUB, "vitrin.json"), encoding="utf-8")); S = json.load(open(os.path.join(PUB, "site.json"), encoding="utf-8"))
+items = [("sale", g) for g in V.get("games", [])]
+for s in S.get("secs", []):
+    if s.get("k") in ("rev",) or s.get("id") in ("rev",): continue
+    for it in s.get("items", []):
+        if it.get("t") and (it.get("tr") or it.get("ua")): items.append((s.get("id"), it))
+cache, ok, miss = {}, 0, []
+for sec, it in items:
+    if it.get("ps"): ok += 1; continue
+    ids = IDRE.findall(" ".join(str(it.get(k) or "") for k in ("lgs", "lgp", "pid")))
+    r, pid = None, ""
+    for pid in ids[:2]:
+        if pid not in cache: cache[pid] = info(pid)
+        r = cache[pid]
+        if r: break
+    if not r: pid, r = search(it["t"])
+    if not r: miss.append(sec + " · " + it["t"]); print("MISS", sec, "|", it["t"], "|", ids[:1]); continue
+    it["ps"] = r["ps"]; it["n"] = r["n"] or it["t"]
+    if not it.get("pf") and r["pf"]: it["pf"] = r["pf"]
+    k = count(it["t"], it["n"])
+    if k > 1: it["k"] = k
+    ok += 1; print("OK  ", sec, "|", it["t"], "→", it["n"], "|", (it.get("pf") or []), ("k=%d" % k if k > 1 else ""))
+# the two sale slides' titles (the app writes them itself from now on)
+TX = {"ilin-son-fursetleri": {"az": {"top": "XÜSUSİ ENDİRİMLƏR", "l1": "İLİN SON", "l2": "FÜRSƏTLƏRİ", "tag": "Məhdud müddətli təklif"}, "ru": {"top": "СПЕЦИАЛЬНЫЕ СКИДКИ", "l1": "ПРЕДЛОЖЕНИЯ", "l2": "КОНЦА ГОДА", "tag": "Ограниченное предложение"}, "en": {"top": "SPECIAL DEALS", "l1": "YEAR-END", "l2": "DEALS", "tag": "Limited-time offer"}},
+      "daha-ucuz-oyunlar": {"az": {"top": "XÜSUSİ ENDİRİMLƏR", "l1": "DAHA UCUZ", "l2": "OYUNLAR", "tag": "Məhdud müddətli təklif"}, "ru": {"top": "СПЕЦИАЛЬНЫЕ СКИДКИ", "l1": "ИГРЫ", "l2": "ДЕШЕВЛЕ", "tag": "Ограниченное предложение"}, "en": {"top": "SPECIAL DEALS", "l1": "GAMES", "l2": "FOR LESS", "tag": "Limited-time offer"}}}
+for b in S.get("ban", []):
+    if b.get("sale") in TX and not b.get("tx"): b["tx"] = TX[b["sale"]]
+print("\nfound %d of %d · missing %d" % (ok, len(items), len(miss)))
+for m in miss: print("  -", m)
+if APPLY:
+    json.dump(V, open(os.path.join(PUB, "vitrin.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(S, open(os.path.join(PUB, "site.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("written")
