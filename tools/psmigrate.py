@@ -43,6 +43,7 @@ def search(title):
         if best:
             r = info(best)
             if r: return best, r
+        if "--debug" in sys.argv: print("   cand", C, term, "→", [(o.get("invariantName") or o.get("name"), o.get("id")) for o in walk(sj, []) if (o.get("invariantName") or o.get("name"))][:8])
     return "", None
 def tidy(n):
     # the store's name without ™ ® and without a trailing "PS4 & PS5" (the marks on the picture say that)

@@ -17,5 +17,5 @@ jobs:
       - run: |
           git config user.name "psstoreazestudio"; git config user.email "psstoreazestudio@users.noreply.github.com"
           A=""; [ "${{ github.event.inputs.apply }}" = "1" ] && A="--apply"
-          python3 tools/psmigrate.py pub $A
+          python3 tools/psmigrate.py pub $A --debug
           if [ -n "$A" ]; then git add pub/vitrin.json pub/site.json; git commit -q -m "sayt: PS Store şəkilləri və adları (Mağaza görünüşü)" || exit 0; for i in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done; exit 1; fi
