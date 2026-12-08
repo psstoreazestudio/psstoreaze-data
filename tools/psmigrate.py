@@ -44,13 +44,31 @@ def search(title):
             r = info(best)
             if r: return best, r
     return "", None
+def tidy(n):
+    # the store's name without ™ ® and without a trailing "PS4 & PS5" (the marks on the picture say that)
+    n = re.sub(r"[™®©]", "", str(n)); n = re.sub(r"\s*[\(\-–]?\s*PS4\s*(?:&|and|/|\+)\s*PS5\s*\)?\s*$", "", n, flags=re.I); n = re.sub(r"\s*[\(\-–]?\s*PS[45]\s*\)?\s*$", "", n, flags=re.I)
+    return re.sub(r"\s+", " ", n).strip()
+def eds(t):
+    # the edition words of a name (Deluxe, Ultimate, Cross-Gen…): the store product must have the same ones as his title
+    x = norm(clean(t)).replace("cross gen", "cross-gen")
+    return set(re.findall(ED, x)) - {"digital"}
+def same_ed(name, title): return eds(name) == eds(title)
+# the store's own lists already in this repo (sale list, catalogue, new games): exact name + edition first
+LOCAL = {}
+for f, get in (("deals.json", lambda j: [(x.get("n"), x.get("img"), x.get("pf") or [], x.get("id", "")) for x in j.get("items", [])]),
+               ("newgames.json", lambda j: [(x.get("n"), x.get("img"), x.get("pf") or [], x.get("id", "")) for x in j.get("items", [])]),
+               ("catalog.json", lambda j: [(x[0], x[1], ["PS" + q for q in str(x[2] or "")], x[3] if len(x) > 3 else "") for x in j.get("items", [])])):
+    try:
+        for n, img, pf, i in get(json.load(open(os.path.join(PUB, f), encoding="utf-8"))):
+            if n and img: LOCAL.setdefault(norm(tidy(n)), {"ps": img.split("?")[0], "n": n, "pf": [p.lower() for p in pf if p in ("PS4", "PS5")]})
+    except Exception as e: print("skip", f, e)
 def count(t, n):
     m = re.search(r"\((\d+)\s*oyun\)", str(t), re.I)
     if m: return int(m.group(1))
     l = (str(n) + " " + str(t)).lower()
     if "quadrilogy" in l: return 4
-    if "trilogy" in l: return 3
-    if re.search(r"\s(&|\+)\s", str(n)) and re.search(r"bundle|paket", l): return 2
+    if "trilogy" in l and "+" not in l: return 3
+    if " + " in str(n) and "trilogy" not in l: return str(n).count(" + ") + 1
     return 0
 
 V = json.load(open(os.path.join(PUB, "vitrin.json"), encoding="utf-8")); S = json.load(open(os.path.join(PUB, "site.json"), encoding="utf-8"))
@@ -63,14 +81,15 @@ cache, ok, miss = {}, 0, []
 for sec, it in items:
     if it.get("ps"): ok += 1; continue
     ids = IDRE.findall(" ".join(str(it.get(k) or "") for k in ("lgs", "lgp", "pid")))
-    r, pid = None, ""
-    for pid in ids[:2]:
-        if pid not in cache: cache[pid] = info(pid)
-        r = cache[pid]
-        if r: break
+    r, pid = LOCAL.get(norm(tidy(clean(it["t"])))), ""
+    if not r:
+        for pid in ids[:2]:
+            if pid not in cache: cache[pid] = info(pid)
+            r = cache[pid] if cache[pid] and same_ed(cache[pid]["n"], it["t"]) else None
+            if r: break
     if not r: pid, r = search(it["t"])
     if not r: miss.append(sec + " · " + it["t"]); print("MISS", sec, "|", it["t"], "|", ids[:1]); continue
-    it["ps"] = r["ps"]; it["n"] = r["n"] or it["t"]
+    it["ps"] = r["ps"]; it["n"] = tidy(r["n"]) or it["t"]
     if not it.get("pf") and r["pf"]: it["pf"] = r["pf"]
     k = count(it["t"], it["n"])
     if k > 1: it["k"] = k
