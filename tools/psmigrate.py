@@ -67,8 +67,11 @@ def count(t, n):
     if m: return int(m.group(1))
     l = (str(n) + " " + str(t)).lower()
     if "quadrilogy" in l: return 4
+    if "triple" in l: return 3
     if "trilogy" in l and "+" not in l: return 3
-    if " + " in str(n) and "trilogy" not in l: return str(n).count(" + ") + 1
+    # "A + B": only parts that are games themselves (two words or a number), not an add-on ("Devil May Cry 5 Deluxe + Vergil")
+    parts = [p.strip() for p in re.split(r"\s\+\s", str(n))]
+    if len(parts) > 1 and "trilogy" not in l and all(len(p.split()) >= 2 or re.search(r"\d", p) for p in parts[1:]): return len(parts)
     return 0
 
 V = json.load(open(os.path.join(PUB, "vitrin.json"), encoding="utf-8")); S = json.load(open(os.path.join(PUB, "site.json"), encoding="utf-8"))
