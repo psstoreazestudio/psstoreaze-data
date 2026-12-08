@@ -81,6 +81,9 @@ for s in S.get("secs", []):
     if s.get("k") in ("rev",) or s.get("id") in ("rev",): continue
     for it in s.get("items", []):
         if it.get("t") and (it.get("tr") or it.get("ua")): items.append((s.get("id"), it))
+# 11.44.6: the sale games he added on their own (site.extra.games) go the same way
+for it in ((S.get("extra") or {}).get("games") or []):
+    if it.get("t") and (it.get("tr") or it.get("ua")): items.append(("extra", it))
 # 11.44.1 (his note: these are all in the store, he took them from the app's search): the store products of the cards the name
 # search could not settle (written differently from the store, or with a different edition word)
 MAP = {"DIRT 5 YEAR 1": "EP4001-PPSA01551_00-DIRT5YEARONEEDIT", "SEA OF THIEVES DELUXE EDITION": "EP6311-PPSA17668_00-DELUXEPACK202600",
