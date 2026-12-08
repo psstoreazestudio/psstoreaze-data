@@ -18,6 +18,8 @@ for sec in S.get("secs", []):
         for k in ("tr", "ua"):
             o = x.get(k) or {}
             if o.get("p") and o.get("b") and o["p"] < o["b"]: r[k] = [o["p"], o["b"]]
+        # 11.44.1: a sale only for PS Plus members says so on the site
+        if r and any((x.get(k) or {}).get("ps") for k in ("tr", "ua")): r["pl"] = 1
         if r: out[it["id"]] = r
 print("site games on sale in the store:", len(out))
 p = "pub/catsale.json"
