@@ -12,28 +12,10 @@ jobs:
         with: { ref: tmp-shots }
       - run: |
           python3 - <<'P'
-          import re, urllib.request, json, os, time
+          import urllib.request, os, time
           UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
-          d=json.load(urllib.request.urlopen("https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/deals.json"))
-          it=d["items"]
-          ids=[x["id"] for x in it if (x.get("tr") or {}).get("ps") or (x.get("ua") or {}).get("ps")][:12]+[x["id"] for x in it[:60]]
-          out={}
           os.makedirs("tmp",exist_ok=True)
-          for i,pid in enumerate(ids):
-            for reg in ("en-tr","uk-ua"):
-              try:
-                h=urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/%s/product/%s"%(reg,pid),headers=UA),timeout=30).read().decode("utf-8","ignore")
-              except Exception as e:
-                out.setdefault(pid,{})[reg]=str(e); continue
-              offs=[]
-              for m in re.finditer(r'"price":\{"__typename":"Price",(.*?)"qualifications"',h):
-                t=m.group(1); pre=h[max(0,m.start()-900):m.start()]
-                sku=re.findall(r'"skuId","value":"([^"]+)"',pre)
-                g=lambda k:(re.search('"'+k+'":("[^"]*"|[^,]*)',t) or [None,""])[1]
-                offs.append({"sku":sku[-1] if sku else "","b":g("basePrice"),"p":g("discountedPrice"),"sb":g("serviceBranding"),"end":g("endTime"),"up":g("displayUpsellText"),"dt":g("displayDiscountText")})
-              out.setdefault(pid,{})[reg]=offs
-              if i<3 and reg=="en-tr": open("tmp/p%d.html"%i,"w").write(h)
-              time.sleep(0.4)
-          json.dump(out,open("tmp/offers.json","w"),ensure_ascii=False,indent=0)
+          for n,reg,pid in [("dl_tr","en-tr","EP2911-PPSA24003_00-DLTBDELUXE000000"),("dl_ua","uk-ua","EP2911-PPSA24003_00-DLTBDELUXE000000"),("tp_tr","en-tr","EP4365-PPSA39307_00-00000000TROPICO7"),("fc_tr","en-tr","UP0006-PPSA34015_00-27ULTIMATEBUNDLE")]:
+            open("tmp/%s.html"%n,"w").write(urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/%s/product/%s"%(reg,pid),headers=UA),timeout=30).read().decode("utf-8","ignore")); time.sleep(0.5)
           P
           git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm offers && git push -q origin HEAD:tmp-shots || true
