@@ -1,1 +1,26 @@
-{"err": "Page.evaluate: TypeError: window.psPpgBlog is not a function\n    at eval (eval at evaluate (:370:30), <anonymous>:1:8)\n    at eval (<anonymous>)\n    at UtilityScript.evaluate (<anonymous>:370:30)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"}
+{
+ "n": 9,
+ "imgs": 9,
+ "names": [
+  "ASTRO BOT|EXTRA",
+  "MASS EFFECT LEGENDARY EDITION|EXTRA",
+  "DYNASTY WARRIORS: ORIGINS|EXTRA",
+  "LEGO PARTY!|EXTRA",
+  "MARVEL COSMIC INVASION|EXTRA",
+  "THE ALTERS|EXTRA",
+  "TALES OF THE SHIRE: A THE LORD OF THE RINGS GAME|EXTRA",
+  "RATCHET & CLANK|DELUXE",
+  "TETRIS FOREVER|DELUXE"
+ ],
+ "P": {
+  "m": "DEKABR",
+  "t": [
+   "EXTRA",
+   "DELUXE"
+  ],
+  "s": "15.12.2026"
+ },
+ "log": [
+  "title PsStoreAze Pro fn function ver versiya 11.63.2"
+ ]
+}
