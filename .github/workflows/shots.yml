@@ -12,12 +12,12 @@ jobs:
         with: { ref: tmp-shots }
       - run: |
           python3 - <<'P'
-          import json, re, urllib.request, os
+          import json, re, urllib.request, urllib.parse, os, hashlib
           UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
           os.makedirs("tmp",exist_ok=True); out={}
           def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode("utf-8","ignore")
           h=get("https://store.playstation.com/en-tr/concept/10014868")
-          js=set(re.findall(r'(https://[^"\s]+?\.js)',h)); seen=set(); q=list(js)
+          js=set(re.findall(r'(https://[^"\s]+?\.js)',h)); seen=set(); q=list(js); frag={}
           while q and len(seen)<400:
             u=q.pop(0)
             if u in seen: continue
@@ -25,9 +25,9 @@ jobs:
             try: t=get(u)
             except Exception: continue
             for m in re.findall(r'"(static/chunks/[^"]+?\.js)"',t): q.append(u.split("/_next/")[0]+"/_next/"+m)
-            for k in ["addOnProductsRetrieve","addOnProductsByProductIdRetrieve","getAddOnProductsByConcept","categoryGridRetrieve","conceptRetrieveForCtasWithPrice"]:
-              for m in re.finditer(k,t):
-                out.setdefault(k,[]).append(t[max(0,m.start()-700):m.start()+700])
-          json.dump(out,open("tmp/cats5.json","w"),ensure_ascii=False,indent=1)
+            for m in re.finditer(r'\[\"(\\n?\s*fragment (\w+) on [^"]+)\"',t): frag[m.group(2)]=m.group(1)
+            for m in re.finditer(r'"(\\n?\s*fragment (\w+) on (?:[^"\\]|\\.)+)"',t): frag.setdefault(m.group(2),m.group(1))
+          out["frags"]={k:v[:3000] for k,v in frag.items() if "ddOn" in k or "addOn" in v[:200]}
+          json.dump(out,open("tmp/cats6.json","w"),ensure_ascii=False,indent=1)
           P
-          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats5 && git push -q origin HEAD:tmp-shots || true
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats6 && git push -q origin HEAD:tmp-shots || true
