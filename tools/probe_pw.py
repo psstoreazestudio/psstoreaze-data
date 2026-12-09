@@ -11,6 +11,6 @@ with sync_playwright() as p:
             try: out['resp']=r.text()[:20000]
             except Exception as e: out['resp']=str(e)
     pg.on('response', onr)
-    pg.goto('https://store.playstation.com/en-tr/search/uncharted', wait_until='networkidle', timeout=60000); pg.wait_for_timeout(4000)
+    pg.goto('https://store.playstation.com/en-tr/search/uncharted', wait_until='domcontentloaded', timeout=60000); pg.wait_for_timeout(15000)
     b.close()
 os.makedirs('tmp/srch',exist_ok=True); json.dump(out,open('tmp/srch/probe4.json','w'),indent=1)
