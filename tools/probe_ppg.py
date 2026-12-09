@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 os.makedirs('tmp/srch', exist_ok=True)
 async def m():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 412, 'height': 915}, device_scale_factor=1)
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 412, 'height': 915}, device_scale_factor=1, user_agent='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 PsStoreAzePro')
         log = []; pg.on('console', lambda x: log.append(x.text[:200])); pg.on('pageerror', lambda e: log.append('ERR ' + str(e)[:200]))
         await pg.goto('https://psstoreazestudio.vercel.app/', wait_until='domcontentloaded', timeout=90000); 
         await pg.wait_for_timeout(1)
