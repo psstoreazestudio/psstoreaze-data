@@ -1,0 +1,1045 @@
+{
+ "28c9c2b2-cecc-415c-9a08-482a605cb104": {
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": [{\"__typename\": \"Concept\", \"id\": \"10014868\", \"media\": [{\"__typename\": \"Media\", \"role\": \"PREVIEW\", \"type\": \"VIDEO\", \"url\": \"https://vulcan.dl.playstation.net/img/rnd/202609/2215/4085cad10c84c7d201a9fc7aee74a4afa4b151765b911b",
+  "facets": [
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Price",
+    "name": "webBasePrice",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 261,
+      "displayName": "Free",
+      "key": "0-0"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 261,
+      "displayName": "Under 2,50 TL",
+      "key": "0-249"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3,
+      "displayName": "5,00 TL - 9,99 TL",
+      "key": "500-999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 53,
+      "displayName": "10,00 TL - 24,99 TL",
+      "key": "1000-2499"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 220,
+      "displayName": "25,00 TL - 49,99 TL",
+      "key": "2500-4999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 346,
+      "displayName": "50,00 TL - 79,99 TL",
+      "key": "5000-7999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 240,
+      "displayName": "80,00 TL - 99,99 TL",
+      "key": "8000-9999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 277,
+      "displayName": "100,00 TL - 119,99 TL",
+      "key": "10000-11999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 11008,
+      "displayName": "Over 120,00 TL",
+      "key": "12000-*"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Genre",
+    "name": "conceptGenres",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 4543,
+      "displayName": "Action",
+      "key": "ACTION"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3527,
+      "displayName": "Adventure",
+      "key": "ADVENTURE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1745,
+      "displayName": "Platformer",
+      "key": "PLATFORMER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1512,
+      "displayName": "Arcade",
+      "key": "ARCADE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1451,
+      "displayName": "Puzzle",
+      "key": "PUZZLE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1386,
+      "displayName": "Casual",
+      "key": "CASUAL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1240,
+      "displayName": "Role Playing Games",
+      "key": "ROLE_PLAYING_GAMES"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1208,
+      "displayName": "Fantasy",
+      "key": "FANTASY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1131,
+      "displayName": "Shooter",
+      "key": "SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1051,
+      "displayName": "Simulation",
+      "key": "SIMULATION"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 757,
+      "displayName": "Strategy",
+      "key": "STRATEGY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 712,
+      "displayName": "Horror",
+      "key": "HORROR"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 592,
+      "displayName": "Family",
+      "key": "FAMILY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 585,
+      "displayName": "First Person Shooter",
+      "key": "FIRST_PERSON_SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 569,
+      "displayName": "Driving/Racing",
+      "key": "RACING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 490,
+      "displayName": "Sport",
+      "key": "SPORTS"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 441,
+      "displayName": "Unique",
+      "key": "UNIQUE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 429,
+      "displayName": "Combat",
+      "key": "COMBAT"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 334,
+      "displayName": "Fighting",
+      "key": "FIGHTING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 322,
+      "displayName": "Simulator",
+      "key": "SIMULATOR"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 265,
+      "displayName": "Party",
+      "key": "PARTY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 255,
+      "displayName": "Third Person Shooter",
+      "key": "THIRD_PERSON_SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 199,
+      "displayName": "Stealth",
+      "key": "STEALTH"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 167,
+      "displayName": "Music/Rhythm",
+      "key": "MUSIC/RHYTHM"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 148,
+      "displayName": "Brain Training",
+      "key": "BRAIN_TRAINING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 96,
+      "displayName": "Card Game",
+      "key": "CARD_GAME"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 92,
+      "displayName": "Educational",
+      "key": "EDUCATIONAL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 87,
+      "displayName": "Adult",
+      "key": "ADULT"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 49,
+      "displayName": "Soccer",
+      "key": "SOCCER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 28,
+      "displayName": "American Football",
+      "key": "FOOTBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 28,
+      "displayName": "Quiz",
+      "key": "QUIZ"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 23,
+      "displayName": "Massively Multiplayer Online Role Playing Game",
+      "key": "MASSIVELY_MULTIPLAYER_ONLINE_ROLE_PLAYING_GAME"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 19,
+      "displayName": "Basketball",
+      "key": "BASKETBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 17,
+      "displayName": "Baseball",
+      "key": "BASEBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 16,
+      "displayName": "Fitness",
+      "key": "FITNESS"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Platform",
+    "name": "targetPlatforms",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 7811,
+      "displayName": "PS4",
+      "key": "PS4"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 7368,
+      "displayName": "PS5",
+      "key": "PS5"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Supported Features",
+    "name": "conceptCompatibilityNotices",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 348,
+      "displayName": "PS5 Pro Enhanced",
+      "key": "GRAPHICS_ENHANCED"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2316,
+      "displayName": "Remote Play",
+      "key": "REMOTE_PLAY_SUPPORTED"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 151,
+      "displayName": "Game Help",
+      "key": "GAME_HELP_SUPPORTED"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1941,
+      "displayName": "Local Multiplayer",
+      "key": "LOCAL_MULTI_PLAYER_SUPPORTED"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1202,
+      "displayName": "Online Multiplayer",
+      "key": "ONLINE_MULTI_PLAYER_SUPPORTED"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Release Date",
+    "name": "conceptReleaseDate",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 179,
+      "displayName": "Just Released",
+      "key": "last_thirty_days"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 72,
+      "displayName": "Coming soon",
+      "key": "next_thirty_days"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "VR",
+    "name": "productVrCompatibility",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 393,
+      "displayName": "PS VR2",
+      "key": "PSVR2"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 354,
+      "displayName": "PS VR",
+      "key": "PSVR"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Age Rating",
+    "name": "ageRating",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 4059,
+      "displayName": "3 years and over",
+      "key": "PEGI_3"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2718,
+      "displayName": "7 years and over",
+      "key": "PEGI_7"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2705,
+      "displayName": "12 years and over",
+      "key": "PEGI_12"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2157,
+      "displayName": "16 years and over",
+      "key": "PEGI_16"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 845,
+      "displayName": "18 years and over",
+      "key": "PEGI_18"
+     }
+    ]
+   }
+  ],
+  "total": 10000,
+  "got": 0,
+  "cls": []
+ },
+ "4cbf39e2-5749-4970-ba81-93a489e4570c": {
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Platform\", \"name\": \"targetPlatforms\", \"values\": [{\"__typename\": \"CategoryFacetValue\", \"count\": 9684, \"displayName\": \"PS5\", \"key\": \"PS5\"}, {\"__typename\":",
+  "facets": [
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Platform",
+    "name": "targetPlatforms",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 9684,
+      "displayName": "PS5",
+      "key": "PS5"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3863,
+      "displayName": "PS4",
+      "key": "PS4"
+     }
+    ]
+   }
+  ],
+  "total": 9684,
+  "got": 24,
+  "cls": [
+   [
+    "FULL_GAME",
+    8
+   ],
+   [
+    "PREMIUM_EDITION",
+    8
+   ],
+   [
+    "GAME_BUNDLE",
+    8
+   ]
+  ]
+ },
+ "44d8bb20-653e-431e-8ad0-c0a365f68d2f": {
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Platform\", \"name\": \"targetPlatforms\", \"values\": [{\"__typename\": \"CategoryFacetValue\", \"count\": 6794, \"displayName\": \"PS4\", \"key\": \"PS4\"}]}], \"id\": \"44d8",
+  "facets": [
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Platform",
+    "name": "targetPlatforms",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 6794,
+      "displayName": "PS4",
+      "key": "PS4"
+     }
+    ]
+   }
+  ],
+  "total": 6794,
+  "got": 24,
+  "cls": [
+   [
+    "FULL_GAME",
+    24
+   ]
+  ]
+ },
+ "3f772501-f6f8-49b7-abac-874a88ca4897": {
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Type\", \"name\": \"storeDisplayClassification\", \"values\": [{\"__typename\": \"CategoryFacetValue\", \"count\": 2600, \"displayName\": \"Full Game\", \"key\": \"FULL_GAM",
+  "facets": [
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Type",
+    "name": "storeDisplayClassification",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2600,
+      "displayName": "Full Game",
+      "key": "FULL_GAME"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 509,
+      "displayName": "Game Bundle",
+      "key": "GAME_BUNDLE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 234,
+      "displayName": "Add-on",
+      "key": "OTHER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 227,
+      "displayName": "Premium Edition",
+      "key": "PREMIUM_EDITION"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 222,
+      "displayName": "Costume",
+      "key": "COSTUME"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 214,
+      "displayName": "Level",
+      "key": "LEVEL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 183,
+      "displayName": "Character",
+      "key": "CHARACTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 142,
+      "displayName": "Add-On Pack",
+      "key": "ADD-ON_PACK"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 89,
+      "displayName": "Item",
+      "key": "ITEM"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 78,
+      "displayName": "Map",
+      "key": "MAP"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 45,
+      "displayName": "Virtual Currency",
+      "key": "VIRTUAL_CURRENCY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 42,
+      "displayName": "Episode",
+      "key": "EPISODE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 42,
+      "displayName": "Season Pass",
+      "key": "SEASON_PASS"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 20,
+      "displayName": "Vehicle",
+      "key": "VEHICLE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 8,
+      "displayName": "Weapons",
+      "key": "WEAPONS"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1,
+      "displayName": "Track",
+      "key": "TRACK"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Price",
+    "name": "webBasePrice",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2,
+      "displayName": "Free",
+      "key": "0-0"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2,
+      "displayName": "Under 2,50 TL",
+      "key": "0-249"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2,
+      "displayName": "2,50 TL - 4,99 TL",
+      "key": "250-499"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 4,
+      "displayName": "5,00 TL - 9,99 TL",
+      "key": "500-999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 84,
+      "displayName": "10,00 TL - 24,99 TL",
+      "key": "1000-2499"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 310,
+      "displayName": "25,00 TL - 49,99 TL",
+      "key": "2500-4999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 549,
+      "displayName": "50,00 TL - 79,99 TL",
+      "key": "5000-7999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 264,
+      "displayName": "80,00 TL - 99,99 TL",
+      "key": "8000-9999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 328,
+      "displayName": "100,00 TL - 119,99 TL",
+      "key": "10000-11999"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3113,
+      "displayName": "Over 120,00 TL",
+      "key": "12000-*"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Genre",
+    "name": "productGenres",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1761,
+      "displayName": "Action",
+      "key": "ACTION"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1120,
+      "displayName": "Adventure",
+      "key": "ADVENTURE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 610,
+      "displayName": "Casual",
+      "key": "CASUAL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 553,
+      "displayName": "Platformer",
+      "key": "PLATFORMER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 544,
+      "displayName": "Simulation",
+      "key": "SIMULATION"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 508,
+      "displayName": "Arcade",
+      "key": "ARCADE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 500,
+      "displayName": "Role Playing Games",
+      "key": "ROLE_PLAYING_GAMES"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 449,
+      "displayName": "Shooter",
+      "key": "SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 440,
+      "displayName": "Puzzle",
+      "key": "PUZZLE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 415,
+      "displayName": "Strategy",
+      "key": "STRATEGY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 403,
+      "displayName": "Fantasy",
+      "key": "FANTASY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 322,
+      "displayName": "Horror",
+      "key": "HORROR"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 274,
+      "displayName": "First Person Shooter",
+      "key": "FIRST_PERSON_SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 233,
+      "displayName": "Unique",
+      "key": "UNIQUE"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 220,
+      "displayName": "Driving/Racing",
+      "key": "RACING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 215,
+      "displayName": "Sport",
+      "key": "SPORTS"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 198,
+      "displayName": "Fighting",
+      "key": "FIGHTING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 196,
+      "displayName": "Family",
+      "key": "FAMILY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 159,
+      "displayName": "Stealth",
+      "key": "STEALTH"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 158,
+      "displayName": "Combat",
+      "key": "COMBAT"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 142,
+      "displayName": "Simulator",
+      "key": "SIMULATOR"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 122,
+      "displayName": "Third Person Shooter",
+      "key": "THIRD_PERSON_SHOOTER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 100,
+      "displayName": "Party",
+      "key": "PARTY"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 38,
+      "displayName": "Adult",
+      "key": "ADULT"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 38,
+      "displayName": "Brain Training",
+      "key": "BRAIN_TRAINING"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 35,
+      "displayName": "Music/Rhythm",
+      "key": "MUSIC/RHYTHM"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 19,
+      "displayName": "Card Game",
+      "key": "CARD_GAME"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 13,
+      "displayName": "Educational",
+      "key": "EDUCATIONAL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 10,
+      "displayName": "Soccer",
+      "key": "SOCCER"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 5,
+      "displayName": "American Football",
+      "key": "FOOTBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 4,
+      "displayName": "Quiz",
+      "key": "QUIZ"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3,
+      "displayName": "Baseball",
+      "key": "BASEBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3,
+      "displayName": "Basketball",
+      "key": "BASKETBALL"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2,
+      "displayName": "Massively Multiplayer Online Role Playing Game",
+      "key": "MASSIVELY_MULTIPLAYER_ONLINE_ROLE_PLAYING_GAME"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Platform",
+    "name": "targetPlatforms",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 3238,
+      "displayName": "PS4",
+      "key": "PS4"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 2662,
+      "displayName": "PS5",
+      "key": "PS5"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Release Date",
+    "name": "productReleaseDate",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 34,
+      "displayName": "Just Released",
+      "key": "last_thirty_days"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "VR",
+    "name": "productVrCompatibility",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 98,
+      "displayName": "PS VR2",
+      "key": "PSVR2"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 38,
+      "displayName": "PS VR",
+      "key": "PSVR"
+     }
+    ]
+   },
+   {
+    "__typename": "CategoryFacet",
+    "displayName": "Age Rating",
+    "name": "ageRating",
+    "values": [
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1151,
+      "displayName": "3 years and over",
+      "key": "PEGI_3"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 815,
+      "displayName": "7 years and over",
+      "key": "PEGI_7"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 1191,
+      "displayName": "12 years and over",
+      "key": "PEGI_12"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 911,
+      "displayName": "16 years and over",
+      "key": "PEGI_16"
+     },
+     {
+      "__typename": "CategoryFacetValue",
+      "count": 578,
+      "displayName": "18 years and over",
+      "key": "PEGI_18"
+     }
+    ]
+   }
+  ],
+  "total": 4656,
+  "got": 24,
+  "cls": [
+   [
+    "FULL_GAME",
+    19
+   ],
+   [
+    "ITEM",
+    4
+   ],
+   [
+    "PREMIUM_EDITION",
+    1
+   ]
+  ]
+ },
+ "28c9c2b2-cecc-415c-9a08-482a605cb104|storeDisplayClassificationList:ADD_ON_PACK": {
+  "total": 10000,
+  "cls": [],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": [{\"__typename\": \"Concept\", \"id\": \"10014868\", \"media\": [{\"__typename\": \"Media\", \"role\": \"PREVIEW\", \"type\": \"VIDEO\", \"url\": \""
+ },
+ "4cbf39e2-5749-4970-ba81-93a489e4570c|storeDisplayClassificationList:ADD_ON_PACK": {
+  "total": 9684,
+  "cls": [
+   [
+    "FULL_GAME",
+    8
+   ],
+   [
+    "PREMIUM_EDITION",
+    8
+   ],
+   [
+    "GAME_BUNDLE",
+    8
+   ]
+  ],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Type\", \"name\": \"storeDisplayClassification\", \"values"
+ },
+ "28c9c2b2-cecc-415c-9a08-482a605cb104|storeDisplayClassificationList:VIRTUAL_CURRENCY": {
+  "total": 10000,
+  "cls": [],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": [{\"__typename\": \"Concept\", \"id\": \"10014868\", \"media\": [{\"__typename\": \"Media\", \"role\": \"PREVIEW\", \"type\": \"VIDEO\", \"url\": \""
+ },
+ "4cbf39e2-5749-4970-ba81-93a489e4570c|storeDisplayClassificationList:VIRTUAL_CURRENCY": {
+  "total": 9684,
+  "cls": [
+   [
+    "FULL_GAME",
+    8
+   ],
+   [
+    "PREMIUM_EDITION",
+    8
+   ],
+   [
+    "GAME_BUNDLE",
+    8
+   ]
+  ],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Type\", \"name\": \"storeDisplayClassification\", \"values"
+ },
+ "28c9c2b2-cecc-415c-9a08-482a605cb104|storeDisplayClassificationList:FULL_GAME": {
+  "total": 10000,
+  "cls": [],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": [{\"__typename\": \"Concept\", \"id\": \"10014868\", \"media\": [{\"__typename\": \"Media\", \"role\": \"PREVIEW\", \"type\": \"VIDEO\", \"url\": \""
+ },
+ "4cbf39e2-5749-4970-ba81-93a489e4570c|storeDisplayClassificationList:FULL_GAME": {
+  "total": 9684,
+  "cls": [
+   [
+    "FULL_GAME",
+    8
+   ],
+   [
+    "PREMIUM_EDITION",
+    8
+   ],
+   [
+    "GAME_BUNDLE",
+    8
+   ]
+  ],
+  "raw": "{\"data\": {\"categoryGridRetrieve\": {\"__typename\": \"CategoryGrid\", \"concepts\": null, \"facetOptions\": [{\"__typename\": \"CategoryFacet\", \"displayName\": \"Type\", \"name\": \"storeDisplayClassification\", \"values"
+ },
+ "concept/10002235/add-ons": "HTTP Error 404: Not Found"
+}
