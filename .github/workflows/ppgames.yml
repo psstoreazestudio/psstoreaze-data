@@ -3,7 +3,7 @@ name: ppgames
 on:
   workflow_dispatch: { inputs: { probe: { default: '' } } }
   schedule:
-    - cron: '41 4 * * *'
+    - cron: '41 */2 * * *'
 permissions: { contents: write }
 concurrency: { group: ppgames, cancel-in-progress: false }
 jobs:

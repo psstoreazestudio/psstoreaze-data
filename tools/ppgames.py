@@ -21,8 +21,37 @@ MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Augus
 mi = MONTHS.index(m.group(1)) + 1 if m and m.group(1) in MONTHS else 0
 mon = [x for x in dict.fromkeys(mon) if x]; cat = [x for x in dict.fromkeys(cat) if x]
 print('month', mi, 'monthly', mon, 'catalog', cat)
-if not mon: raise SystemExit('no monthly games found — keeping the old file')
+# 11.62 (his report 09.12: the Extra / Deluxe catalogue was announced on the PlayStation Blog, the app said nothing): the blog's
+# PS Plus feed is read too — the newest "Game Catalog for <month>" and "Monthly Games for <month>" posts, each game with its platforms
+# and tier (a "PlayStation Plus Premium" heading = Deluxe in TR / UKR) → body["blog"]; Pro notifies once per new post.
+def blogpost(kind):
+    f = get('https://blog.playstation.com/category/ps-plus/feed/')
+    for t, u in re.findall(r'<item>.*?<title>(.*?)</title>.*?<link>(.*?)</link>', f, re.S):
+        t = clean(t); m2 = re.search(r'PlayStation Plus ' + kind + r' for (\w+)', t)
+        if not m2 or m2.group(1) not in MONTHS: continue
+        p = get(u.strip()); games, tier = [], 'EXTRA' if kind == 'Game Catalog' else 'ESSENTIAL'
+        for hh in re.findall(r'<h[23][^>]*>(.*?)</h[23]>', p, re.S):
+            x = clean(hh)
+            if '|' not in x:
+                if re.search(r'PlayStation Plus Premium', x, re.I) and not re.search(r'Extra', x, re.I): tier = 'DELUXE'
+                elif re.search(r'Extra', x, re.I): tier = 'EXTRA'
+                if re.search(r'Latest News|Trending|Leave a Reply', x, re.I): break
+                continue
+            n, pf = [y.strip() for y in x.split('|', 1)]
+            if n and n not in [g[0] for g in games]: games.append([n, [q for q in ('PS5', 'PS4') if q in pf], tier])
+        d = re.search(r'/(\d{4})/(\d\d)/(\d\d)/', u); av = re.search(r'(?:available|play)[^.<]{0,40}?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})', clean(p))
+        return {'month': MONTHS.index(m2.group(1)) + 1, 'title': t, 'url': u.strip(), 'date': '-'.join(d.groups()) if d else '', 'from': (av.group(2) + ' ' + av.group(1)) if av else '', 'games': games[:20]}
+    return None
+blog = {}
+for k, kind in (('cat', 'Game Catalog'), ('mon', 'Monthly Games')):
+    try:
+        b = blogpost(kind)
+        if b and b['games']: blog[k] = b
+    except Exception as e: print('blog err', e)
+print('blog', {k: (v['title'], len(v['games']), v['from']) for k, v in blog.items()})
 p = 'pub/ppgames.json'; old = json.load(open(p)) if os.path.exists(p) else {}
-body = {'month': mi, 'ess': mon, 'extra': cat}
+if not mon: mon, cat, mi = old.get('ess') or [], old.get('extra') or [], old.get('month') or mi
+if not mon and not blog: raise SystemExit('nothing found — keeping the old file')
+body = {'month': mi, 'ess': mon, 'extra': cat, 'blog': blog or old.get('blog') or {}}
 if {k: old.get(k) for k in body} == body: print('same'); raise SystemExit(0)
 body['at'] = int(time.time() * 1000); json.dump(body, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print('written')
