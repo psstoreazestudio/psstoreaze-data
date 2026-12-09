@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: tmp-shots }
-      - run: pip install playwright==1.48.0 && python3 -m playwright install --with-deps chromium
+      - run: pip install -U playwright && python3 -m playwright install --with-deps chromium
       - run: |
           python3 - <<'P'
           import json, os, urllib.parse
