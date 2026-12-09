@@ -1,0 +1,26 @@
+{
+ "post_query": [
+  400,
+  "{\"message\":\"Query not whitelisted\"}"
+ ],
+ "get_query": [
+  400,
+  "{\"message\":\"Query not whitelisted\"}"
+ ],
+ "apq_reg": [
+  400,
+  "{\"message\":\"Query 36aaa8e0ddf8201cfbcdb7af44a23490e46aaefcd67636c80e01ee8d850f8c59 not whitelisted\"}"
+ ],
+ "post_MobileUniversalSearchGame": [
+  400,
+  "{\"message\":\"Query not whitelisted\"}"
+ ],
+ "post_MobileUniversalSearchProduct": [
+  400,
+  "{\"message\":\"Query not whitelisted\"}"
+ ],
+ "post_ConceptGameMobileApp": [
+  400,
+  "{\"message\":\"Query not whitelisted\"}"
+ ]
+}
