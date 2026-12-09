@@ -2,7 +2,7 @@
 # (categoryGridRetrieve, newest first); a game the store marks as included — upsellServiceBranding EA_ACCESS ("EA Play"), or PS_PLUS
 # with "Extra" / "Deluxe" — goes to pub/eaplay.json and pub/pscat.json. The first day a game shows up is kept ("new"), so each
 # month's additions appear on top of the site's lists by themselves. A game in several platforms' lists is kept once.
-import json, re, time, os, urllib.request, urllib.parse
+import json, re, time, os, html, urllib.request, urllib.parse
 HS = "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
 CATS = {"PS5": "4cbf39e2-5749-4970-ba81-93a489e4570c", "PS4": "44d8bb20-653e-431e-8ad0-c0a365f68d2f"}
 UA = {"User-Agent": "Mozilla/5.0 Chrome/131", "content-type": "application/json"}
@@ -22,7 +22,15 @@ def cover(p):
         for m in p.get("media") or []:
             if m.get("role") == role and m.get("type") == "IMAGE" and m.get("url"): u = m["url"]; return u[len(IMG):] if u.startswith(IMG) else u
     return ""
-EA, PX, PD, ok = {}, {}, {}, 0
+# the store marks Deluxe's game trials with the same "Deluxe" word as its classics: playstation.com's PS Plus games page lists the
+# trials (its A–Z "PS Plus Games List"), so those are kept apart as "trial"
+TRIALS = set()
+try:
+    t = urllib.request.urlopen(urllib.request.Request("https://www.playstation.com/en-tr/ps-plus/games/", headers={"User-Agent": "Mozilla/5.0 Chrome/131", "Accept-Language": "en"}), timeout=40).read().decode("utf-8", "ignore")
+    TRIALS = {key(html.unescape(x)) for x in re.findall(r'module-name="PS Plus Games List" data-dtm-label="([^"]+)"', t)}
+except Exception as e: print("trials page", e)
+print("trials", len(TRIALS))
+EA, PX, PD, PT, ok = {}, {}, {}, {}, 0
 for pf, cat in CATS.items():
     off, total = 0, None
     while total is None or off < total:
@@ -35,7 +43,7 @@ for pf, cat in CATS.items():
             if re.match(r"(?i)save|game trial", t): continue
             row = [p.get("id"), clean(p.get("name")), cover(p), [x for x in (p.get("platforms") or []) if x in ("PS4", "PS5")]]
             if "EA_ACCESS" in br: EA.setdefault(key(row[1]), row)
-            elif "PS_PLUS" in br and re.search(r"(?i)deluxe|premium", t): PD.setdefault(key(row[1]), row)
+            elif "PS_PLUS" in br and re.search(r"(?i)deluxe|premium", t): (PT if key(row[1]) in TRIALS else PD).setdefault(key(row[1]), row)
             elif "PS_PLUS" in br and re.search(r"(?i)extra", t): PX.setdefault(key(row[1]), row)
         off += 24; ok += 1; time.sleep(0.08)
     print(pf, "total", total, "read", off)
@@ -55,4 +63,4 @@ def write(path, groups):
     if {k: old.get(k) for k in body} == body: print(path, "same"); return
     body["at"] = now; json.dump(body, open(path, "w"), ensure_ascii=False, separators=(",", ":")); print(path, {k: len(v) for k, v in out.items()})
 write("pub/eaplay2.json", {"items": EA})
-write("pub/pscat.json", {"extra": PX, "deluxe": PD})
+write("pub/pscat.json", {"extra": PX, "deluxe": PD, "trial": PT})
