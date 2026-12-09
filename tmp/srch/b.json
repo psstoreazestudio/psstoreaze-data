@@ -1,19 +1,33 @@
 {
- "size": [],
- "lang": [],
- "https://store.playstation.com/en-tr/pages/subscriptions": [
-  71994
- ],
- "https://store.playstation.com/en-tr/pages/browse": [
-  71952
- ],
- "https://www.ea.com/ea-play/games": [
-  378822,
-  "ame=\"thumbnail\" data-next-head=\"\"/><title data-next-head=\"\">EA Play Membership - Official EA Site</title><meta content=\"Unlock ",
-  "top EA titles, trials of select new games, and more with an EA Play membership.\" name=\"description\" data-next-head=\"\"/><link cr",
-  "ticle\" property=\"og:type\" data-next-head=\"\"/><meta content=\"EA Play Membership - Official EA Site\" property=\"og:title\" data-nex",
-  "top EA titles, trials of select new games, and more with an EA Play membership.\" property=\"og:description\" data-next-head=\"\"/><",
-  "\"@ea\" name=\"twitter:site\" data-next-head=\"\"/><meta content=\"EA Play Membership - Official EA Site\" name=\"twitter:title\" data-ne",
-  "top EA titles, trials of select new games, and more with an EA Play membership.\" name=\"twitter:description\" data-next-head=\"\"/>"
+ "next": 259266,
+ "sample": "{\"props\":{\"pageProps\":{\"corporateDetails\":{\"slug\":\"ea-play\",\"name\":\"EA Play\",\"localLinks\":[{\"name\":\"Careers\",\"url\":\"https://www.ea.com/careers\",\"showThirdPartyWarning\":false},{\"name\":\"Executives\",\"url\":\"https://www.ea.com/executives\",\"showThirdPartyWarning\":false},{\"name\":\"2026 Sustainability Report\",\"url\":\"https://drop-assets.ea.com/static-assets/7LmVLVpjus3D3NZH8vd358/eee28f8efd4a98280e003f92a99d4bd5/ea-sustainability-report-2026.pdf\",\"showThirdPartyWarning\":false},{\"name\":\"Our Commitments\",\"url\":\"https://www.ea.com/commitments\",\"showThirdPartyWarning\":false},{\"name\":\"Partner With Us\",\"url\":\"https://www.ea.com/brand-partnerships\",\"showThirdPartyWarning\":false}],\"socialLinks\":[{\"name\":\"EA - X\",\"platform\":\"X\",\"url\":\"https://x.com/EA\"},{\"name\":\"EA - TikTok\",\"platform\":\"TIKTOK\",\"url\":\"https://www.tiktok.com/@electronicarts\"},{\"name\":\"EA - YouTube\",\"platform\":\"YOUTUBE\",\"url\":\"https://www.youtube.com/EA\"},{\"name\":\"EA  - Twitch\",\"platform\":\"TWITCH\",\"url\":\"https://www.twitch.tv/ea\"},{\"name\":\"EA - Instagram\",\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/ea\"},{\"name\":\"EA - Facebook\",\"platform\":\"FACEBOOK\",\"url\":\"https://www.facebook.com/EA\"}],\"promotions\":[{\"type\":{\"slug\":\"advertising\",\"name\":\"Advertising\"},\"title\":\"Happy Holidays from EA Play!\",\"subtitle\":null,\"media\":{\"type\":\"Image\",\"name\":\"EA Play | Homepage | Unwrap a Season of Play - Promotion | Season of Play Collage\",\"description\":null,\"alternateText\":\"Collage image of titles and rewards from the EA Play subscription.\",\"ar1X1\":\"https://drop-assets.ea.com/images/1QnPKTFpGEkPxe57vWv1Ii/e1418dfe74343999ed24206b9d18d4cf/EAP_Promo-Hero_Holiday-2026_MD-SM-1x1__1_.jpg\",\"ar2X1\":\"https://drop-assets.ea.com/images/7I5eRgA90GqVBreLbMso6c/9bc0df8d503bb03cba8ada262443d9a8/EAP_Holiday2026_Group_NoCopy_1920x1080.png?im=AspectCrop=(2,1),xPosition=1,yPosition=1\",\"ar2X3\":\"https://drop-assets.ea.com/images/7I5eRgA90GqVBreLbMso6c/9bc0df8d503bb03cba8ada262443d9a8/EAP_Holiday2026_Group_NoCopy_1920x1080.png?im=AspectCrop=(2,3),xPosition=1,yPosition=1\",\"ar3X1\":\"https://drop-assets.ea.com/images/7I5eRgA90GqVBreLbMso6c/9bc0df8d503bb03cba8ada262443d9a8/EAP_Holiday2026_Group_NoCopy_1920x1080.png?im=AspectCrop=(3,1),xPosition=1,yPosition=1\",\"ar3X4\":\"https://drop-assets.ea.com/images/3RlfpNDaLRtx07bxIXgVCZ/135f6a683ae85d8ad0eda457dcf76e9d/EAP_Promo-Hero_Holiday-2026_LG-3x4__1_.jpg\",\"ar4X3\":\"https://drop-assets.ea.com/images/1panhX6owHWdRWOghuAQBd/5f57320dff02c5677357683cb8f29915/EAP_Promo-Hero_Holiday-2026_XL-4x3__1_.jpg\",\"ar9X16\":\"https://drop-assets.ea.com/images/7I5eRgA90GqVBreLbMso6c/9bc0df8d503bb03cba8ada262443d9a8/EAP_Holiday2026_Group_NoCopy_1920x1080.png?im=AspectCrop=(9,16),xPosition=1,yPosition=1\",\"ar16X9\":\"https://drop-assets.ea.com/images/7I5eRgA90GqVBreLbMso6c/9bc0df8d503bb03cba8ada262443d9a8/EAP_Holiday2026_Group_NoCopy_1920x1080.png\"},\"link\":{\"name\":\"Join Now\",\"url\":\"https://www.ea.com/ea-play\",\"showThirdPartyWarning\":false},\"tagline\":null,\"mediaImage\":{\"type\":\"Image\",\"name\":\"EA Play | Homepage | Unwrap",
+ "ps": [],
+ "titles": [
+  "Happy Holidays from EA Play!",
+  "EA Play Logo Crimson",
+  "EA Play Membership - Official EA Site",
+  "EA Play Games Library",
+  "EA Play Membership - Official EA Site",
+  "New to the Play List",
+  "EA Play Membership - Official EA Site",
+  "Latest Game Trials",
+  "EA Play Membership - Official EA Site",
+  "Ultima™ Underworld II: Labyrinth of Worlds\\n",
+  "Ultima™ Underworld 1\\n",
+  "The Sims™ 2 Legacy Collection\\n",
+  "The Sims™: Legacy Collection",
+  "Plants vs. Zombies™: Replanted",
+  "Battlefield™ 6",
+  "EA SPORTS FC™ 26\\n",
+  "EA SPORTS™ Madden NFL 26\\n",
+  "F1® 25\\n",
+  "MySims™: Cozy Bundle\\n",
+  "Dragon Age™: The Veilguard",
+  "EA SPORTS FC™ 25",
+  "EA Play Membership - Official EA Site",
+  "Games",
+  "Member Rewards",
+  "FAQ",
+  "EA Play Logo Crimson"
  ]
 }
