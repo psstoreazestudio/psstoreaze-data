@@ -10,33 +10,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: tmp-shots }
-      - run: pip install graphql-core==3.2.3
+      - run: pip install playwright==1.48.0 && python3 -m playwright install --with-deps chromium
       - run: |
           python3 - <<'P'
-          import json, urllib.request, urllib.parse, os, hashlib
-          from graphql import parse, print_ast, visit, Visitor, FieldNode, NameNode, SelectionSetNode, OperationDefinitionNode
-          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en","content-type":"application/json","x-psn-store-locale-override":"en-TR"}
-          os.makedirs("tmp",exist_ok=True); out={}
-          FR="fragment addOnProduct on Product { id boxArt { url altText } concept { id invariantName localizedGenres { value } } contentRating { name } invariantName localizedGenres { value } localizedStoreDisplayClassification name platforms skus { id name type } storeDisplayClassification type price { discountedPrice displayDiscountText isExclusive displayUpsellText upsellServiceBranding serviceBranding basePrice isFree isTiedToSubscription telemetryData } }"
-          QS={"c":"query getAddOnProductsByConcept($conceptId: ID!, $pageArgs: PageArgs) { addOnProductsRetrieve(conceptId: $conceptId, pageArgs: $pageArgs) { addOnProducts { ...addOnProduct } } }","p":"query getAddOnProductsByProductId($productId: ID!, $pageArgs: PageArgs) { addOnProductsByProductIdRetrieve(productId: $productId, pageArgs: $pageArgs) { addOnProducts { ...addOnProduct } } }"}
-          class T(Visitor):
-            def enter_selection_set(self, node, key, parent, path, ancestors):
-              if isinstance(parent, OperationDefinitionNode): return None
-              if any(isinstance(s, FieldNode) and s.name.value=="__typename" for s in node.selections): return None
-              return SelectionSetNode(selections=tuple(node.selections)+(FieldNode(name=NameNode(value="__typename")),))
-          def variants(q):
-            d=parse(q+"\n"+FR); d2=visit(d,T())
-            for tag,doc in (("plain",d),("typename",d2)):
-              t=print_ast(doc); yield tag,t
-              yield tag+"+nl",t+"\n"
-          V={"c":{"conceptId":"201930","pageArgs":{"size":30,"offset":0}},"p":{"productId":"UP1004-PPSA03420_00-GTAVCASHPACK000","pageArgs":{"size":30,"offset":0}}}
-          for k,q in QS.items():
-            for tag,t in variants(q):
-              hh=hashlib.sha256(t.encode()).hexdigest()
-              op="getAddOnProductsByConcept" if k=="c" else "getAddOnProductsByProductId"
-              u="https://web.np.playstation.com/api/graphql/v1/op?operationName=%s&variables=%s&extensions=%s"%(op,urllib.parse.quote(json.dumps(V[k])),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":hh}})))
-              try: out[k+tag]=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode()[:2500]; out[k+tag+"_hash"]=hh
-              except urllib.error.HTTPError as e: out[k+tag]="HTTP %s %s"%(e.code,e.read().decode()[:200])
-          json.dump(out,open("tmp/cats8.json","w"),ensure_ascii=False,indent=1)
+          import json, os, urllib.parse
+          from playwright.sync_api import sync_playwright
+          os.makedirs("tmp",exist_ok=True); out={"ops":[]}
+          with sync_playwright() as p:
+            b=p.chromium.launch(); pg=b.new_page(viewport={"width":1400,"height":1000}, locale="en-US")
+            def req(r):
+              u=r.url
+              if "graphql" in u:
+                q=urllib.parse.parse_qs(urllib.parse.urlparse(u).query)
+                out["ops"].append([q.get("operationName",[""])[0], q.get("extensions",[""])[0][:200], q.get("variables",[""])[0][:200], (r.post_data or "")[:300]])
+            pg.on("request", req)
+            for url in ["https://store.playstation.com/en-tr/concept/201930","https://store.playstation.com/en-tr/product/UP1004-PPSA03420_00-GTAOSTANDALONE01"]:
+              try:
+                pg.goto(url, timeout=60000); pg.wait_for_timeout(6000)
+                for i in range(12): pg.mouse.wheel(0,900); pg.wait_for_timeout(700)
+                for t in ["View All","View all","Add-ons","See all","Add-Ons"]:
+                  try:
+                    l=pg.get_by_text(t, exact=False).first
+                    if l.count(): l.click(timeout=3000); pg.wait_for_timeout(4000)
+                  except Exception as e: pass
+                for i in range(6): pg.mouse.wheel(0,900); pg.wait_for_timeout(700)
+                out[url]=pg.evaluate("document.body.innerText.slice(0,1500)")
+              except Exception as e: out[url]=str(e)[:200]
+            b.close()
+          json.dump(out,open("tmp/cats9.json","w"),ensure_ascii=False,indent=1)
           P
-          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats8 && git push -q origin HEAD:tmp-shots || true
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats9 && git push -q origin HEAD:tmp-shots || true
