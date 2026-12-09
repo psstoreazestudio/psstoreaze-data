@@ -3,7 +3,7 @@ name: campaign
 on:
   workflow_dispatch:
   schedule:
-    - cron: '53 4 * * *'
+    - cron: '53 3,9,15 * * *'
 permissions: { contents: write }
 concurrency: { group: campaign, cancel-in-progress: false }
 jobs:
