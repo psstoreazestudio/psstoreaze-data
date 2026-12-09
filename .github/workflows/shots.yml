@@ -16,26 +16,24 @@ jobs:
           UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en","content-type":"application/json"}
           HS="4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
           os.makedirs("tmp",exist_ok=True); out={}
-          ids=set()
-          for path in ["pages/browse","pages/latest","pages/deals","pages/collections","pages/subscriptions","pages/browse/1"]:
-            for loc in ["en-tr","uk-ua"]:
-              try:
-                h=urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/%s/%s"%(loc,path),headers=UA),timeout=30).read().decode("utf-8","ignore")
-                for m in re.findall(r'/category/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',h): ids.add(m)
-                for m in re.findall(r'"id":"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"',h): ids.add(m)
-              except Exception as e: out.setdefault("err",[]).append(path+loc+str(e)[:80])
-          ids|={"3f772501-f6f8-49b7-abac-874a88ca4897","4cbf39e2-5749-4970-ba81-93a489e4570c","28c9c2b2-cecc-415c-9a08-482a605cb104","44d8bb20-653e-431e-8ad0-c0a365f68d2f","d71e8e6d-0940-4e03-bd02-404fc7d31a31","51c9aa7a-c0c7-4b68-90e4-c80f7bd96ee1"}
-          def grid(cid,loc,off=0,size=100):
-            var={"id":cid,"pageArgs":{"size":size,"offset":off},"sortBy":{"name":"productReleaseDate","isAscending":False},"filterBy":[],"facetOptions":[]}
+          def grid(cid,loc,off=0,size=24,fb=[],fo=[]):
+            var={"id":cid,"pageArgs":{"size":size,"offset":off},"sortBy":{"name":"productReleaseDate","isAscending":False},"filterBy":fb,"facetOptions":fo}
             u="https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s"%(urllib.parse.quote(json.dumps(var)),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":HS}})))
             try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=dict(UA,**{"x-psn-store-locale-override":loc})),timeout=30).read())
             except Exception as e: return {"err":str(e)[:100]}
-          for cid in sorted(ids):
-            j=grid(cid,"en-TR"); g=((j.get("data") or {}).get("categoryGridRetrieve") or {})
-            if not g: out[cid]={"x":str(j)[:150]}; continue
-            ps=g.get("products") or []
-            out[cid]={"n":g.get("name") or "","total":(g.get("pageInfo") or {}).get("totalCount"),"got":len(ps),"cls":collections.Counter(p.get("storeDisplayClassification") for p in ps).most_common(),"ex":[(p.get("name"),p.get("storeDisplayClassification"),(p.get("price") or {}).get("discountedPrice"),(p.get("price") or {}).get("basePrice")) for p in ps[:3]],"keys":sorted(ps[0].keys()) if ps else []}
-            time.sleep(0.3)
-          json.dump(out,open("tmp/cats.json","w"),ensure_ascii=False,indent=1)
+          C=["28c9c2b2-cecc-415c-9a08-482a605cb104","4cbf39e2-5749-4970-ba81-93a489e4570c","44d8bb20-653e-431e-8ad0-c0a365f68d2f","3f772501-f6f8-49b7-abac-874a88ca4897"]
+          for cid in C:
+            j=grid(cid,"en-TR",fo=["storeDisplayClassificationList","targetPlatforms","conceptGenres","productType","contentType"]); g=((j.get("data") or {}).get("categoryGridRetrieve") or {})
+            out[cid]={"raw":json.dumps(j)[:300],"facets":g.get("facetOptions") or g.get("facets"),"total":(g.get("pageInfo") or {}).get("totalCount"),"got":len(g.get("products") or []),"cls":collections.Counter(p.get("storeDisplayClassification") for p in g.get("products") or []).most_common()}
+          for f in ["storeDisplayClassificationList:ADD_ON_PACK","storeDisplayClassificationList:VIRTUAL_CURRENCY","storeDisplayClassificationList:FULL_GAME"]:
+            for cid in C[:2]:
+              j=grid(cid,"en-TR",fb=[f]); g=((j.get("data") or {}).get("categoryGridRetrieve") or {})
+              out[cid+"|"+f]={"total":(g.get("pageInfo") or {}).get("totalCount"),"cls":collections.Counter(p.get("storeDisplayClassification") for p in g.get("products") or []).most_common(),"raw":json.dumps(j)[:200]}
+          for loc,path in [("en-tr","category/28c9c2b2-cecc-415c-9a08-482a605cb104/1"),("en-tr","concept/10002235/add-ons"),("en-tr","pages/browse")]:
+            try:
+              h=urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/%s/%s"%(loc,path),headers=UA),timeout=30).read().decode("utf-8","ignore")
+              open("tmp/"+path.replace("/","_")+".html","w").write(h)
+            except Exception as e: out[path]=str(e)[:100]
+          json.dump(out,open("tmp/cats2.json","w"),ensure_ascii=False,indent=1)
           P
-          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats && git push -q origin HEAD:tmp-shots || true
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats2 && git push -q origin HEAD:tmp-shots || true
