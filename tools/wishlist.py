@@ -26,6 +26,11 @@ def cover(M):
         for m in M or []:
             if m.get("role") == r and m.get("type") == "IMAGE" and m.get("url"): u = m["url"]; return u[len(IMG):] if u.startswith(IMG) else u
     return ""
+def extra(M):
+    """11.62: up to 4 screenshots and the preview video, for the site's game page"""
+    sh = [m["url"] for m in M or [] if m.get("role") == "SCREENSHOT" and m.get("type") == "IMAGE" and m.get("url")][:4]
+    v = next((m["url"] for m in M or [] if m.get("type") == "VIDEO" and m.get("url")), "")
+    return [u[len(IMG):] if u.startswith(IMG) else u for u in sh], v
 def concepts():
     out, off = [], 0
     while off < 2400:
@@ -33,7 +38,7 @@ def concepts():
         g = g and g.get("categoryGridRetrieve")
         if not g: return None if not out else out
         for c in g.get("concepts") or []:
-            if c.get("id") and c.get("name"): out.append([str(c["id"]), clean(c["name"]), cover(c.get("media"))])
+            if c.get("id") and c.get("name"): sh, v = extra(c.get("media")); out.append([str(c["id"]), clean(c["name"]), cover(c.get("media")), sh, v])
         pi = g.get("pageInfo") or {}
         if pi.get("isLast") or not g.get("concepts"): break
         off += 24; time.sleep(0.25)
@@ -61,7 +66,7 @@ def main():
     L = concepts()
     if not L or len(L) < 50: print("wishlist: store list not read, kept the old file"); return
     first = {x[0]: x[3] for x in old.get("items", []) if len(x) > 3}
-    items = [[i, n, img, first.get(i) or (now if old else 0)] for i, n, img in L]
+    items = [[i, n, img, first.get(i) or (now if old else 0), sh, v] for i, n, img, sh, v in L]
     here = {x[0] for x in items}
     # games that left the list wait in "gone" (up to 21 days) until the store shows a price for them
     gone = {k: v for k, v in (old.get("gone") or {}).items() if now - v[2] < 21 * 864e5 and k not in here}
@@ -73,7 +78,7 @@ def main():
     try: NG = {key(g["n"]): g for g in json.load(open("pub/newgames.json")).get("items", [])}
     except Exception: NG = {}
     chk = [(k, v[0], v[1]) for k, v in gone.items() if k not in have]
-    chk += [(i, n, img) for i, n, img, f in items if i not in have and any(g == key(n) or g.startswith(key(n) + " ") for g in NG)]
+    chk += [(x[0], x[1], x[2]) for x in items if x[0] not in have and any(g == key(x[1]) or g.startswith(key(x[1]) + " ") for g in NG)]
     found = 0
     for cid, n, img in chk[:60]:
         E = search(n)
