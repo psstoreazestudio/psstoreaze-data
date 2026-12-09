@@ -1,0 +1,20 @@
+# 11.47 the whole PS Store (TR + UKR, on sale or not, by kind) for the app's PS Store section → pub/store/*.json
+# ONLY by hand (his rule 09.12: pulled once; renewed only when he presses "Mağazanı yenilə" in the app — no schedule)
+name: store
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: store, cancel-in-progress: false }
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/store.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/store
+          git diff --cached --quiet && exit 0
+          git commit -m "store: PS Store bütün məhsullar"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
