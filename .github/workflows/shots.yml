@@ -12,6 +12,6 @@ jobs:
         with: { ref: tmp-shots }
       - run: pip install -U playwright && python3 -m playwright --version
       - run: |
-          timeout 3000 python3 tools/probe_b.py || true
+          timeout 200 python3 tools/probe_b.py || true
           git config user.name x; git config user.email x@x; git add tmp/srch; git commit -qm p5; git push -q
           git config user.name x; git config user.email x@x; git add tmp/srch; git commit -qm srch2; git push -q
