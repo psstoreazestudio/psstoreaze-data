@@ -1,0 +1,66 @@
+{
+ "q": "query getSearchResults(\n    $countryCode: String,\n    $languageCode: String,\n    $nextCursor: String,\n    $pageOffset: Float,\n    $pageSize: Float,\n    $searchDomains: String,\n    $searchTerm: String!\n    ) {\n    universalSearch(\n      countryCode: $countryCode,\n      languageCode: $languageCode\n      nextCursor: $nextCursor,\n      pageOffset: $pageOffset,\n      pageSize: $pageSize,\n      searchDomains: $searchDomains,\n      searchTerm: $searchTerm\n    ) {\n      searchTerm,\n      next,\n      pageInfo {\n        totalCount,\n        offset,\n        size,\n        isLast\n      }\n      results {\n        ... on Concept {\n          id,\n          name,\n          media {\n            role,\n            type,\n            url,\n          },\n          personalizedMeta {\n            ... personalizedMetaFragment\n          },\n          price {\n            ... priceFragment,\n            skuId,\n          },\n          products {\n            id,\n          },\n        },\n        ... on Product {\n          id,\n          name,\n          npTitleId,\n          localizedStoreDisplayClassification,\n          storeDisplayClassification,\n          platforms,\n          price {\n            ... priceFragment,\n            skuId,\n          },\n          skus {\n            type,\n          },\n          media {\n            role,\n            type,\n            url,\n          }\n          personalizedMeta {\n            ... personalizedMetaFragment\n          }\n        }\n      }\n    }\n  }",
+ "frags": 10,
+ "tries": [
+  {
+   "ord": [
+    "personalizedMetaFragment",
+    "priceFragment"
+   ],
+   "tn": true,
+   "hash": "6464d168c2722e901b15c2003953464983d59bd5fe2e41c1a931c9f57b013aae",
+   "st": 400,
+   "body": "{\"message\":\"Query 6464d168c2722e901b15c2003953464983d59bd5fe2e41c1a931c9f57b013aae not whitelisted\"}"
+  },
+  {
+   "ord": [
+    "personalizedMetaFragment",
+    "priceFragment"
+   ],
+   "tn": false,
+   "hash": "9a411bed2bb546455cae0df5c4d6085466d962773310f5c1a045c102b37bd045",
+   "st": 400,
+   "body": "{\"message\":\"Query 9a411bed2bb546455cae0df5c4d6085466d962773310f5c1a045c102b37bd045 not whitelisted\"}"
+  },
+  {
+   "ord": [
+    "priceFragment",
+    "personalizedMetaFragment"
+   ],
+   "tn": true,
+   "hash": "528f055da0100a512dff3911c02ade0eac5e92ff122c84ed11e1155cb69c47bf",
+   "st": 400,
+   "body": "{\"message\":\"Query 528f055da0100a512dff3911c02ade0eac5e92ff122c84ed11e1155cb69c47bf not whitelisted\"}"
+  },
+  {
+   "ord": [
+    "priceFragment",
+    "personalizedMetaFragment"
+   ],
+   "tn": false,
+   "hash": "02759c8ef08c6b58df22a3fcd06f227d39c39a10a76caee57c90c8f09cbd4442",
+   "st": 400,
+   "body": "{\"message\":\"Query 02759c8ef08c6b58df22a3fcd06f227d39c39a10a76caee57c90c8f09cbd4442 not whitelisted\"}"
+  },
+  {
+   "ord": [
+    "personalizedMetaFragment",
+    "priceFragment"
+   ],
+   "tn": true,
+   "hash": "6464d168c2722e901b15c2003953464983d59bd5fe2e41c1a931c9f57b013aae",
+   "st": 400,
+   "body": "{\"message\":\"Query 6464d168c2722e901b15c2003953464983d59bd5fe2e41c1a931c9f57b013aae not whitelisted\"}"
+  },
+  {
+   "ord": [
+    "personalizedMetaFragment",
+    "priceFragment"
+   ],
+   "tn": false,
+   "hash": "9a411bed2bb546455cae0df5c4d6085466d962773310f5c1a045c102b37bd045",
+   "st": 400,
+   "body": "{\"message\":\"Query 9a411bed2bb546455cae0df5c4d6085466d962773310f5c1a045c102b37bd045 not whitelisted\"}"
+  }
+ ]
+}
