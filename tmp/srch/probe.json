@@ -1,0 +1,58 @@
+{
+ "srcs": [
+  "/_next/static/FVSOpLvz1-Blf-KfCOJBF/_buildManifest.js",
+  "/_next/static/FVSOpLvz1-Blf-KfCOJBF/_ssgManifest.js",
+  "/_next/static/chunks/223-b0a19320235f49d4.js",
+  "/_next/static/chunks/428-4763cde0792d36e6.js",
+  "/_next/static/chunks/461-0ae6bba4769064e0.js",
+  "/_next/static/chunks/947-faff78885be9c775.js",
+  "/_next/static/chunks/framework-18965f38d3621442.js",
+  "/_next/static/chunks/main-be2ccbab57016a70.js",
+  "/_next/static/chunks/pages/%5Blocale%5D/search/%5BsearchTerm%5D/%5B%5B...page%5D%5D-1cb6b9c456253901.js",
+  "/_next/static/chunks/pages/_app-674a4b9da7376ca3.js",
+  "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+  "/_next/static/chunks/webpack-ec18465b95806051.js",
+  "https://cdn.cookielaw.org/scripttemplates/otSDKStub.js",
+  "https://static.playstation.com/wca/v2/js/common.fc7f2f1a38174bb51fc9.js",
+  "https://static.playstation.com/wca/v2/js/main.79ed4e54a51cf60833ba.js",
+  "https://static.playstation.com/wca/v2/js/network.47aeae39f76920fe8051.js",
+  "https://static.playstation.com/wca/v2/js/telemetry.c7720fa8a3d952697814.js",
+  "https://static.playstation.com/wca/v2/js/ui-components.e34a2cb2ca557b1a81e1.js",
+  "https://static.playstation.com/wca/v2/js/ui-framework.da2b4dfc2af257865cb3.js",
+  "https://web-commerce-anywhere.playstation.com/static/shared-nav/shared-nav.js"
+ ],
+ "hits": [
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/%5Blocale%5D/search/%5BsearchTerm%5D/%5B%5B...page%5D%5D-1cb6b9c456253901.js",
+   "GSR skip:!J,onError:function(e){var t=e.graphQLErrors,r=e.networkError;return(0,v.Z)({graphQLErrors:t,networkError:r,captureEvent:S.capture.bind(S),name:\"getSearchResultsQuery\"})}}),er=et.loading,en=et.error,ea=et.data;(0,n.useEffect)(function(){F(R)},[R]),(0,n.useEffect)(function(){if(!en&&!er&&ea){var e=ea.universalSearch.results,t=e.length<1,r=t?\"no search results found\":\"search results grid\",n=e.map(function(e){var t=e.id,r=e.__typename;return{itemId:t,itemType:"
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/%5Blocale%5D/search/%5BsearchTerm%5D/%5B%5B...page%5D%5D-1cb6b9c456253901.js",
+   "US =et.data;(0,n.useEffect)(function(){F(R)},[R]),(0,n.useEffect)(function(){if(!en&&!er&&ea){var e=ea.universalSearch.results,t=e.length<1,r=t?\"no search results found\":\"search results grid\",n=e.map(function(e){var t=e.id,r=e.__typename;return{itemId:t,itemType:\"\".concat(D,\":\").concat(null==r?void 0:r.toLowerCase())}});(0,h.Z)({telemetryContext:C,location:r},{namespace:\"client\",type:\"Search\",payload:function(e){fo"
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/%5Blocale%5D/search/%5BsearchTerm%5D/%5B%5B...page%5D%5D-1cb6b9c456253901.js",
+   "US er,npEnvironment:w,pageInfo:{offset:0,size:Z,totalCount:0}}):function(){if(!ea)return eo();var e=ea.universalSearch,t=e.results,r=e.next,n=e.pageInfo,a=function(e,t){var r=\"client\",n=\"Interaction\",a={eventId:\"\".concat(r,\":\").concat(n),locationType:\"\".concat(I,\":\").concat(D),location:\"\".concat(I,\":\").concat(D,\":\").concat(x.location),locationScene:x.location,namespace:r,timestamp:new Date,type:n};switch(t){case\"ne"
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js",
+   "query getSearchResults(\\n    $countryCode: String,\\n    $languageCode: String,\\n    $nextCursor: String,\\n    $pageOffset: Float,\\n    $pageSize: Float,\\n    $searchDomains: String,\\n    $searchTerm: String!\\n    ) {\\n    universalSearch(\\n      countryCode: $countryCode,\\n      languageCode: $languageCode\\n      nextCursor: $nextCursor,\\n      pageOffset: $pageOffset,\\n      pageSize: $pageSize,\\n      searchDomains: $searchDomains,\\n      searchTerm: $searchTerm\\n    ) {\\n      searchTerm,\\n      next,\\n      pageInfo {\\n        totalCount,\\n        offset,\\n        size,\\n        isLast\\n      }\\n      results {\\n        ... on Concept {\\n          id,\\n          name,\\n          media {\\n            role,\\n            type,\\n            url,\\n          },\\n          personalizedMeta {\\n            ... personalizedMetaFragment\\n          },\\n          price {\\n            ... priceFragment,\\n            skuId,\\n          },\\n          products {\\n            id,\\n          },\\n        },\\n        ... on Product {\\n          id,\\n          name,\\n          npTitleId,\\n          localizedStoreDisplayClassification,\\n          storeDisplayClassification,\\n          platforms,\\n          price {\\n            ... priceFragment,\\n            skuId,\\n          },\\n          skus {\\n            type,\\n          },\\n          media {\\n            role,\\n            type,\\n            url,\\n          }\\n          personalizedMeta {\\n            ... personalizedMetaFragment\\n          }\\n        }\\n      }\\n    }\\n  }\\n  "
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js",
+   "SHA ct\"!=typeof e)return p(e);r||(r=new nh.s(nv.Q[\"PersistedQueryLink.persistedQueryHashes\"]||2e3));var t=r.get(e);return t||r.set(e,t=p(e)),t})(i).then(function(t){e.extensions.persistedQuery={version:1,sha256Hash:t},a=n(e).subscribe(v)}).catch(o.error.bind(o)):a=n(e).subscribe(v),function(){a&&a.unsubscribe()}})}),{resetHashCache:t},!1!==globalThis.__DEV__?{getMemoryInternals:function(){var e;return{PersistedQueryLink:{persistedQueryHashes:null!==(e=null==r?void 0:r.size)&&void 0!==e?e:0}}}}:{})},oi=r(70071"
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js",
+   "GSR ragment\\n      }\\n      ... on EMSView {\\n        ... viewFragment\\n      }\\n    }\\n  }\\n  \",\"\\n  \",\"\\n\"])),m,v),_=(0,y.Ps)(p||(p=(0,d.Z)([\"\\n  query getSearchResults(\\n    $countryCode: String,\\n    $languageCode: String,\\n    $nextCursor: String,\\n    $pageOffset: Float,\\n    $pageSize: Float,\\n    $searchDomains: String,\\n    $searchTerm: String!\\n    ) {\\n    universalSearch(\\n      countryCode: $countryCode,\\n      languageCode: $languageCode\\n      nextCur"
+  ],
+  [
+   "https://store.playstation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js",
+   "US  Float,\\n    $pageSize: Float,\\n    $searchDomains: String,\\n    $searchTerm: String!\\n    ) {\\n    universalSearch(\\n      countryCode: $countryCode,\\n      languageCode: $languageCode\\n      nextCursor: $nextCursor,\\n      pageOffset: $pageOffset,\\n      pageSize: $pageSize,\\n      searchDomains: $searchDomains,\\n      searchTerm: $searchTerm\\n    ) {\\n      searchTerm,\\n      next,\\n      pageInfo {\\n        "
+  ],
+  [
+   "https://static.playstation.com/wca/v2/js/network.47aeae39f76920fe8051.js",
+   "SHA =!0),m?function(e){if(!e||\"object\"!=typeof e)return T(e);var t=f.get(e);return t||f.set(e,t=Object.create(null)),p.call(t,g)?t[g]:t[g]=T(e)}(n).then(function(n){e.extensions.persistedQuery={version:1,sha256Hash:n},a=t(e).subscribe(l)}).catch(r.error.bind(r)):a=t(e).subscribe(l),function(){a&&a.unsubscribe()}})})}},2779(e,t,n){n.d(t,{m:()=>i});var r=Object.prototype.toString;function i(e){return a(e)}function a(e,t){switch(r.call(e)){case\"[object Array]\":if((t=t||new Map).has(e))return t.get(e);var n=e.sli"
+  ]
+ ]
+}
