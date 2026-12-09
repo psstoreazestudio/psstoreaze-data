@@ -64,6 +64,17 @@ for a in items:
     a.pop('o', None); nua, ntr = a.pop('nua', ''), a.pop('ntr', '')
     # the English name from the Turkish store (en-TR); a Ukraine-only game keeps its Ukrainian-store name; platform words and ™ are cut
     a['n'] = clean(ntr or nua)
+# 11.48 (his wish): when each sale first came to the list ("f", ms), so the app can show the new ones first and mark them for 3 days.
+# pub/dealseen.json keeps {id: first seen}; the first run takes every sale already there as old (0), so only later ones are "new".
+# A sale that ended and comes back later counts as new again.
+sp = os.path.join(ROOT, 'pub/dealseen.json'); now_ms = int(time.time() * 1000)
+try: seen = json.load(open(sp))
+except Exception: seen = None
+if seen is None: seen = {a['id']: 0 for a in items}
+seen = {a['id']: seen.get(a['id'], now_ms) for a in items}
+for a in items:
+    if seen[a['id']]: a['f'] = seen[a['id']]
+json.dump(seen, open(sp, 'w'), separators=(',', ':'))
 body = {'items': items}
 p = os.path.join(ROOT, 'pub/deals.json')
 old = json.load(open(p)) if os.path.exists(p) else {}
