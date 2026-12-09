@@ -1,0 +1,250 @@
+{
+ "28c9c2b2-cecc-415c-9a08-482a605cb104": {
+  "n": "",
+  "total": 10000,
+  "got": 0,
+  "cls": [],
+  "ex": [],
+  "keys": []
+ },
+ "3f772501-f6f8-49b7-abac-874a88ca4897": {
+  "n": "",
+  "total": 4656,
+  "got": 100,
+  "cls": [
+   [
+    "FULL_GAME",
+    58
+   ],
+   [
+    "GAME_BUNDLE",
+    20
+   ],
+   [
+    "PREMIUM_EDITION",
+    8
+   ],
+   [
+    "COSTUME",
+    6
+   ],
+   [
+    "ITEM",
+    4
+   ],
+   [
+    "ADD_ON_PACK",
+    2
+   ],
+   [
+    "OTHER",
+    1
+   ],
+   [
+    "LEVEL",
+    1
+   ]
+  ],
+  "ex": [
+   [
+    "Hide & Hue",
+    "FULL_GAME",
+    "115,50 TL",
+    "154,00 TL"
+   ],
+   [
+    "Hide & Hue",
+    "FULL_GAME",
+    "115,50 TL",
+    "154,00 TL"
+   ],
+   [
+    "Echo Flight",
+    "FULL_GAME",
+    "115,50 TL",
+    "154,00 TL"
+   ]
+  ],
+  "keys": [
+   "__typename",
+   "id",
+   "localizedStoreDisplayClassification",
+   "media",
+   "name",
+   "npTitleId",
+   "platforms",
+   "price",
+   "skus",
+   "storeDisplayClassification"
+  ]
+ },
+ "44d8bb20-653e-431e-8ad0-c0a365f68d2f": {
+  "n": "",
+  "total": 6794,
+  "got": 100,
+  "cls": [
+   [
+    "FULL_GAME",
+    100
+   ]
+  ],
+  "ex": [
+   [
+    "Pond Bloom",
+    "FULL_GAME",
+    "154,00 TL",
+    "154,00 TL"
+   ],
+   [
+    "Mothergraft",
+    "FULL_GAME",
+    "649,00 TL",
+    "649,00 TL"
+   ],
+   [
+    "Raider Kid and the Ruby Chest",
+    "FULL_GAME",
+    "343,00 TL",
+    "343,00 TL"
+   ]
+  ],
+  "keys": [
+   "__typename",
+   "id",
+   "localizedStoreDisplayClassification",
+   "media",
+   "name",
+   "npTitleId",
+   "platforms",
+   "price",
+   "skus",
+   "storeDisplayClassification"
+  ]
+ },
+ "4cbf39e2-5749-4970-ba81-93a489e4570c": {
+  "n": "",
+  "total": 9684,
+  "got": 100,
+  "cls": [
+   [
+    "FULL_GAME",
+    65
+   ],
+   [
+    "PREMIUM_EDITION",
+    18
+   ],
+   [
+    "GAME_BUNDLE",
+    17
+   ]
+  ],
+  "ex": [
+   [
+    "God of War Laufey™",
+    "FULL_GAME",
+    "3.449,00 TL",
+    "3.449,00 TL"
+   ],
+   [
+    "God of War Laufey™ Digital Deluxe Edition",
+    "PREMIUM_EDITION",
+    "3.849,00 TL",
+    "3.849,00 TL"
+   ],
+   [
+    "God of War Laufey™ Digital Deluxe Upgrade",
+    "GAME_BUNDLE",
+    "400,00 TL",
+    "400,00 TL"
+   ]
+  ],
+  "keys": [
+   "__typename",
+   "id",
+   "localizedStoreDisplayClassification",
+   "media",
+   "name",
+   "npTitleId",
+   "platforms",
+   "price",
+   "skus",
+   "storeDisplayClassification"
+  ]
+ },
+ "4f1fe5a6-daf9-11ee-9d6a-d6ec549ae369": {
+  "x": "{'errors': [{'message': 'Category ID 4f1fe5a6-daf9-11ee-9d6a-d6ec549ae369 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "51c9aa7a-c0c7-4b68-90e4-c80f7bd96ee1": {
+  "x": "{'errors': [{'message': 'Category ID 51c9aa7a-c0c7-4b68-90e4-c80f7bd96ee1 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "6b85a511-daf9-11ee-9d6a-d6ec549ae369": {
+  "x": "{'errors': [{'message': 'Category ID 6b85a511-daf9-11ee-9d6a-d6ec549ae369 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "7bbceafe-bfa8-11ee-b375-5e45f4e139ac": {
+  "x": "{'errors': [{'message': 'Category ID 7bbceafe-bfa8-11ee-b375-5e45f4e139ac was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "7d4addff-bfa8-11ee-b375-5e45f4e139ac": {
+  "x": "{'errors': [{'message': 'Category ID 7d4addff-bfa8-11ee-b375-5e45f4e139ac was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "817f6862-daf9-11ee-9d6a-d6ec549ae369": {
+  "x": "{'errors': [{'message': 'Category ID 817f6862-daf9-11ee-9d6a-d6ec549ae369 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "a321f4f0-daf9-11ee-a31f-a2110459ffc0": {
+  "x": "{'errors': [{'message': 'Category ID a321f4f0-daf9-11ee-a31f-a2110459ffc0 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "c4c6017c-daf9-11ee-9d6a-d6ec549ae369": {
+  "x": "{'errors': [{'message': 'Category ID c4c6017c-daf9-11ee-9d6a-d6ec549ae369 was not found', 'path': ['categoryGridRetrieve'], 'extensions': {'type': 'Ni"
+ },
+ "d71e8e6d-0940-4e03-bd02-404fc7d31a31": {
+  "n": "",
+  "total": 9684,
+  "got": 100,
+  "cls": [
+   [
+    "FULL_GAME",
+    65
+   ],
+   [
+    "PREMIUM_EDITION",
+    18
+   ],
+   [
+    "GAME_BUNDLE",
+    17
+   ]
+  ],
+  "ex": [
+   [
+    "God of War Laufey™",
+    "FULL_GAME",
+    "3.449,00 TL",
+    "3.449,00 TL"
+   ],
+   [
+    "God of War Laufey™ Digital Deluxe Edition",
+    "PREMIUM_EDITION",
+    "3.849,00 TL",
+    "3.849,00 TL"
+   ],
+   [
+    "God of War Laufey™ Digital Deluxe Upgrade",
+    "GAME_BUNDLE",
+    "400,00 TL",
+    "400,00 TL"
+   ]
+  ],
+  "keys": [
+   "__typename",
+   "id",
+   "localizedStoreDisplayClassification",
+   "media",
+   "name",
+   "npTitleId",
+   "platforms",
+   "price",
+   "skus",
+   "storeDisplayClassification"
+  ]
+ }
+}
