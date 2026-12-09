@@ -24,6 +24,7 @@ def cover(p):
             if m.get("role") == role and m.get("type") == "IMAGE" and m.get("url"): return m["url"]
     return ""
 clean = lambda n: re.sub(r"\s+", " ", re.sub(r"[™®©]", "", str(n or "").replace("\xa0", " "))).strip()
+EA = {}
 def read(loc):
     out, off, total = {}, 0, None
     while total is None or off < min(total, 9000):
@@ -33,6 +34,9 @@ def read(loc):
         for p in g.get("products") or []:
             if p.get("storeDisplayClassification") not in KEEP: continue
             pr = p.get("price") or {}
+            # 11.66 (his pick 29): EA Play — a game the membership includes ("EA Play" / "Included") or lets you try ("Game Trial")
+            if loc == "en-TR" and "EA_ACCESS" in (pr.get("upsellServiceBranding") or []) and not re.match(r"(?i)save", str(pr.get("upsellText") or "")):
+                EA[p.get("id")] = [p.get("id"), clean(p.get("name")), cover(p).replace("https://image.api.playstation.com/", ""), [x for x in (p.get("platforms") or []) if x in ("PS4", "PS5")], "trial" if re.search(r"(?i)trial", str(pr.get("upsellText") or "")) else "in", num(pr.get("basePrice"))]
             if pr.get("discountText") or "PS_PLUS" not in (pr.get("upsellServiceBranding") or []): continue
             m = re.search(r"(\d{1,2})\s*%", str(pr.get("upsellText") or ""))
             b = num(pr.get("basePrice"))
@@ -42,6 +46,8 @@ def read(loc):
         off += 24; time.sleep(0.12)
     return out
 tr, ua = read("en-TR"), read("uk-UA")
+if len(EA) >= 3:
+    os.makedirs("pub", exist_ok=True); json.dump({"at": int(time.time() * 1000), "items": sorted(EA.values(), key=lambda x: (x[4] != "in", x[1].lower()))}, open("pub/eaplay.json", "w"), ensure_ascii=False, separators=(",", ":")); print("eaplay", len(EA))
 print("plus-only: tr", len(tr), "ua", len(ua))
 p = "pub/deals.json"
 if not os.path.exists(p) or not (tr or ua): raise SystemExit(0)
