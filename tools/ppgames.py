@@ -38,6 +38,10 @@ def blogpost(kind):
                 if re.search(r'Latest News|Trending|Leave a Reply', x, re.I): break
                 continue
             n, pf = [y.strip() for y in x.split('|', 1)]
+            if re.match(r'PlayStation Plus', n, re.I):
+                if re.search(r'Premium', n + pf, re.I) and not re.search(r'Extra', n + pf, re.I): tier = 'DELUXE'
+                elif re.search(r'Extra', n + pf, re.I): tier = 'EXTRA'
+                continue
             if n and n not in [g[0] for g in games]: games.append([n, [q for q in ('PS5', 'PS4') if q in pf], tier])
         d = re.search(r'/(\d{4})/(\d\d)/(\d\d)/', u); av = re.search(r'(?:available|play)[^.<]{0,40}?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})', clean(p))
         return {'month': MONTHS.index(m2.group(1)) + 1, 'title': t, 'url': u.strip(), 'date': '-'.join(d.groups()) if d else '', 'from': (av.group(2) + ' ' + av.group(1)) if av else '', 'games': games[:20]}
