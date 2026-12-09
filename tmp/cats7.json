@@ -1,0 +1,36 @@
+{
+ "cids": [
+  [
+   "10000730",
+   "Grand Theft Auto VI"
+  ],
+  [
+   "10017332",
+   "EA SPORTS FC™ 27"
+  ],
+  [
+   "228748",
+   "Fortnite"
+  ],
+  [
+   "10002427",
+   "eFootball™"
+  ],
+  [
+   "10012485",
+   "Hela: of Mice & Magic"
+  ],
+  [
+   "201930",
+   "Grand Theft Auto V (PlayStation®5)"
+  ]
+ ],
+ "post": "HTTP 400 {\"message\":\"Query not whitelisted\"}",
+ "get": "HTTP 400 {\"message\":\"Query not whitelisted\"}",
+ "pq0_getAddOnProductsByConcept": "HTTP 400 {\"message\":\"Query 108873a15c95e482678be6bce8756024df5f353bd1dce9fceb49fc3179d932ea not whitelisted\"}",
+ "pq0_addOnProductsRetrieve": "HTTP 400 {\"message\":\"Query 108873a15c95e482678be6bce8756024df5f353bd1dce9fceb49fc3179d932ea not whitelisted\"}",
+ "pq1_getAddOnProductsByConcept": "HTTP 400 {\"message\":\"Query 22b6712eccd24866e098f0b320b9a52837d00ae08eeae6a305349977b65e5050 not whitelisted\"}",
+ "pq1_addOnProductsRetrieve": "HTTP 400 {\"message\":\"Query 22b6712eccd24866e098f0b320b9a52837d00ae08eeae6a305349977b65e5050 not whitelisted\"}",
+ "pq2_getAddOnProductsByConcept": "HTTP 400 {\"message\":\"Query 23c5e585c36392ce2cb1e1f27bbca1b64da29a45e6ba1dba7ea2867708743f77 not whitelisted\"}",
+ "pq2_addOnProductsRetrieve": "HTTP 400 {\"message\":\"Query 23c5e585c36392ce2cb1e1f27bbca1b64da29a45e6ba1dba7ea2867708743f77 not whitelisted\"}"
+}
