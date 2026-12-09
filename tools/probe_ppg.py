@@ -6,12 +6,13 @@ async def m():
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 412, 'height': 915}, device_scale_factor=1)
         log = []; pg.on('console', lambda x: log.append(x.text[:200])); pg.on('pageerror', lambda e: log.append('ERR ' + str(e)[:200]))
         await pg.goto('https://psstoreazestudio.vercel.app/', wait_until='domcontentloaded', timeout=90000); 
+        await pg.wait_for_timeout(1)
         for k in range(40):
             if await pg.evaluate("typeof window.psPpgBlog==='function'"): break
             await pg.wait_for_timeout(2000)
         log.append('title '+await pg.title()+' fn '+str(await pg.evaluate("typeof window.psPpgBlog"))+' ver '+str(await pg.evaluate("(document.body.innerText.match(/versiya [0-9.]+/)||[''])[0]")))
         await pg.evaluate("window.psPpgBlog('cat')"); await pg.wait_for_timeout(40000)
-        info = await pg.evaluate("""(async()=>{const P=ppgState(); P.tr='29'; P.ua='19'; P.note='Deluxe oyunları üçün: TR 34 AZN · UKR 22 AZN'; tsave();
+        info = await pg.evaluate("""(async()=>{const P=ppgState(); tsave();
           const out={n:PPG.games.length, imgs:PPG.games.filter(g=>g.img).length, names:PPG.games.map(g=>g.name+'|'+g.tier), P:{m:P.month,t:P.tiers,s:P.start}};
           for (const [k,tall] of [['sq',false],['st',true]]) { const c=document.createElement('canvas'); await drawPPG(c,P,PPG.games,tall); out[k]=c.toDataURL('image/jpeg',0.93); }
           return out;})()""")
