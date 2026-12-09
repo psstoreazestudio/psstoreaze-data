@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PsStoreAze — PS5 və PS4 oyunları, PS Plus, EA Play, PlayStation balansı | Azərbaycan</title>
+<meta name="description" content="PsStoreAze: Türkiyə (TR) və Ukrayna (UKR) şəxsi PlayStation akkauntu üçün PS5 / PS4 oyunları, PS Plus, EA Play və balans artımı. Endirimdəki oyunlar, AZN qiymətlər, WhatsApp ilə sürətli sifariş.">
+<link rel="canonical" href="https://www.psstoreaze.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.psstoreaze.com/"><meta property="og:title" content="PsStoreAze — PlayStation oyunları, PS Plus, EA Play">
+<meta property="og:description" content="TR və UKR şəxsi akkaunt üçün oyunlar, PS Plus, EA Play və balans. Endirimlər və WhatsApp ilə sifariş."><meta property="og:image" content="https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/og.jpg"><meta property="og:locale" content="az_AZ">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "PsStoreAze", "alternateName": "PsStoreAze Oyun dünyası", "url": "https://www.psstoreaze.com/", "logo": "https://www.psstoreaze.com/icon-512.png", "image": "https://www.psstoreaze.com/icon-512.png", "description": "Türkiyə və Ukrayna şəxsi PlayStation akkauntu üçün PS5 / PS4 oyunları, PS Plus, EA Play və balans artımı.", "telephone": "+994513400686", "areaServed": "AZ", "currenciesAccepted": "AZN", "sameAs": ["https://instagram.com/psstoreaze", "https://wa.me/994513400686", "https://whatsapp.com/channel/0029VbDIwwvDzgTBNYnX8n3U"]}</script>
+<meta name="theme-color" content="#050b14">
+<link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;1,900&display=swap">
+<link rel="stylesheet" href="/pub/v.css?v=11.54.7">
+<script src="/pub/pre.js?v=11.54.7"></script>
+</head>
+<body>
+<!-- psstoreaze-public -->
+<!-- 10.45 compact top (his pick "A"): ≡ · logo · 🌐 language menu · theme; search at the very top; thin contact buttons -->
+<div class="ctl">
+  <button type="button" id="mnu" class="thm mnu" aria-expanded="false"><span class="mi" aria-hidden="true"><i></i><i></i><i></i></span><b data-i="menu">Menyu</b></button>
+  <a class="home hb" href="/" aria-label="PsStoreAze — ana səhifə"><img class="logo" src="/logo-192.png" alt="PsStoreAze"><h1 class="brand"><span class="ps">PsStore</span><span class="az">Aze</span></h1></a>
+  <div class="lngw"><button type="button" id="lngb" class="thm lngb" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg><b id="lngc">AZ</b><i aria-hidden="true">▾</i></button>
+  <div class="lng" role="group" aria-label="Dil" hidden><button type="button" data-l="az"><b>AZ</b><span>Azərbaycan</span></button><button type="button" data-l="ru"><b>RU</b><span>Русский</span></button><button type="button" data-l="en"><b>EN</b><span>English</span></button></div></div>
+  <button type="button" id="thm" class="thm" aria-label="Tema"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+<p class="slog"><i aria-hidden="true"></i><span data-i="h1">PlayStation dünyasına dair</span> <b data-i="h2">hər şey!</b><i aria-hidden="true"></i></p>
+<div class="sbar top1"><label class="sx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Oyun və ya xidmət axtar…" data-ip="q" autocomplete="off" enterkeyhint="search"><button id="qx" type="button" aria-label="Təmizlə" hidden>✕</button></label></div>
+<nav class="cta2">
+  <a class="c2 wa" href="https://wa.me/994513400686" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg><b>WhatsApp</b></a>
+  <a class="c2 ig" href="https://instagram.com/psstoreaze" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="st"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><b>Instagram</b></a>
+  <a class="c2 ch" href="https://whatsapp.com/channel/0029VbDIwwvDzgTBNYnX8n3U" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg><span><small data-i="ch1">WhatsApp</small><b data-i="ch2">Endirim kanalı</b></span></a>
+</nav>
+<template id="biot"><section class="bio">
+  <h2 class="bio-h"><span class="h1" data-i="h1">PlayStation dünyasına dair</span> <span class="hl" data-i="h2">hər şey!</span></h2>
+  <p class="bio-l"><i></i><span data-i="l1">TR 🇹🇷 və UA 🇺🇦 regionları üzrə rəqəmsal xidmətlər</span></p>
+  <p class="bio-l"><i></i><span data-i="l2">PS Plus və oyunların sürətli təmini</span></p>
+</section></template>
+<main id="vitrin" hidden>
+  <nav id="tabs" class="tabs" role="tablist"></nav>
+  <p id="qn" class="qn" hidden></p>
+  <div id="secs"></div>
+</main>
+<div id="drw" class="drw" hidden><div class="drwp" role="dialog" aria-modal="true"><div class="drwh"><b data-i="menu">Menyu</b><button type="button" class="x" aria-label="Bağla">✕</button></div><nav id="drwn"></nav></div></div>
+<div id="pg2" class="pg2" hidden><div class="pg2h"><button type="button" class="bk" aria-label="Geri">‹</button><b id="pg2t"></b></div><div id="pg2b" class="pg2b"></div></div>
+<button type="button" id="cartf" class="cartf" hidden aria-label="Səbət"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h2.2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h7.4a1.6 1.6 0 0 0 1.6-1.2l1.5-6.3H7"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><b>0</b></button>
+<div id="cartp" class="drw cartp" hidden><div class="cartw" role="dialog" aria-modal="true"><div class="drwh"><b id="cartt">Səbət</b><button type="button" class="x" aria-label="Bağla">✕</button></div><div id="cartl"></div><a id="carts" class="cartsend" target="_blank" rel="noopener"></a><button type="button" id="cartc" class="cartclr"></button></div></div>
+<div id="fsv" class="fsv" hidden><div class="fbox"><button type="button" class="fx" aria-label="Bağla">✕</button><div class="fimw"><img alt=""></div><p class="fds" hidden></p><div class="ford"></div></div></div>
+<p id="none" class="none" hidden data-i="none">Yeni endirimlər tezliklə. Sual üçün WhatsApp-a yaz.</p>
+<footer>© 2026 PsStoreAze — bütün hüquqlar qorunur. Posterləri və materialları icazəsiz istifadə etmək olmaz.</footer>
+<script src="/pub/v.js?v=11.54.7"></script>
+</body>
+</html>
