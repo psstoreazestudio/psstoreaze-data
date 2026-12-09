@@ -1,0 +1,5 @@
+{
+ "frags": {
+  "addOnProduct": "\\nfragment addOnProduct on Product {\\n  id\\n  boxArt {\\n    url\\n    altText\\n  }\\n  concept {\\n    id\\n    invariantName\\n    localizedGenres {\\n      value\\n    }\\n  }\\n  contentRating {\\n    name\\n  }\\n  invariantName\\n  localizedGenres {\\n    value\\n  }\\n  localizedStoreDisplayClassification\\n  name\\n  platforms\\n  skus {\\n    id\\n    name\\n    type\\n  }\\n  storeDisplayClassification\\n  type\\n  price {\\n    discountedPrice\\n    displayDiscountText\\n    isExclusive\\n    displayUpsellText\\n    upsellServiceBranding\\n    serviceBranding\\n    basePrice\\n    isFree\\n    isTiedToSubscription\\n    telemetryData\\n  }\\n}"
+ }
+}
