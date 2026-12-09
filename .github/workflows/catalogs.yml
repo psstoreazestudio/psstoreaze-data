@@ -1,0 +1,21 @@
+# 11.67 EA Play + PS Plus Extra / Deluxe catalogues (PS5 + PS4) → pub/eaplay2.json, pub/pscat.json, every day
+name: catalogs
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 5 * * *'
+permissions:
+  contents: write
+concurrency: { group: catalogs, cancel-in-progress: false }
+jobs:
+  cat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/catalogs.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/eaplay2.json pub/pscat.json 2>/dev/null; git diff --cached --quiet && exit 0
+          git commit -m "catalogs: EA Play + PS Plus Extra / Deluxe"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
