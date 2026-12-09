@@ -1,148 +1,119 @@
 {
- "c": [
-  [
+ "4cbf39e2-5749-4970-ba81-93a489e4570c": {
+  "total": 9689,
+  "read": 9696,
+  "texts": [
    [
-    "('NONE',)",
-    "None",
-    "('NONE',)"
+    "Included",
+    23
    ],
-   1234,
-   "God of War Laufey™"
-  ],
-  [
    [
-    "('PS_PLUS',)",
-    "Save 5% more",
-    "('NONE',)"
-   ],
-   66,
-   "Backrooms Level X - Deluxe Edition"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Deluxe",
-    "('NONE',)"
-   ],
-   45,
-   "Breath of Life"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 10% more",
-    "('NONE',)"
-   ],
-   36,
-   "Antarctica 88"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
     "Save 10%",
-    "('NONE',)"
+    18
    ],
-   14,
-   "Tropico 7"
-  ],
-  [
    [
-    "('PS_PLUS',)",
-    "Save 20%",
-    "('NONE',)"
-   ],
-   12,
-   "Arizona Sunshine®"
-  ],
-  [
-   [
-    "('EA_ACCESS',)",
     "Game Trial",
-    "('NONE',)"
-   ],
-   9,
-   "EA SPORTS FC™ 27 Standard Edition PS4 & PS5"
+    9
+   ]
   ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 15% more",
-    "('NONE',)"
-   ],
-   7,
-   "Body Kounts"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 15%",
-    "('NONE',)"
-   ],
-   4,
-   "Coffee Plis Special Edition"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 20% more",
-    "('NONE',)"
-   ],
-   3,
-   "Worlds of Wonder VR Bundle"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Extra",
-    "('NONE',)"
-   ],
-   3,
-   "Mycopunk"
-  ],
-  [
-   [
-    "('EA_ACCESS',)",
-    "Save 10%",
-    "('NONE',)"
-   ],
-   3,
-   "STAR WARS Zero Company™"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 30%",
-    "('NONE',)"
-   ],
-   1,
-   "Parcel Simulator"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Essential",
-    "('PS_PLUS',)"
-   ],
-   1,
-   "War Thunder - Cyberpunk Naval Snail Bundle"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 50%",
-    "('NONE',)"
-   ],
-   1,
-   "NBA 2K27 Vice City Edition"
-  ],
-  [
-   [
-    "('PS_PLUS',)",
-    "Save 8% more",
-    "('NONE',)"
-   ],
-   1,
-   "Ironforged"
+  "n": 50,
+  "names": [
+   "EA SPORTS FC™ 27 Standard Edition PS4 & PS5",
+   "EA SPORTS FC™ 27 Ultimate Edition PS4 & PS5",
+   "NHL 27 Deluxe Edition PS5",
+   "NHL 27 Standard Edition PS5",
+   "STAR WARS Zero Company™",
+   "EA SPORTS™ Playoff Bundle (Madden NFL 27 & College Football 27)",
+   "EA SPORTS™ Playoff Bundle (Madden NFL 27 & College Football 27)",
+   "EA SPORTS™ Madden NFL 27",
+   "EA SPORTS™ Madden NFL 27 Deluxe Edition",
+   "EA SPORTS™ College Football 27",
+   "EA SPORTS™ College Football 27 Deluxe Edition",
+   "UFC® 6",
+   "UFC® 6 Ultimate Edition",
+   "F1® 25: 2026 Season Edition",
+   "MySims™: Cozy Bundle",
+   "Plants vs. Zombies™: Replanted",
+   "Battlefield™ 6",
+   "EA SPORTS FC™ 26 Standard Edition PS4 & PS5",
+   "NHL® 26 Standard Edition PS5",
+   "EA SPORTS™ Playoff Bundle (Madden NFL 26 Standard Edition & College Football 26 Standard Edition)",
+   "EA SPORTS™ Playoff Bundle (Madden NFL 26 Standard Edition & College Football 26 Standard Edition)",
+   "EA SPORTS™ Madden NFL 26",
+   "EA SPORTS™ College Football 26",
+   "F1® 25",
+   "Split Fiction",
+   "Dragon Age™: The Veilguard",
+   "Need for Speed™ Unbound Ultimate Collection",
+   "STAR WARS™ Jedi Cross-Gen Bundle Edition",
+   "UFC® 5 Ultimate Edition",
+   "Tales of Kenzera™: ZAU",
+   "EA SPORTS™ WRC 24",
+   "UFC® 5",
+   "UFC® 5 Deluxe Edition",
+   "Immortals of Aveum™",
+   "Immortals of Aveum™ Deluxe Edition",
+   "Super Mega Baseball™ 4",
+   "Super Mega Baseball™ 4 Ballpark Edition",
+   "STAR WARS Jedi: Survivor™",
+   "EA SPORTS™ PGA TOUR™",
+   "WILD HEARTS™ Standard Edition",
+   "Dead Space",
+   "Need for Speed™ Unbound",
+   "GRID Legends Deluxe Edition PS4 & PS5",
+   "GRID Legends PS4 & PS5",
+   "Battlefield™ 2042 PS5",
+   "Lost in Random™ PS4™ & PS5™",
+   "STAR WARS Jedi: Fallen Order™",
+   "It Takes Two PS4™ & PS5™",
+   "EA STAR WARS™ TRIPLE BUNDLE",
+   "DIRT 5 PS4 & PS5"
   ]
- ]
+ },
+ "44d8bb20-653e-431e-8ad0-c0a365f68d2f": {
+  "total": 6797,
+  "read": 6816,
+  "texts": [
+   [
+    "Included",
+    28
+   ],
+   [
+    "Save 10%",
+    1
+   ]
+  ],
+  "n": 29,
+  "names": [
+   "STAR WARS Jedi: Survivor™ PS4",
+   "Battlefield™ 2042 PS4",
+   "Mass Effect™ Legendary Edition",
+   "Need for Speed™ Hot Pursuit Remastered",
+   "NHL™ 94 REWIND",
+   "STAR WARS™: Squadrons",
+   "UFC® 4",
+   "Super Mega Baseball 3",
+   "Need for Speed™ Heat",
+   "Plants vs. Zombies: Battle for Neighborville™",
+   "Sea of Solitude",
+   "DiRT Rally 2.0",
+   "Battlefield™ V",
+   "Unravel Two",
+   "A Way Out",
+   "Burnout™ Paradise Remastered",
+   "Fe",
+   "STAR WARS™ Battlefront™ II",
+   "Need for Speed™ Payback",
+   "Titanfall™ 2 Standard Edition",
+   "Battlefield™ 1",
+   "Mirror's Edge™ Catalyst",
+   "Plants vs. Zombies™ Garden Warfare 2",
+   "Unravel",
+   "Need for Speed™",
+   "Peggle 2",
+   "Plants vs. Zombies™ Garden Warfare",
+   "Battlefield 4™",
+   "Need for Speed™ Rivals"
+  ]
+ }
 }
