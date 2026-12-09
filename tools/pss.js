@@ -9,7 +9,7 @@ const num = (t) => { t = String(t || "").replace(/[^\d,.]/g, ""); if (!t) return
 const clean = (n) => String(n || "").replace(/ /g, " ").replace(/[™®©]/g, "").replace(/\s{2,}/g, " ").trim();
 const cover = (p) => { const M = p.media || []; for (const r of ["MASTER", "GAMEHUB_COVER_ART", "PORTRAIT_BANNER", "FOUR_BY_THREE_BANNER", "SCREENSHOT"]) { const m = M.find((x) => x.role === r && x.type === "IMAGE" && x.url); if (m) return m.url; } return ""; };
 async function one(q, cc, lang, loc, off) {
-  const V = { countryCode: cc, languageCode: lang, nextCursor: "", pageOffset: off, pageSize: 100, searchTerm: q };
+  const V = { countryCode: cc, languageCode: lang, nextCursor: "", pageOffset: off, pageSize: 24, searchTerm: q };
   const u = "https://web.np.playstation.com/api/graphql/v1/op?operationName=getSearchResults&variables=" + encodeURIComponent(JSON.stringify(V)) + "&extensions=" + encodeURIComponent(JSON.stringify({ persistedQuery: { version: 1, sha256Hash: HASH } }));
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
   try { const r = await fetch(u, { headers: { ...UA, "x-psn-store-locale-override": loc }, signal: ac.signal }); if (!r.ok) return null; const j = await r.json(); return (j && j.data && j.data.universalSearch) || null; } catch (e) { return null; } finally { clearTimeout(tm); } }
@@ -17,7 +17,9 @@ module.exports = async (req, res) => {
   const q = String((req.query && req.query.q) || "").trim().slice(0, 80);
   res.setHeader("Access-Control-Allow-Origin", "*"); res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (q.length < 2) { res.status(200).send(JSON.stringify({ items: [] })); return; }
-  const [T, U] = await Promise.all([one(q, "TR", "en", "en-TR", 0), one(q, "UA", "uk", "uk-UA", 0)]);
+  // 24 a page (the store refuses bigger pages), up to 4 pages per store
+  const all = async (cc, lang, loc) => { let R = null; for (let off = 0; off < 96; off += 24) { const S = await one(q, cc, lang, loc, off); if (!S) break; R = R || { results: [] }; R.results.push(...(S.results || [])); if (!S.pageInfo || S.pageInfo.isLast) break; } return R; };
+  const [T, U] = await Promise.all([all("TR", "en", "en-TR"), all("UA", "uk", "uk-UA")]);
   if (!T && !U) { res.setHeader("Cache-Control", "no-store"); res.status(502).send(JSON.stringify({ items: [], err: "store" })); return; }
   const A = new Map();
   [[T, "tr"], [U, "ua"]].forEach(([S, rk]) => { ((S && S.results) || []).forEach((p) => { if (!p || p.__typename !== "Product" || !p.id) return; const pr = p.price || {};
