@@ -15,13 +15,14 @@ for i, x in enumerate(D):
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
     if not m: continue
     end = datetime.datetime.utcfromtimestamp(int(m.group(1)) / 1000 + 4 * 3600).strftime('%d.%m.%Y')
-    c = C.setdefault(m.group(2), {'id': m.group(2), 'n': 0, 'ends': collections.Counter(), 'games': []})
-    c['n'] += 1; c['ends'][end] += 1
+    c = C.setdefault(m.group(2), {'id': m.group(2), 'n': 0, 'ends': collections.Counter(), 'ts': collections.Counter(), 'games': []})
+    c['n'] += 1; c['ends'][end] += 1; c['ts'][int(m.group(1))] += 1
     if len(c['games']) < 6: c['games'].append({'n': x['n'], 'id': x['id']})
     time.sleep(0.15)
 L = []
 for c in C.values():
-    L.append({'id': c['id'], 'n': c['n'], 'end': c['ends'].most_common(1)[0][0], 'games': c['games']})
+    # 11.66 (his pick 78): endAt = the sale's exact end (ms) — Pro reminds 1 hour before it
+    L.append({'id': c['id'], 'n': c['n'], 'end': c['ends'].most_common(1)[0][0], 'endAt': c['ts'].most_common(1)[0][0], 'games': c['games']})
 L.sort(key=lambda c: -c['n'])
 print('campaigns', [(c['id'], c['n'], c['end']) for c in L])
 if not L: raise SystemExit('nothing read — keeping the old file')
