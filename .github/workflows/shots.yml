@@ -13,21 +13,27 @@ jobs:
       - run: |
           python3 - <<'P'
           import json, re, urllib.request, urllib.parse, os, hashlib
-          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en"}
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36","Accept-Language":"en","content-type":"application/json","x-psn-store-locale-override":"en-TR"}
           os.makedirs("tmp",exist_ok=True); out={}
-          def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read().decode("utf-8","ignore")
-          h=get("https://store.playstation.com/en-tr/concept/10014868")
-          js=set(re.findall(r'(https://[^"\s]+?\.js)',h)); seen=set(); q=list(js); frag={}
-          while q and len(seen)<400:
-            u=q.pop(0)
-            if u in seen: continue
-            seen.add(u)
-            try: t=get(u)
-            except Exception: continue
-            for m in re.findall(r'"(static/chunks/[^"]+?\.js)"',t): q.append(u.split("/_next/")[0]+"/_next/"+m)
-            for m in re.finditer(r'\[\"(\\n?\s*fragment (\w+) on [^"]+)\"',t): frag[m.group(2)]=m.group(1)
-            for m in re.finditer(r'"(\\n?\s*fragment (\w+) on (?:[^"\\]|\\.)+)"',t): frag.setdefault(m.group(2),m.group(1))
-          out["frags"]={k:v[:3000] for k,v in frag.items() if "ddOn" in k or "addOn" in v[:200]}
-          json.dump(out,open("tmp/cats6.json","w"),ensure_ascii=False,indent=1)
+          FR="fragment addOnProduct on Product {\n  id\n  boxArt {\n    url\n    altText\n  }\n  concept {\n    id\n    invariantName\n    localizedGenres {\n      value\n    }\n  }\n  contentRating {\n    name\n  }\n  invariantName\n  localizedGenres {\n    value\n  }\n  localizedStoreDisplayClassification\n  name\n  platforms\n  skus {\n    id\n    name\n    type\n  }\n  storeDisplayClassification\n  type\n  price {\n    discountedPrice\n    displayDiscountText\n    isExclusive\n    displayUpsellText\n    upsellServiceBranding\n    serviceBranding\n    basePrice\n    isFree\n    isTiedToSubscription\n    telemetryData\n  }\n}"
+          Q="query getAddOnProductsByConcept($conceptId: ID!, $pageArgs: PageArgs) {\n  addOnProductsRetrieve(conceptId: $conceptId, pageArgs: $pageArgs) {\n    addOnProducts {\n      ...addOnProduct\n    }\n  }\n}\n\n"+FR
+          # concepts with add-ons: from the deals list ADD_ON items' concept ids are unknown; try some popular concept ids from the all-games grid
+          HS="4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+          var={"id":"28c9c2b2-cecc-415c-9a08-482a605cb104","pageArgs":{"size":24,"offset":0},"sortBy":{"name":"sales30","isAscending":False},"filterBy":[],"facetOptions":[]}
+          u="https://web.np.playstation.com/api/graphql/v1/op?operationName=categoryGridRetrieve&variables=%s&extensions=%s"%(urllib.parse.quote(json.dumps(var)),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":HS}})))
+          g=json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read())["data"]["categoryGridRetrieve"]
+          cids=[(c["id"],c.get("name")) for c in (g.get("concepts") or [])][:6]; out["cids"]=cids
+          def tryit(tag,req):
+            try: out[tag]=urllib.request.urlopen(req,timeout=30).read().decode()[:1500]
+            except urllib.error.HTTPError as e: out[tag]="HTTP %s %s"%(e.code,e.read().decode()[:300])
+            except Exception as e: out[tag]=str(e)[:200]
+          cid=cids[0][0]; v={"conceptId":cid,"pageArgs":{"size":30,"offset":0}}
+          tryit("post", urllib.request.Request("https://web.np.playstation.com/api/graphql/v1/op",data=json.dumps({"operationName":"getAddOnProductsByConcept","query":Q,"variables":v}).encode(),headers=UA,method="POST"))
+          tryit("get", urllib.request.Request("https://web.np.playstation.com/api/graphql/v1/op?operationName=getAddOnProductsByConcept&query=%s&variables=%s"%(urllib.parse.quote(Q),urllib.parse.quote(json.dumps(v))),headers=UA))
+          for i,q2 in enumerate([Q, Q.replace("\n\n","\n"), Q+"\n"]):
+            hh=hashlib.sha256(q2.encode()).hexdigest()
+            for op in ["getAddOnProductsByConcept","addOnProductsRetrieve"]:
+              tryit("pq%d_%s"%(i,op), urllib.request.Request("https://web.np.playstation.com/api/graphql/v1/op?operationName=%s&variables=%s&extensions=%s"%(op,urllib.parse.quote(json.dumps(v)),urllib.parse.quote(json.dumps({"persistedQuery":{"version":1,"sha256Hash":hh}}))),headers=UA))
+          json.dump(out,open("tmp/cats7.json","w"),ensure_ascii=False,indent=1)
           P
-          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats6 && git push -q origin HEAD:tmp-shots || true
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats7 && git push -q origin HEAD:tmp-shots || true
