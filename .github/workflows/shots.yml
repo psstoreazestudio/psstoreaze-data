@@ -12,5 +12,5 @@ jobs:
         with: { ref: tmp-shots }
       - run: pip install -U playwright && python3 -m playwright install --with-deps chromium
       - run: |
-          mkdir -p tmp/img; for u in vulcan/ap/rnd/202111/2001/9Vdas199J3tqxTIBWGijbpjW.png vulcan/ap/rnd/202111/2000/gTUWTlvPHzxFJ2JAxtDyI2eS.png; do curl -sL "https://image.api.playstation.com/$u?w=440" -o "tmp/img/$(basename $u)"; done; ls -la tmp/img; git config user.name x; git config user.email x@x; git add tmp/img; git commit -qm img; git push -q
+          mkdir -p tmp/srch; curl -s -m 40 "https://www.psstoreaze.com/api/cover?pss=elden%20ring&est=1" -o tmp/srch/live2.json; git config user.name x; git config user.email x@x; git add tmp/srch; git commit -qm l2; git push -q
           git config user.name x; git config user.email x@x; git add tmp/srch; git commit -qm srch2; git push -q
