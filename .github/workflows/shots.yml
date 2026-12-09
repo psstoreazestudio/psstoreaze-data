@@ -24,19 +24,19 @@ jobs:
                 q=urllib.parse.parse_qs(urllib.parse.urlparse(u).query)
                 out["ops"].append([q.get("operationName",[""])[0], q.get("extensions",[""])[0][:200], q.get("variables",[""])[0][:200], (r.post_data or "")[:300]])
             pg.on("request", req)
-            for url in ["https://store.playstation.com/en-tr/concept/201930","https://store.playstation.com/en-tr/product/UP1004-PPSA03420_00-GTAOSTANDALONE01"]:
+            for url in ["https://store.playstation.com/en-tr/concept/10017332","https://store.playstation.com/en-tr/concept/10002427","https://store.playstation.com/en-tr/concept/228748"]:
               try:
                 pg.goto(url, timeout=60000); pg.wait_for_timeout(6000)
                 for i in range(12): pg.mouse.wheel(0,900); pg.wait_for_timeout(700)
-                for t in ["View All","View all","Add-ons","See all","Add-Ons"]:
+                for t in ["View All Add-ons","View all add-ons","View All","See all"]:
                   try:
                     l=pg.get_by_text(t, exact=False).first
                     if l.count(): l.click(timeout=3000); pg.wait_for_timeout(4000)
                   except Exception as e: pass
                 for i in range(6): pg.mouse.wheel(0,900); pg.wait_for_timeout(700)
-                out[url]=pg.evaluate("document.body.innerText.slice(0,1500)")
+                t=pg.evaluate("document.body.innerText"); i=t.lower().find("add-on"); out[url]=t[max(0,i-300):i+900] if i>=0 else "NO ADDON TEXT "+t[:300]; out[url+"_links"]=pg.evaluate("[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/add|concept|category/i.test(h)).slice(0,40)")
               except Exception as e: out[url]=str(e)[:200]
             b.close()
           json.dump(out,open("tmp/cats9.json","w"),ensure_ascii=False,indent=1)
           P
-          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats9 && git push -q origin HEAD:tmp-shots || true
+          git config user.name bot; git config user.email bot@x; git add tmp; git commit -qm cats10 && git push -q origin HEAD:tmp-shots || true
