@@ -40,6 +40,8 @@ if len(L) < 50: raise SystemExit("store did not answer")
 # 11.79.3 (his 21:57: "RE Requiem yanvaradək endirimdədir, niyə ayrıca göstərmir? hamısını yoxla"): EVERY game on sale is opened
 # (8 at a time, a few minutes), so every running campaign gets its full game list; a campaign not in the file before is "new".
 import concurrent.futures as CF
+try: SEEN = json.load(open("pub/dealseen.json"))
+except Exception: SEEN = {}
 def camp(x):
     h = get("https://store.playstation.com/en-tr/product/" + x["id"])
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
@@ -56,9 +58,11 @@ first = old.get("first", {}); OLD = {c.get("id"): c for c in old.get("list", [])
 today = time.strftime("%d.%m.%Y"); out = []; NEWIDS = []
 for c in C.values():
     ts = c["ts"].most_common(1)[0][0]; end = datetime.datetime.utcfromtimestamp(ts / 1000 + 4 * 3600).strftime("%d.%m.%Y")
-    o = OLD.get(c["id"]); isnew = (o is None) or (o.get("new") and first.get(c["id"]) == today)
+    # new = most of its games went on sale in the last 4 days (pub/dealseen.json: first seen; missing = just now)
+    o = OLD.get(c["id"]); fr = sum(1 for g in c["games"] if SEEN.get(g["id"]) is None or SEEN.get(g["id"], 0) > (time.time() - 4 * 86400) * 1000)
+    isnew = fr * 2 >= len(c["games"])
     first.setdefault(c["id"], today)
-    if o is None: NEWIDS.append(c["id"])
+    if o is None and isnew: NEWIDS.append(c["id"])
     out.append({"id": c["id"], "n": len(c["games"]), "end": end, "endAt": ts, "games": [{"n": g["n"], "id": g["id"]} for g in c["games"][:6]], "all": c["games"][:150], **({"new": 1} if isnew else {})})
 out.sort(key=lambda c: (-(c.get("new") or 0), -c["n"]))
 print("campaigns", [(c["id"], c["n"], c["end"], c.get("new")) for c in out])
