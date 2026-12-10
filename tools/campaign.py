@@ -8,7 +8,16 @@ def get(u):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25).read().decode('utf-8', 'ignore')
         except Exception: time.sleep(2)
     return ''
-D = [x for x in json.load(open('pub/deals.json'))['items'] if x.get('tr')][:120]
+# 11.79 (his report: The Game Awards sale was missed): not only the 120 most popular — the 400 most popular AND every game whose
+# sale is new (pub/dealseen.json: first seen in the last 4 days), so a smaller new campaign is found too
+ALL = [x for x in json.load(open('pub/deals.json'))['items'] if x.get('tr')]
+try: SEEN = json.load(open('pub/dealseen.json'))
+except Exception: SEEN = {}
+NEWC = int(time.time() * 1000) - 4 * 86400 * 1000
+D, _ids = [], set()
+for x in ALL[:400] + [x for x in ALL if (SEEN.get(x['id']) or 0) > NEWC]:
+    if x['id'] not in _ids: _ids.add(x['id']); D.append(x)
+print('checking', len(D), 'games')
 C = collections.OrderedDict()
 for i, x in enumerate(D):
     h = get('https://store.playstation.com/en-tr/product/' + x['id'])
@@ -18,7 +27,7 @@ for i, x in enumerate(D):
     c = C.setdefault(m.group(2), {'id': m.group(2), 'n': 0, 'ends': collections.Counter(), 'ts': collections.Counter(), 'games': []})
     c['n'] += 1; c['ends'][end] += 1; c['ts'][int(m.group(1))] += 1
     if len(c['games']) < 6: c['games'].append({'n': x['n'], 'id': x['id']})
-    time.sleep(0.15)
+    time.sleep(0.1)
 L = []
 for c in C.values():
     # 11.66 (his pick 78): endAt = the sale's exact end (ms) — Pro reminds 1 hour before it

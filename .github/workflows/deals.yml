@@ -30,3 +30,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "deals: PS Store endirimləri"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
+      # 11.79: right after a new deals list, look for a new sale campaign (the app's "Endirim başladı" notice)
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run campaign.yml || true
