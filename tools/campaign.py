@@ -40,7 +40,16 @@ seen = old.get('first', {})
 # 11.79: keep the full game list that newsale.py found for a campaign (the app shows all its games)
 OA = {c.get('id'): c.get('all') for c in old.get('list', []) if c.get('all')}
 for c in L:
-    if c['id'] in OA: c['all'] = OA[c['id']]
+    if c['id'] in OA: c['all'] = OA[c['id']]; c['n'] = max(c['n'], len(OA[c['id']]))
+# 11.79.3: newsale.py reads every game, this one only the popular ones: keep newsale's campaigns this sample missed and its "new" marks
+NW = {c.get('id'): c for c in old.get('list', []) if c.get('all')}
+for c in L:
+    if NW.get(c['id'], {}).get('new'): c['new'] = 1
+ids = {c['id'] for c in L}; today = int(time.strftime('%Y%m%d'))
+def _d(e):
+    try: d, m, y = e.split('.'); return int(y + m + d)
+    except Exception: return 0
+L += [c for i, c in NW.items() if i not in ids and _d(c.get('end', '')) >= today]
 for c in L: seen.setdefault(c['id'], time.strftime('%d.%m.%Y'))
 body = {'list': L, 'first': seen}
 if {k: old.get(k) for k in body} == body: print('same'); raise SystemExit(0)

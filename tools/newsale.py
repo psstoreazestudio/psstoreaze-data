@@ -37,26 +37,31 @@ while total is None or off < total:
     off += 24; time.sleep(0.2)
 print("tr deals", len(L), "of", total)
 if len(L) < 50: raise SystemExit("store did not answer")
-try: SEEN = json.load(open("pub/dealseen.json"))
-except Exception: SEEN = {}
-NEW = [x for x in L if x["id"] not in SEEN][:400]
-print("new sales", len(NEW))
-C = collections.OrderedDict()
-for x in NEW:
+# 11.79.3 (his 21:57: "RE Requiem yanvaradək endirimdədir, niyə ayrıca göstərmir? hamısını yoxla"): EVERY game on sale is opened
+# (8 at a time, a few minutes), so every running campaign gets its full game list; a campaign not in the file before is "new".
+import concurrent.futures as CF
+def camp(x):
     h = get("https://store.playstation.com/en-tr/product/" + x["id"])
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
-    if not m: continue
-    ts = int(m.group(1)); c = C.setdefault(m.group(2), {"id": m.group(2), "ts": collections.Counter(), "games": []})
-    c["ts"][ts] += 1; c["games"].append(x); time.sleep(0.1)
+    return (x, int(m.group(1)), m.group(2)) if m else (x, 0, "")
+C = collections.OrderedDict(); miss = 0
+with CF.ThreadPoolExecutor(8) as ex:
+    for x, ts, cid in ex.map(camp, L):
+        if not cid: miss += 1; continue
+        c = C.setdefault(cid, {"id": cid, "ts": collections.Counter(), "games": []}); c["ts"][ts] += 1; c["games"].append(x)
+print("opened", len(L), "no campaign", miss, "campaigns", len(C))
+if len(C) < 1 or miss > len(L) * 0.6: raise SystemExit("store pages did not answer — keeping the old file")
 p = "pub/campaign.json"; old = json.load(open(p)) if os.path.exists(p) else {"list": [], "first": {}}
-first = old.get("first", {}); lst = [c for c in old.get("list", []) if c.get("id") not in C]
-today = time.strftime("%d.%m.%Y"); add = []
+first = old.get("first", {}); OLD = {c.get("id"): c for c in old.get("list", [])}
+today = time.strftime("%d.%m.%Y"); out = []; NEWIDS = []
 for c in C.values():
     ts = c["ts"].most_common(1)[0][0]; end = datetime.datetime.utcfromtimestamp(ts / 1000 + 4 * 3600).strftime("%d.%m.%Y")
+    o = OLD.get(c["id"]); isnew = (o is None) or (o.get("new") and first.get(c["id"]) == today)
     first.setdefault(c["id"], today)
-    add.append({"id": c["id"], "n": len(c["games"]), "end": end, "endAt": ts, "games": [{"n": g["n"], "id": g["id"]} for g in c["games"][:6]], "all": c["games"][:120], "new": 1})
-add.sort(key=lambda c: -c["n"])
-print("campaigns", [(c["id"], c["n"], c["end"]) for c in add])
-if not add: print("no new campaign"); raise SystemExit(0)
-json.dump({"list": add + lst, "first": first, "at": int(time.time() * 1000), "checked": int(time.time() * 1000)}, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    if o is None: NEWIDS.append(c["id"])
+    out.append({"id": c["id"], "n": len(c["games"]), "end": end, "endAt": ts, "games": [{"n": g["n"], "id": g["id"]} for g in c["games"][:6]], "all": c["games"][:150], **({"new": 1} if isnew else {})})
+out.sort(key=lambda c: (-(c.get("new") or 0), -c["n"]))
+print("campaigns", [(c["id"], c["n"], c["end"], c.get("new")) for c in out])
+print("NEW", NEWIDS)
+json.dump({"list": out, "first": first, "at": int(time.time() * 1000), "checked": int(time.time() * 1000)}, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
 print("written")
