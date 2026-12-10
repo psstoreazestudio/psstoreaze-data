@@ -1,0 +1,12 @@
+name: trailers
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/trailers.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/trailers.json && (git diff --cached --quiet || git commit -m "trailers") && (git push || (git pull --rebase && git push))
