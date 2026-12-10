@@ -17,4 +17,6 @@ for s in src:
         ctx = js[max(0, m.start() - 160): m.start()]
         n = re.findall(r'([a-z][A-Za-z]{5,50}(?:Retrieve|Query|ByAlias|Page|Strand|Grid|View)[A-Za-z]*)', ctx)
         if n and (n[-1], m.group(1)) not in seen: seen.add((n[-1], m.group(1))); print("H", n[-1], m.group(1))
+    hx = re.findall(r'[0-9a-f]{64}', js); on = re.findall(r'operationName[^A-Za-z]{1,6}([A-Za-z]+)', js); qn = re.findall(r'query ([A-Za-z]+)[\s(]', js)
+    if hx or on or qn: print("JS", u[-60:], len(js), "hex", len(hx), hx[:5], "ops", sorted(set(on))[:20], "queries", sorted(set(qn))[:30])
 print("done", len(seen))
