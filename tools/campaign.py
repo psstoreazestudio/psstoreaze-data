@@ -37,6 +37,10 @@ print('campaigns', [(c['id'], c['n'], c['end']) for c in L])
 if not L: raise SystemExit('nothing read — keeping the old file')
 p = 'pub/campaign.json'; old = json.load(open(p)) if os.path.exists(p) else {}
 seen = old.get('first', {})
+# 11.79: keep the full game list that newsale.py found for a campaign (the app shows all its games)
+OA = {c.get('id'): c.get('all') for c in old.get('list', []) if c.get('all')}
+for c in L:
+    if c['id'] in OA: c['all'] = OA[c['id']]
 for c in L: seen.setdefault(c['id'], time.strftime('%d.%m.%Y'))
 body = {'list': L, 'first': seen}
 if {k: old.get(k) for k in body} == body: print('same'); raise SystemExit(0)
