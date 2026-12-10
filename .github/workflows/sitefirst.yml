@@ -1,0 +1,18 @@
+# 11.79.4 when a game first came to the site (pub/sitefirst.json) — the site's «Yeni əlavə olunanlar» filter
+name: sitefirst
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: ["pub/vitrin.json", "pub/site.json"] }
+permissions: { contents: write }
+concurrency: { group: sitefirst, cancel-in-progress: false }
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sitefirst.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/sitefirst.json; git diff --cached --quiet && exit 0
+          git commit -q -m "sitefirst: saytın yeni oyunları"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
