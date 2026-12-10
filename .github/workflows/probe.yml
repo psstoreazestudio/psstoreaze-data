@@ -1,0 +1,15 @@
+name: probe
+on: { workflow_dispatch: {} }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import urllib.request, re, json
+          UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36","Accept-Language":"tr-TR"}
+          h=urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/tr-tr/pages/deals",headers=UA),timeout=30).read().decode("utf-8","ignore")
+          print("len",len(h))
+          for m in re.finditer(r'/tr-tr/category/([0-9a-f-]{36})', h): print("CAT", m.group(1), re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",h[m.start():m.start()+900]))[:300])
+          i=h.find("Game Awards"); print("GA at", i); print(h[max(0,i-3000):i+500] if i>0 else "")
+          P
