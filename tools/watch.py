@@ -60,7 +60,7 @@ pre = [it for sc in s.get("secs", []) if sc.get("k") == "pre" for it in sc.get("
 P0 = SN.get("pre") or {}; P1 = {}
 for it in pre:
     name = re.sub(r"(?i)\s*(standard|deluxe|ultimate|premium|gold|digital|cross-gen|complete)?\s*(edition|bundle)\s*$", "", clean(it.get("n") or it.get("t")))
-    R = search(name); x = R.get(it["pid"])
+    R = search(name); x = R.get(it["pid"]) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(it.get("n") or it.get("t"))), None) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(name)), None)
     if not x: continue
     cur = [x["tr"][1] if x["tr"] else 0, x["ua"][1] if x["ua"] else 0]; P1[it["pid"]] = cur; old = P0.get(it["pid"])
     if old and (abs(old[0] - cur[0]) > 0.009 or abs(old[1] - cur[1]) > 0.009):
