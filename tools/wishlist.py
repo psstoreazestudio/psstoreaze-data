@@ -59,6 +59,20 @@ def search(name):
             a[rk] = v
         time.sleep(0.4)
     return sorted(R.values(), key=lambda a: (a["tr"] or 1e9, a["ua"] or 1e9))
+# 11.82 (his pick 2, 11.12): each wishlist game's release date from its public store page (releaseDate: COMING_SOON / YEAR /
+# MONTH_YEAR / DAY_MONTH_YEAR). When a game gets its first date, or a more exact / another date, it goes to "dated" (45 days) →
+# the app's list, the Pro notification and the «ÇIXIŞ TARİXİ AÇIQLANDI» post.
+import concurrent.futures as CF
+RANK = {"COMING_SOON": 0, "YEAR": 1, "MONTH_YEAR": 2, "DAY_MONTH_YEAR": 3}
+def reldate(cid):
+    for k in range(2):
+        try:
+            h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/tr-tr/concept/" + cid, headers={"User-Agent": UA["User-Agent"], "Accept-Language": "tr-TR"}), timeout=25).read().decode("utf-8", "ignore")
+            m = re.search(r'"Concept:' + re.escape(cid) + r'":\{[^{}]*?"releaseDate":\{"__typename":"ReleaseDate","type":"([A-Z_]+)","value":(null|"[^"]*")', h)
+            if m: return [m.group(1), (m.group(2).strip('"')[:10] if m.group(2) != "null" else "")]
+            return None
+        except Exception: time.sleep(1 + k)
+    return None
 def main():
     now = int(time.time() * 1000)
     try: old = json.load(open("pub/wishlist.json"))
@@ -67,6 +81,16 @@ def main():
     if not L or len(L) < 50: print("wishlist: store list not read, kept the old file"); return
     first = {x[0]: x[3] for x in old.get("items", []) if len(x) > 3}
     items = [[i, n, img, first.get(i) or (now if old else 0), sh, v] for i, n, img, sh, v in L]
+    oldrel = {x[0]: x[6] for x in old.get("items", []) if len(x) > 6 and x[6]}
+    with CF.ThreadPoolExecutor(8) as ex: RD = dict(zip([x[0] for x in items], ex.map(reldate, [x[0] for x in items])))
+    dated = [d for d in (old.get("dated") or []) if now - d.get("at", 0) < 45 * 864e5]; got = 0
+    for x in items:
+        r = RD.get(x[0]) or oldrel.get(x[0]); x.append(r or "")
+        if RD.get(x[0]): got += 1
+        o, r2 = oldrel.get(x[0]), RD.get(x[0])
+        if o and r2 and r2[0] != "COMING_SOON" and (RANK.get(r2[0], 0) > RANK.get(o[0], 0) or (RANK.get(r2[0]) == RANK.get(o[0]) and r2[1] != o[1])):
+            dated = [d for d in dated if d["id"] != x[0]]; dated.insert(0, {"id": x[0], "n": x[1], "img": x[2], "t": r2[0], "v": r2[1], "was": o, "at": now})
+    print("release dates read:", got, "of", len(items), "| newly dated:", [d["n"] for d in dated if d["at"] == now])
     here = {x[0] for x in items}
     # games that left the list wait in "gone" (up to 21 days) until the store shows a price for them
     gone = {k: v for k, v in (old.get("gone") or {}).items() if now - v[2] < 21 * 864e5 and k not in here}
@@ -87,7 +111,7 @@ def main():
         pre.insert(0, {"id": cid, "n": n, "img": img or s["img"], "at": now, "pid": s["pid"], "pn": s["n"], "pf": s["pf"], "tr": s["tr"], "ua": s["ua"], "ed": [[e["pid"], e["n"], e["tr"], e["ua"]] for e in E[:6]]})
         gone.pop(cid, None); found += 1
     items = [x for x in items if x[0] not in {p["id"] for p in pre}]
-    R = {"at": now, "n": len(items), "items": items, "pre": pre[:60], "gone": gone}
+    R = {"at": now, "n": len(items), "items": items, "pre": pre[:60], "gone": gone, "dated": dated[:60]}
     os.makedirs("pub", exist_ok=True); json.dump(R, open("pub/wishlist.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("wishlist:", len(items), "in list,", len(gone), "waiting for a price,", found, "opened today:", [p["n"] for p in pre[:found]])
 if __name__ == "__main__": main()
