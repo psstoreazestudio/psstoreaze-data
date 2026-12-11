@@ -88,7 +88,7 @@ for g in games:
     b = re.split(r"\s*[:–-]\s+", b)[0] if len(b) > 28 else b
     if len(b) >= 3 and key(b) not in [key(q) for q in base]: base.append(b)
     if len(base) >= 30: break
-D0 = set(SN.get("dlc") or []); D1 = set(D0); C0 = SN.get("cur") or {}; C1 = dict(C0)
+D0 = set(SN.get("dlc") or []); D1 = set(D0); C0 = SN.get("cur") or {}; C1 = dict(C0); CS0 = set(SN.get("cursale") or []); CS1 = set()
 for b in base:
     R = search(b)
     for x in R.values():
@@ -102,6 +102,10 @@ for term in ("FC Points", "V-Bucks", "Grand Theft Auto Online Cash Card", "Valor
     R = search(term)
     for x in R.values():
         if x["c"] != "VIRTUAL_CURRENCY" or not x["tr"] or re.search(r"[А-Яа-яЁёІіЇїЄєҐґ]", x["n"]): continue
+        # 82 (his pick): a currency pack on sale (its price under its base price) — once per sale
+        on = (x["tr"] and x["tr"][1] < x["tr"][0] - 0.009) or (x["ua"] and x["ua"][1] < x["ua"][0] - 0.009)
+        if on: CS1.add(x["id"])
+        if on and not first and x["id"] not in CS0: ev("cursale", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x))
         cur = [x["tr"][0] if x["tr"] else 0, x["ua"][0] if x["ua"] else 0]; old = C0.get(x["id"])
         # a region the search did not return this time keeps its old price (no false change)
         if old: cur = [cur[0] or old[0], cur[1] or old[1]]
@@ -119,7 +123,7 @@ if not first and ea and E0:
     for i in E0 - set(ea): ev("ea-", id=i, n=(SN.get("ean") or {}).get(i, i))
 if not first and ps and S0 and len(ps) > len(S0) * 0.7:
     for i in S0 - set(ps): ev("ps-", id=i, n=(SN.get("psn") or {}).get(i, i))
-SN = {"runs": RUNS, "pre": dict(P0, **P1), "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
+SN = {"cursale": sorted(CS1), "runs": RUNS, "pre": dict(P0, **P1), "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
 EV = [e for e in EV + new if now - e.get("at", 0) < 45 * 864e5 and e.get("v") != 0][-300:]
 if RUNS <= 2: EV = [e for e in EV if e["k"] not in ("dlc", "cur")]   # the early learning runs' noise is dropped
 json.dump({"at": now, "snap": SN, "ev": EV}, open("pub/watch.json", "w"), ensure_ascii=False, separators=(",", ":"))
