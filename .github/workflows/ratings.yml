@@ -1,0 +1,19 @@
+# 11.86.8 PS Store ★ ratings for the app's «Reytinq» sort → pub/ratings.json
+name: ratings
+on:
+  workflow_dispatch: {}
+  schedule: [ { cron: "41 2 * * *" } ]
+permissions: { contents: write }
+concurrency: { group: ratings, cancel-in-progress: false }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/ratings.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/ratings.json; git diff --cached --quiet && exit 0
+          git commit -q -m "ratings: PS Store reytinqləri"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
