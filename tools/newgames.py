@@ -61,6 +61,8 @@ def rel(pid):
         m = re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', seg) or re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', h)
         # 11.86.5 (his Lords of the Fallen II Deluxe / Ultimate came with the same name): this product's own edition name too
         e = re.search(r'"Product:' + re.escape(pid) + r'[^"]*":\{[^{}]*?"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', h)
+        if not e: e = re.search(r'"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"\}', h)   # the product's own edition (no features list)
+        if not e: e = re.search(r'"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', seg)
         ED[pid] = json.loads('"' + e.group(1) + '"') if e else ""
         return "%s.%s.%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
     except Exception: return ""
@@ -71,6 +73,7 @@ for x in items[:80]:
     ed = ED.get(x["id"]) or old.get(x["id"], {}).get("ed", "")
     if ed and not re.search(r"(?i)^(standard|standart)( edition)?$", ed) and ed.lower() not in x["n"].lower(): x["ed"] = ed
     time.sleep(0.15)
+print("editions:", [(x["n"], ED.get(x["id"])) for x in items[:80] if ED.get(x["id"])][:12])
 print("release dates:", sum(1 for x in items[:80] if x.get("rel")))
 R = {"at": int(time.time() * 1000), "today": today, "items": items[:80], "known": sorted(known)[-4000:]}
 print("newgames:", len(items), "new today:", sum(1 for x in items if x["first"] == today), [x["n"] for x in items[:8]])
