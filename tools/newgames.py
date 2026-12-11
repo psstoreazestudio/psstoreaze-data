@@ -59,11 +59,17 @@ def rel(pid):
         h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/" + pid, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"}), timeout=20).read().decode("utf-8", "ignore")
         i = h.find('"id":"' + pid + '"'); seg = h[i:i + 20000] if i >= 0 else h
         m = re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', seg) or re.search(r'"releaseDate"\s*:\s*"(\d{4})-(\d{2})-(\d{2})', h)
+        # 11.86.5 (his Lords of the Fallen II Deluxe / Ultimate came with the same name): this product's own edition name too
+        e = re.search(r'"Product:' + re.escape(pid) + r'[^"]*":\{[^{}]*?"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', h)
+        ED[pid] = json.loads('"' + e.group(1) + '"') if e else ""
         return "%s.%s.%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
     except Exception: return ""
+ED = {}
 for x in items[:80]:
     r = rel(x["id"]) or old.get(x["id"], {}).get("rel", "")
     if r: x["rel"] = r
+    ed = ED.get(x["id"]) or old.get(x["id"], {}).get("ed", "")
+    if ed and not re.search(r"(?i)^(standard|standart)( edition)?$", ed) and ed.lower() not in x["n"].lower(): x["ed"] = ed
     time.sleep(0.15)
 print("release dates:", sum(1 for x in items[:80] if x.get("rel")))
 R = {"at": int(time.time() * 1000), "today": today, "items": items[:80], "known": sorted(known)[-4000:]}
