@@ -63,9 +63,20 @@ P0 = SN.get("pre") or {}; P1 = {}
 for it in pre:
     name = re.sub(r"(?i)\s*(standard|deluxe|ultimate|premium|gold|digital|cross-gen|complete)?\s*(edition|bundle)\s*$", "", clean(it.get("n") or it.get("t")))
     R = search(name); x = R.get(it["pid"]) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(it.get("n") or it.get("t"))), None) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(name)), None)
-    if not x: continue
-    cur = [x["tr"][1] if x["tr"] else 0, x["ua"][1] if x["ua"] else 0]; P1[it["pid"]] = cur; old = P0.get(it["pid"])
-    if old and (abs(old[0] - cur[0]) > 0.009 or abs(old[1] - cur[1]) > 0.009):
+    if not x:   # not in the search: its own store page (TR and UKR) by product id
+        x = {"id": it["pid"], "n": clean(it.get("n") or it.get("t")), "c": "FULL_GAME", "pf": [q.upper() for q in (it.get("pf") or ["ps5"])], "img": "", "tr": 0, "ua": 0}
+        for loc, rk in (("en-tr", "tr"), ("uk-ua", "ua")):
+            try:
+                h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/" + loc + "/product/" + it["pid"], headers={"User-Agent": UA["User-Agent"]}), timeout=25).read().decode("utf-8", "ignore")
+                i0 = h.find('"Product:' + it["pid"]); m = re.search(r'"basePrice":"([^"]+)","discountedPrice":"([^"]+)"', h[i0 if i0 >= 0 else 0:])
+                if m and num(m.group(2)): x[rk] = [num(m.group(1)) or num(m.group(2)), num(m.group(2))]
+            except Exception: pass
+            time.sleep(0.3)
+        if not (x["tr"] or x["ua"]): continue
+    cur = [x["tr"][1] if x["tr"] else 0, x["ua"][1] if x["ua"] else 0]; old = P0.get(it["pid"])
+    if old: cur = [cur[0] or old[0], cur[1] or old[1]]
+    P1[it["pid"]] = cur
+    if old and ((old[0] and cur[0] and abs(old[0] - cur[0]) > 0.009) or (old[1] and cur[1] and abs(old[1] - cur[1]) > 0.009)):
         ev("preprice", id=it["pid"], sid=it.get("id"), n=clean(it.get("n") or it.get("t")), t=it.get("t"), was=old, now=cur, his=[it.get("tr") or "", it.get("ua") or ""], img=x["img"], r=row(x))
 # 9 — add-ons of the site's most popular games
 games = sorted([g for g in v.get("games", [])] + [it for sc in s.get("secs", []) if sc.get("k") in ("cat", "custom", "pre", "new") for it in sc.get("items", [])], key=lambda g: -(g.get("pop") or 0))
