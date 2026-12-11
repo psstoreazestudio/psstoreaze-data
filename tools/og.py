@@ -108,3 +108,57 @@ sale = [x for x in svc if x.get('s') == 'plus' and x.get('sale')]
 if sale and (dmy(sale[0].get('to')) or today) >= today: SEC.append(('ps-plus-endirim', 'PS Plus endirimi', sale[0].get('to') or '', files(sale + list(ex.get('plussale') or []))))
 ch = [slug for slug, label, end, fl in SEC if fl and card(label, end, fl, os.path.join(ROOT, 'pub/og', slug + '.jpg'))]
 print('og sections:', len(SEC), 'changed:', ch)
+
+# 11.85 (his pick 45): a shared game link (psstoreaze.com/g/<game>) shows his own card, not the bare PS Store picture: the game's
+# cover on the left, its name, his TR / UKR prices and the sale end (or release day) on the right → pub/og/g/<slug>.jpg.
+# Only for posts without his own poster picture (those already show his poster); redrawn only when its text or cover changes.
+import urllib.request, io, unicodedata
+def slugN(n):
+    n = unicodedata.normalize("NFD", str(n or "")); n = "".join(c for c in n if unicodedata.category(c) != "Mn").lower()
+    n = re.sub(r"[™®©]", "", n); return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", n))[:50] or "oyun"
+GI = os.path.join(ROOT, 'pub/og/g.json')
+try: GH = json.load(open(GI))
+except Exception: GH = {}
+allg = [(g, g.get('to') or v.get('to') or '', '') for g in games] + [(it, '', it.get('d') or '') for sec in s.get('secs', []) if sec.get('k') not in ('rev',) for it in sec.get('items', [])]
+def wrap(dd, t, f, mw):
+    out, cur = [], ''
+    for w in t.split():
+        if dd.textlength((cur + ' ' + w).strip(), font=f) <= mw: cur = (cur + ' ' + w).strip()
+        else: out.append(cur); cur = w
+    if cur: out.append(cur)
+    return out
+made = 0; keep = {}
+for g, end, rel in allg:
+    t = g.get('t'); ps = g.get('ps') or ''
+    if not t or g.get('i') or not re.match(r'^https://image\.api\.playstation\.com/', ps): continue
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, ps]).encode()).hexdigest()[:12]; keep[sl] = sig
+    out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
+    if GH.get(sl) == sig and os.path.exists(out): continue
+    try: cv = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB')
+    except Exception as e: print('og g skip', sl, e); continue
+    im = Image.new('RGB', (W, H)); dd = ImageDraw.Draw(im)
+    for x in range(W):
+        q = x / W; dd.line([(x, 0), (x, H)], fill=(int(8 + 10 * q), int(18 + 30 * q), int(48 - 10 * q)))
+    ch = H - 60; cw = int(cv.width * ch / cv.height)
+    if cw > 560: cw = 560; ch = int(cv.height * cw / cv.width)
+    cv = cv.resize((cw, ch)); m = Image.new('L', (cw, ch), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw, ch), radius=22, fill=255); im.paste(cv, (30, (H - ch) // 2), m)
+    x0 = 30 + cw + 40; mw = W - x0 - 40
+    im.paste(logo.resize((64, 64)), (x0, 36), logo.resize((64, 64))); dd.text((x0 + 76, 44), 'PsStore', font=F(40), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(40)); dd.text((x0 + 76 + ww, 44), 'Aze', font=F(40), fill=(61, 220, 90))
+    fs = 52; up = t.replace('i', 'İ').upper()
+    while fs > 28 and len(wrap(dd, up, F(fs), mw)) > 3: fs -= 2
+    y = 130
+    for ln in wrap(dd, up, F(fs), mw)[:3]: dd.text((x0, y), ln, font=F(fs), fill=(255, 255, 255)); y += int(fs * 1.15)
+    y += 18
+    for lab, val, col in (('TR', g.get('tr'), (225, 29, 72)), ('UKR', g.get('ua'), (250, 204, 21))):
+        if not val: continue
+        tx = lab + ' hesab: ' + str(val) + ' AZN'; dd.rounded_rectangle((x0, y, x0 + 14, y + 52), radius=6, fill=col); dd.text((x0 + 28, y + 4), tx, font=F(40), fill=(255, 255, 255)); y += 66
+    note = ('Endirim ' + end + '-dək') if end else ('Çıxış: ' + rel) if rel else ''
+    if note: y += 6; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
+    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=84, optimize=True); GH[sl] = sig; made += 1
+for k in list(GH):
+    if k not in keep:
+        GH.pop(k, None)
+        try: os.remove(os.path.join(ROOT, 'pub/og/g', k + '.jpg'))
+        except Exception: pass
+json.dump(GH, open(GI, 'w'), separators=(',', ':'))
+print('og games:', made, 'made,', len(GH), 'in all')

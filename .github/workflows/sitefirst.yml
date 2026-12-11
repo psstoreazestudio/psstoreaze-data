@@ -2,7 +2,7 @@
 name: sitefirst
 on:
   workflow_dispatch: {}
-  push: { branches: [main], paths: ["pub/vitrin.json", "pub/site.json"] }
+  push: { branches: [main], paths: ["pub/vitrin.json", "pub/site.json", "pub/deals.json"] }
 permissions: { contents: write }
 concurrency: { group: sitefirst, cancel-in-progress: false }
 jobs:
@@ -11,8 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/sitefirst.py
+      - run: python3 tools/salepct.py
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/sitefirst.json; git diff --cached --quiet && exit 0
+          git add pub/sitefirst.json pub/salepct.json; git diff --cached --quiet && exit 0
           git commit -q -m "sitefirst: saytın yeni oyunları"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
