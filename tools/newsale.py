@@ -63,7 +63,7 @@ for c in C.values():
     isnew = fr * 2 >= len(c["games"])
     first.setdefault(c["id"], today)
     if o is None and isnew: NEWIDS.append(c["id"])
-    out.append({"id": c["id"], "n": len(c["games"]), "end": end, "endAt": ts, "games": [{"n": g["n"], "id": g["id"]} for g in c["games"][:6]], "all": c["games"][:150], **({"new": 1} if isnew else {})})
+    out.append({"id": c["id"], "n": len(c["games"]), "nt": len(c["games"]), "end": end, "endAt": ts, "games": [{"n": g["n"], "id": g["id"]} for g in c["games"][:6]], "all": c["games"][:150], **({"new": 1} if isnew else {})})
 out.sort(key=lambda c: (-(c.get("new") or 0), -c["n"]))
 print("campaigns", [(c["id"], c["n"], c["end"], c.get("new")) for c in out])
 print("NEW", NEWIDS)

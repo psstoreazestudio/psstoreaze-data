@@ -39,8 +39,9 @@ p = 'pub/campaign.json'; old = json.load(open(p)) if os.path.exists(p) else {}
 seen = old.get('first', {})
 # 11.79: keep the full game list that newsale.py found for a campaign (the app shows all its games)
 OA = {c.get('id'): c.get('all') for c in old.get('list', []) if c.get('all')}
+OC = {c.get('id'): (c.get('nt') or c.get('n')) for c in old.get('list', []) if c.get('all')}
 for c in L:
-    if c['id'] in OA: c['all'] = OA[c['id']]; c['n'] = max(c['n'], len(OA[c['id']]))
+    if c['id'] in OA: c['all'] = OA[c['id']]; c['n'] = max(c['n'], len(OA[c['id']]), int(OC.get(c['id']) or 0)) # 11.81.4: newsale's full count (its 'all' keeps 150)
 # 11.79.3: newsale.py reads every game, this one only the popular ones: keep newsale's campaigns this sample missed and its "new" marks
 NW = {c.get('id'): c for c in old.get('list', []) if c.get('all')}
 for c in L:
