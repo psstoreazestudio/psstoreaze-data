@@ -4,7 +4,7 @@
 # contents, all: [[name, type, [contents]], …], at}}. The post's edition is found by its product (today's sale list) or by the
 # edition's name in the post's title, else the standard one. Read again after 7 days; 8 pages at a time.
 import json, re, time, os, urllib.request, concurrent.futures as CF
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36", "Accept-Language": "tr-TR"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36", "Accept-Language": "en"}   # TR store in English (Turkish names and contents are not for his site)
 def slugN(n):
     import unicodedata
     n = unicodedata.normalize("NFD", str(n or "")); n = "".join(c for c in n if unicodedata.category(c) != "Mn").lower()
@@ -26,7 +26,7 @@ for g in games:
     if not t or sl in seen: continue
     seen.add(sl)
     o = OUT.get(sl)
-    if o and now - o.get("at", 0) < 7 * 864e5: continue
+    if o and o.get("v") == 2 and now - o.get("at", 0) < 7 * 864e5: continue
     m = re.search(r"[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d\d-[A-Z0-9]{16}", str(g.get("lgs") or ""))
     pid = D.get(sl) or (m.group(0) if m else "")
     if pid: todo.append((sl, t, pid, bool(D.get(sl))))
@@ -36,14 +36,14 @@ def jstr(x):
     except Exception: return x
 def read(item):
     sl, title, pid, exact = item
-    try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/tr-tr/product/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
+    try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
     except Exception as e: return sl, None
     eds, own = {}, ""
     for m in ED.finditer(h):
         if m.group(2) is not None and m.group(3) is None: own = own or jstr(m.group(2)); continue   # this product's own edition (no list)
         nm = jstr(m.group(2) if m.group(2) is not None else m.group(5)); fl = m.group(3) if m.group(2) is not None else m.group(6); ty = m.group(4) or m.group(7)
         f = [jstr(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', fl or "")]
-        if nm and nm not in eds: eds[nm] = [nm, ty, f]
+        if nm and nm not in eds and not re.search(r"(?i)\b(trial|deneme|demo)\b", nm): eds[nm] = [nm, ty, f]   # a free trial is not an edition
     m0 = re.search(r'"Product:' + re.escape(pid) + r'[^"]*":\{[^{}]*?"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', h)
     if exact and m0: own = jstr(m0.group(1))
     return sl, (title, own if exact else "", list(eds.values()))
@@ -62,8 +62,8 @@ with CF.ThreadPoolExecutor(8) as ex:
     for sl, r in ex.map(read, todo[:400]):
         if not r: continue
         title, own, all_ = r
-        if not all_: OUT[sl] = {"e": "", "f": [], "all": [], "at": now}; continue
+        if not all_: OUT[sl] = {"e": "", "f": [], "all": [], "at": now, "v": 2}; continue
         e = pick(title, own, all_); f = next((x[2] for x in all_ if x[0] == e), [])
-        OUT[sl] = {"e": e, "f": f, "all": sorted(all_, key=lambda x: {"STANDARD": 0, "PREMIUM": 2}.get(x[1], 1)), "at": now}; got += 1
+        OUT[sl] = {"e": e, "f": f, "all": sorted(all_, key=lambda x: {"STANDARD": 0, "PREMIUM": 2}.get(x[1], 1)), "at": now, "v": 2}; got += 1
 json.dump(OUT, open("pub/editions.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("editions:", len(todo), "to read,", got, "with editions;", sum(1 for x in OUT.values() if x.get("all")), "games in the file")
