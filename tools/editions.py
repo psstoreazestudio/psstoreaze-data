@@ -72,7 +72,7 @@ def read(item):
         if m.group(2) is not None and m.group(3) is None: own = own or jstr(m.group(2)); continue   # this product's own edition (no list)
         nm = jstr(m.group(2) if m.group(2) is not None else m.group(5)); fl = m.group(3) if m.group(2) is not None else m.group(6); ty = m.group(4) or m.group(7)
         f = [jstr(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', fl or "")]
-        if nm and nm not in eds and not re.search(r"(?i)\b(trial|deneme|demo)\b", nm): eds[nm] = [nm, ty, f]   # a free trial is not an edition
+        if nm and nm not in eds and not re.search(r"(?i)\b(trial|deneme|demo|beta|playtest)\b", nm): eds[nm] = [nm, ty, f]   # a free trial is not an edition
     m0 = re.search(r'"Product:' + re.escape(pid) + r'[^"]*":\{[^{}]*?"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', h)
     if exact and m0: own = jstr(m0.group(1))
     return sl, (title, own if exact else "", list(eds.values()))
