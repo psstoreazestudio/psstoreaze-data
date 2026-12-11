@@ -1,0 +1,19 @@
+# 11.84 what each edition contains (PS Store TR pages) for the site's game pages → pub/editions.json
+name: editions
+on:
+  workflow_dispatch: {}
+  schedule: [ { cron: "41 4 * * *" } ]
+  push: { branches: [main], paths: ["pub/vitrin.json", "pub/site.json"] }
+permissions: { contents: write }
+concurrency: { group: editions, cancel-in-progress: false }
+jobs:
+  ed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/editions.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/editions.json; git diff --cached --quiet && exit 0
+          git commit -q -m "editions: versiyalara nə daxildir"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
