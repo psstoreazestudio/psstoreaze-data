@@ -58,11 +58,13 @@ warm = RUNS <= 4; EV = W.get("ev") or []; now = int(time.time() * 1000); new = [
 s, v = load("pub/site.json", {}), load("pub/vitrin.json", {})
 def ev(k, **o): o.update({"k": k, "at": now}); new.append(o)
 # 5 — site pre-orders
-pre = [it for sc in s.get("secs", []) if sc.get("k") == "pre" for it in sc.get("items", []) if it.get("pid")]
+pre = [dict(it, pid=it.get("pid") or "") for sc in s.get("secs", []) if sc.get("k") == "pre" for it in sc.get("items", [])]
 P0 = SN.get("pre") or {}; P1 = {}
 for it in pre:
     name = re.sub(r"(?i)\s*(standard|deluxe|ultimate|premium|gold|digital|cross-gen|complete)?\s*(edition|bundle)\s*$", "", clean(it.get("n") or it.get("t")))
-    R = search(name); x = R.get(it["pid"]) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(it.get("n") or it.get("t"))), None) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(name)), None)
+    R = search(name); x = (R.get(it["pid"]) if it["pid"] else None) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(it.get("n") or it.get("t"))), None) or next((y for y in R.values() if y["c"] in GAME and key(y["n"]) == key(name)), None)
+    if not x and not it["pid"]: continue
+    it["pid"] = it["pid"] or x["id"]   # a post without a product id: the store search's match by name
     if not x:   # not in the search: its own store page (TR and UKR) by product id
         x = {"id": it["pid"], "n": clean(it.get("n") or it.get("t")), "c": "FULL_GAME", "pf": [q.upper() for q in (it.get("pf") or ["ps5"])], "img": "", "tr": 0, "ua": 0}
         for loc, rk in (("en-tr", "tr"), ("uk-ua", "ua")):
