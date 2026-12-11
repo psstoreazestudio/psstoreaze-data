@@ -54,7 +54,7 @@ def row(x):
     return [x["id"], x["n"], pf or 2, x["img"], x["c"], pr(x["tr"]), pr(x["ua"])]
 W = load("pub/watch.json", {}); SN = W.get("snap") or {}; first = not SN; RUNS = int(SN.get("runs") or 0) + 1
 # the store search gives a different slice of add-ons each time: the first 4 runs only learn (no DLC / currency "new" events)
-warm = RUNS <= 4 EV = W.get("ev") or []; now = int(time.time() * 1000); new = []
+warm = RUNS <= 4; EV = W.get("ev") or []; now = int(time.time() * 1000); new = []
 s, v = load("pub/site.json", {}), load("pub/vitrin.json", {})
 def ev(k, **o): o.update({"k": k, "at": now}); new.append(o)
 # 5 — site pre-orders
