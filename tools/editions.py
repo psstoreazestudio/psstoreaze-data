@@ -20,23 +20,48 @@ for x in s.get("secs", []):
     if x.get("k") not in ("rev",): games += x.get("items", [])
 for k, L in (s.get("extra") or {}).items():
     if isinstance(L, list): games += [i for i in L if isinstance(i, dict)]
+# 11.84.1 (his 11:51: "bütün oyunlara — endirimdə, endirimsiz, ön sifariş, GTA"): every game the site can open. The product id comes from
+# the item itself (lgs / id), today's sale list, the pre-order list, the full PS Store catalog by name, or the wishlist (concept page)
+C = {}
+for it in load("pub/catalog.json", {}).get("items", []):
+    if isinstance(it, list) and len(it) > 3 and it[0] and it[3]: C.setdefault(slugN(it[0]), it[3])
+W = load("pub/wishlist.json", {})
+CON = {}
+for it in W.get("items", []):
+    if isinstance(it, list) and len(it) > 1: CON.setdefault(slugN(it[1]), it[0])
+for x in W.get("pre", []) or []:
+    for e in x.get("ed") or []:
+        if isinstance(e, list) and len(e) > 1: D.setdefault(slugN(e[1]), e[0])
+    if x.get("pid"): D.setdefault(slugN(x.get("pn") or x.get("n")), x["pid"])
+EW = r"(standard|deluxe|ultimate|premium|gold|complete|definitive|digital|cross gen|cross-gen|edition|bundle|plus|collector'?s?|launch|vault|ps4|ps5|ps4 & ps5|ps4 and ps5|version)"
+def base(sl): return re.sub(r"(-(" + EW.strip("()").replace(" ", "-").replace("'?s?", "s?").replace("&", "") + "))+$", "", sl) or sl
+for g in load("pub/newgames.json", {}).get("items", []): games.append({"t": g.get("n"), "lgs": g.get("id")})
+for x in W.get("pre", []) or []: games.append({"t": x.get("n"), "lgs": x.get("pid") or ""})
+for x in deals.get("items", []): games.append({"t": x.get("n"), "lgs": x.get("id")})
+for x in W.get("items", []): 
+    if isinstance(x, list) and len(x) > 1: games.append({"t": x[1], "con": x[0]})
+for it in load("pub/catalog.json", {}).get("items", []):   # the rest of the PS Store catalog last (the site's search opens them too)
+    if isinstance(it, list) and len(it) > 3: games.append({"t": it[0], "lgs": it[3]})
+LIMIT = int(os.environ.get("ED_LIMIT", "4000"))
 todo, seen = [], set()
 for g in games:
     t = g.get("t"); sl = slugN(t)
     if not t or sl in seen: continue
     seen.add(sl)
     o = OUT.get(sl)
-    if o and o.get("v") == 2 and now - o.get("at", 0) < 7 * 864e5: continue
+    if o and o.get("v") == 2 and now - o.get("at", 0) < (14 if o.get("all") else 5) * 864e5: continue
     m = re.search(r"[A-Z]{2}\d{4}-[A-Z]{4}\d{5}_\d\d-[A-Z0-9]{16}", str(g.get("lgs") or ""))
-    pid = D.get(sl) or (m.group(0) if m else "")
-    if pid: todo.append((sl, t, pid, bool(D.get(sl))))
+    pid = (m.group(0) if m else "") or D.get(sl) or C.get(sl) or D.get(base(sl)) or C.get(base(sl))
+    if pid: todo.append((sl, t, pid, bool(D.get(sl)) or bool(m), "product"))
+    elif g.get("con") or CON.get(sl) or CON.get(base(sl)): todo.append((sl, t, g.get("con") or CON.get(sl) or CON.get(base(sl)), False, "concept"))
+print("to read:", len(todo), "| catalog names", len(C))
 ED = re.compile(r'"name":"((?:[^"\\]|\\.)*)","edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"(?:,"features":\[((?:[^\]\\]|\\.)*)\],"ordering":(?:\d+|null),"type":"([A-Z_]+)")?\}|"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)","features":\[((?:[^\]\\]|\\.)*)\],"ordering":(?:\d+|null),"type":"([A-Z_]+)"\}')
 def jstr(x):
     try: return json.loads('"' + x + '"')
     except Exception: return x
 def read(item):
-    sl, title, pid, exact = item
-    try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/product/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
+    sl, title, pid, exact, kind = item
+    try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/" + kind + "/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
     except Exception as e: return sl, None
     eds, own = {}, ""
     for m in ED.finditer(h):
@@ -58,12 +83,14 @@ def pick(title, own, all_):
     st = next((e[0] for e in all_ if e[1] == "STANDARD"), "")
     return st
 got = 0
-with CF.ThreadPoolExecutor(8) as ex:
-    for sl, r in ex.map(read, todo[:400]):
+with CF.ThreadPoolExecutor(16) as ex:
+    for sl, r in ex.map(read, todo[:LIMIT]):
         if not r: continue
         title, own, all_ = r
         if not all_: OUT[sl] = {"e": "", "f": [], "all": [], "at": now, "v": 2}; continue
         e = pick(title, own, all_); f = next((x[2] for x in all_ if x[0] == e), [])
         OUT[sl] = {"e": e, "f": f, "all": sorted(all_, key=lambda x: {"STANDARD": 0, "PREMIUM": 2}.get(x[1], 1)), "at": now, "v": 2}; got += 1
+        b = base(sl)   # the same editions for the game's base name, so every edition of it on the site finds them
+        if b != sl and not (OUT.get(b) or {}).get("all"): OUT[b] = dict(OUT[sl], e="")
 json.dump(OUT, open("pub/editions.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("editions:", len(todo), "to read,", got, "with editions;", sum(1 for x in OUT.values() if x.get("all")), "games in the file")

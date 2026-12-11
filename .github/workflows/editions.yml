@@ -2,13 +2,14 @@
 name: editions
 on:
   workflow_dispatch: {}
-  schedule: [ { cron: "41 4 * * *" } ]
+  schedule: [ { cron: "41 1,7,13,19 * * *" } ]
   push: { branches: [main], paths: ["pub/vitrin.json", "pub/site.json"] }
 permissions: { contents: write }
 concurrency: { group: editions, cancel-in-progress: false }
 jobs:
   ed:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/editions.py
