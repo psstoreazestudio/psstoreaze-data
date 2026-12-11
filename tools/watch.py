@@ -52,7 +52,9 @@ def row(x):
     pf = (1 if "PS4" in x["pf"] else 0) | (2 if "PS5" in x["pf"] else 0)
     pr = lambda q: [q[0], q[1], round((1 - q[1] / q[0]) * 100) if q and q[0] > q[1] else 0, 0] if q else 0
     return [x["id"], x["n"], pf or 2, x["img"], x["c"], pr(x["tr"]), pr(x["ua"])]
-W = load("pub/watch.json", {}); SN = W.get("snap") or {}; first = not SN; EV = W.get("ev") or []; now = int(time.time() * 1000); new = []
+W = load("pub/watch.json", {}); SN = W.get("snap") or {}; first = not SN; RUNS = int(SN.get("runs") or 0) + 1
+# the store search gives a different slice of add-ons each time: the first 4 runs only learn (no DLC / currency "new" events)
+warm = RUNS <= 4 EV = W.get("ev") or []; now = int(time.time() * 1000); new = []
 s, v = load("pub/site.json", {}), load("pub/vitrin.json", {})
 def ev(k, **o): o.update({"k": k, "at": now}); new.append(o)
 # 5 — site pre-orders
@@ -77,20 +79,24 @@ D0 = set(SN.get("dlc") or []); D1 = set(D0); C0 = SN.get("cur") or {}; C1 = dict
 for b in base:
     R = search(b)
     for x in R.values():
-        if x["c"] in GAME or x["c"] == "VIRTUAL_CURRENCY" or not (x["tr"] or x["ua"]): continue
+        if x["c"] in GAME or x["c"] == "VIRTUAL_CURRENCY" or not x["tr"] or re.search(r"[А-Яа-яЁёІіЇїЄєҐґ]", x["n"]): continue
         if not key(x["n"]).startswith(key(b).split(" ")[0]): continue
         if x["id"] not in D1:
             D1.add(x["id"])
-            if not first and x["id"] not in D0: ev("dlc", id=x["id"], n=x["n"], game=b, img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x))
+            if not first and not warm and x["id"] not in D0: ev("dlc", id=x["id"], n=x["n"], game=b, img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x))
 # 10 — in-game currency
 for term in ("FC Points", "V-Bucks", "Grand Theft Auto Online Cash Card", "Valorant Points", "Call of Duty Points", "Apex Coins", "Rainbow Six Siege Credits", "Overwatch Coins", "Robux", "Minecraft Minecoins", "eFootball Coins", "NBA 2K VC"):
     R = search(term)
     for x in R.values():
-        if x["c"] != "VIRTUAL_CURRENCY" or not (x["tr"] or x["ua"]): continue
-        cur = [x["tr"][0] if x["tr"] else 0, x["ua"][0] if x["ua"] else 0]; old = C0.get(x["id"]); C1[x["id"]] = cur
+        if x["c"] != "VIRTUAL_CURRENCY" or not x["tr"] or re.search(r"[А-Яа-яЁёІіЇїЄєҐґ]", x["n"]): continue
+        cur = [x["tr"][0] if x["tr"] else 0, x["ua"][0] if x["ua"] else 0]; old = C0.get(x["id"])
+        # a region the search did not return this time keeps its old price (no false change)
+        if old: cur = [cur[0] or old[0], cur[1] or old[1]]
+        C1[x["id"]] = cur
         if first: continue
-        if old is None: ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x), new=1)
-        elif abs(old[0] - cur[0]) > 0.009 or abs(old[1] - cur[1]) > 0.009: ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], was=old, r=row(x))
+        if old is None:
+            if not warm: ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x), new=1)
+        elif (old[0] and cur[0] and abs(old[0] - cur[0]) > 0.009) or (old[1] and cur[1] and abs(old[1] - cur[1]) > 0.009): ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], was=old, r=row(x))
 # 25 — EA Play;  26 — PS Plus Extra / Deluxe
 ea = {x[0]: x for x in load("pub/eaplay2.json", {}).get("items", []) if isinstance(x, list) and x}
 pc = load("pub/pscat.json", {}); ps = {x[0]: (x, t) for t in ("extra", "deluxe") for x in (pc.get(t) or []) if isinstance(x, list) and x}
@@ -100,7 +106,8 @@ if not first and ea and E0:
     for i in E0 - set(ea): ev("ea-", id=i, n=(SN.get("ean") or {}).get(i, i))
 if not first and ps and S0 and len(ps) > len(S0) * 0.7:
     for i in S0 - set(ps): ev("ps-", id=i, n=(SN.get("psn") or {}).get(i, i))
-SN = {"pre": P1 or P0, "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
-EV = [e for e in EV + new if now - e.get("at", 0) < 45 * 864e5][-300:]
+SN = {"runs": RUNS, "pre": dict(P0, **P1), "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
+EV = [e for e in EV + new if now - e.get("at", 0) < 45 * 864e5 and e.get("v") != 0][-300:]
+if RUNS <= 2: EV = [e for e in EV if e["k"] not in ("dlc", "cur")]   # the early learning runs' noise is dropped
 json.dump({"at": now, "snap": SN, "ev": EV}, open("pub/watch.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("watch:", "first snapshot" if first else "%d new events" % len(new), "| pre", len(P1), "dlc", len(D1), "cur", len(C1), "ea", len(ea), "ps", len(ps))
