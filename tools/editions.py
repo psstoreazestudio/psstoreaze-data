@@ -61,8 +61,12 @@ def jstr(x):
     except Exception: return x
 def read(item):
     sl, title, pid, exact, kind = item
-    try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/" + kind + "/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore")
-    except Exception as e: return sl, None
+    h = None
+    for k in range(3):   # the store slows a fast reader down: wait and try again
+        try: h = urllib.request.urlopen(urllib.request.Request("https://store.playstation.com/en-tr/" + kind + "/" + pid, headers=UA), timeout=30).read().decode("utf-8", "ignore"); break
+        except Exception as e:
+            if k == 2: print("skip", kind, pid, str(e)[:60]); return sl, None
+            time.sleep(4 * (k + 1))
     eds, own = {}, ""
     for m in ED.finditer(h):
         if m.group(2) is not None and m.group(3) is None: own = own or jstr(m.group(2)); continue   # this product's own edition (no list)
@@ -83,7 +87,7 @@ def pick(title, own, all_):
     st = next((e[0] for e in all_ if e[1] == "STANDARD"), "")
     return st
 got = 0
-with CF.ThreadPoolExecutor(16) as ex:
+with CF.ThreadPoolExecutor(6) as ex:
     for sl, r in ex.map(read, todo[:LIMIT]):
         if not r: continue
         title, own, all_ = r
