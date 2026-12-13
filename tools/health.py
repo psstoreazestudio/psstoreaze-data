@@ -62,6 +62,32 @@ badimg = [{"t": c["t"], "sec": c["sec"], "u": c["own"] or c["ps"]} for c in res 
 imgs = [(c["t"], c["own"].replace(RAW, "")) for c in cards if c["own"].startswith(RAW)]
 bad = [b["t"] for b in badimg]
 if bad: P.append(str(len(bad)) + " kartın şəkli açılmır: " + ", ".join(bad[:5]) + (" …" if len(bad) > 5 else ""))
+# 11.86.11 (his 10:44 screenshot: NHL 27 Deluxe twice in Endirim with 2 different end dates): the same game posted twice in one part of
+# the site — Endirim = the store sale list + his own ready posters together, as the site shows them
+import unicodedata as _u, re as _re
+def _nk(t): t = _u.normalize("NFD", str(t or "")); t = "".join(c for c in t if _u.category(c) != "Mn").lower(); t = _re.sub(r"[™®©]", "", t); return _re.sub(r"[^a-z0-9]+", " ", t).strip()
+groups = []
+if V or S:
+    groups.append(("Endirim", list((V or {}).get("games", []) or []) + [x for x in ((S or {}).get("extra") or {}).get("games", []) or [] if isinstance(x, dict)]))
+    for x in (S or {}).get("secs", []):
+        if x.get("k") != "rev": groups.append((x.get("t") or x.get("id") or "?", [i for i in x.get("items", []) or [] if isinstance(i, dict)]))
+_ED = _re.compile(r"\b(standard|deluxe|ultimate|premium|gold|complete|definitive|legendary|digital deluxe|year one|year 1|palace|anniversary|goty|game of the year|director s cut|remake|remastered|collection|trilogy)\b")
+def _ed(t): return tuple(sorted(set(_ED.findall(_nk(t)))))
+dups = []
+for name, L in groups:
+    P2 = list(range(len(L)))
+    def _f(i):
+        while P2[i] != i: P2[i] = P2[P2[i]]; i = P2[i]
+        return i
+    for i in range(len(L)):
+        for j in range(i + 1, len(L)):
+            a, b = L[i], L[j]; ta, tb = _nk(a.get("t")), _nk(b.get("t")); na, nb = _nk(a.get("n")), _nk(b.get("n"))
+            if (ta and ta == tb) or (na and na == nb and _ed(a.get("t")) == _ed(b.get("t"))): P2[_f(j)] = _f(i)
+    m = {}
+    for i, it in enumerate(L): m.setdefault(_f(i), []).append(it)
+    for a in m.values():
+        if len(a) > 1: dups.append((name, a))
+if dups: P.append(str(len(dups)) + " oyun saytda iki dəfə var: " + ", ".join((a[0].get("n") or a[0].get("t") or "?") for _, a in dups[:4]) + (" …" if len(dups) > 4 else "") + " — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər")
 if imgs:
     t, p = random.choice(imgs); s, _ = get(SITE + "/api/d?p=" + p + "&w=1", head=False)
     if s != 200: P.append("Şəkil ötürücüsü (/api/d) işləmir (" + str(s) + ")")
