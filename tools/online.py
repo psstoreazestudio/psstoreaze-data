@@ -36,25 +36,37 @@ def arr(html, at):
                 try: return json.loads(html[at:j + 1])
                 except Exception: return None
     return None
+def obj(html, at):
+    # the JSON object that starts at html[at] ("{" ...), strings respected
+    d = 0; q = False; e = False
+    for j in range(at, min(len(html), at + 200000)):
+        c = html[j]
+        if q:
+            if e: e = False
+            elif c == "\\": e = True
+            elif c == '"': q = False
+        elif c == '"': q = True
+        elif c == "{": d += 1
+        elif c == "}":
+            d -= 1
+            if d == 0:
+                try: return json.loads(html[at:j + 1])
+                except Exception: return None
+    return None
 def notices(html, pid):
-    # every "compatibilityNotices":[…] on the page; the product's own first (the apollo object "Product:<pid>")
-    out = []; spots = [m.end() - 1 for m in re.finditer(r'"compatibilityNotices"\s*:\s*\[', html)]
-    own = html.find('"Product:' + pid + '"')
-    spots.sort(key=lambda s: (0 if own >= 0 and s > own else 1, abs(s - own) if own >= 0 else s))
-    for s in spots:
-        a = arr(html, s)
-        if not isinstance(a, list): continue
-        for x in a:
-            if isinstance(x, dict):
-                if x.get("__ref") and '"' + x["__ref"] + '":' in html:
-                    i = html.find('"' + x["__ref"] + '":') + len(x["__ref"]) + 3; o = None
-                    try: o = json.loads(html[i:html.find("}", i) + 1])
-                    except Exception: o = None
-                    x = o or {}
-                t, v = x.get("type") or x.get("name"), x.get("value")
-                if t: out.append([str(t), "" if v is None else str(v)])
-        if out: break
-    return out
+    # the product's "compatibilityNoticesByPlatform": {PS4: [...], PS5: [...], Common: [...]} — the fullest copy on the page
+    # (the page keeps several caches; the one with "Common" has players, PS Plus, online mode). Each notice → [type, value, platform]
+    best = []
+    for m in re.finditer(r'"compatibilityNoticesByPlatform"\s*:\s*\{', html):
+        o = obj(html, m.end() - 1)
+        if not isinstance(o, dict): continue
+        out = []
+        for pf, L in o.items():
+            if not isinstance(L, list): continue
+            for x in L:
+                if isinstance(x, dict) and x.get("type"): out.append([str(x["type"]), "" if x.get("value") is None else str(x["value"]), "" if pf == "Common" else pf])
+        if len(out) > len(best): best = out
+    return best
 def items():
     V = json.load(open("pub/vitrin.json", encoding="utf-8")); S = json.load(open("pub/site.json", encoding="utf-8"))
     L = list(V.get("games", []))
@@ -80,7 +92,6 @@ def main():
         N = notices(h, pid) if h else []
         if probe:
             print("PROBE", pid, it.get("t"), N, "len", len(h), "has", h.count("compatibilityNotices"))
-            for mm in list(re.finditer("compatibilityNotices", h))[1:6]: i = mm.start(); print("   @", i, h[max(0, i - 150): i + 900].replace("\n", " "))
         G[pid] = {"n": N, "d": today}; n += 1
     if probe: return
     out = {"at": int(time.time() * 1000), "g": {p: G[p] for p in set(K.values()) if p in G}, "k": K}
