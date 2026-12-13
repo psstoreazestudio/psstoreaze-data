@@ -1,9 +1,12 @@
 {
- "at": 1797058760571,
- "ok": true,
- "problems": [],
+ "at": 1797144433968,
+ "ok": false,
+ "problems": [
+  "20 oyun saytda iki dəfə var: The Last of Us Complete, NHL 27 Deluxe Edition, Dead Island 2, Sherlock Holmes - Absolute Deduction bundle … — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər"
+ ],
+ "badimg": [],
  "checked": {
-  "images": 256,
-  "home_sec": 0.7
+  "images": 364,
+  "home_sec": 0.5
  }
 }
