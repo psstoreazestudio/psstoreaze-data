@@ -1,0 +1,21 @@
+# 11.86.11 (his pick 194): PS Store's own play notes (players, online, PS Plus for online) for the site's games, every night
+name: online
+on:
+  workflow_dispatch:
+    inputs:
+      probe: { description: "probe N pages (log only)", required: false, default: "" }
+  schedule:
+    - cron: '23 1 * * *'
+permissions: { contents: write }
+concurrency: { group: online, cancel-in-progress: false }
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/online.py ${{ github.event.inputs.probe && format('--probe {0}', github.event.inputs.probe) || '' }}
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/online.json 2>/dev/null || true; git diff --cached --quiet && exit 0
+          git commit -q -m "online: PS Store oyun qeydləri"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
