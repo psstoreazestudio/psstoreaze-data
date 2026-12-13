@@ -80,7 +80,7 @@ def main():
         N = notices(h, pid) if h else []
         if probe:
             print("PROBE", pid, it.get("t"), N, "len", len(h), "has", h.count("compatibilityNotices"))
-            i = h.find("compatibilityNotices"); print("   ", h[max(0, i - 200): i + 700].replace("\n", " ") if i >= 0 else "-")
+            for mm in list(re.finditer("compatibilityNotices", h))[1:6]: i = mm.start(); print("   @", i, h[max(0, i - 150): i + 900].replace("\n", " "))
         G[pid] = {"n": N, "d": today}; n += 1
     if probe: return
     out = {"at": int(time.time() * 1000), "g": {p: G[p] for p in set(K.values()) if p in G}, "k": K}
