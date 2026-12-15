@@ -128,33 +128,63 @@ def wrap(dd, t, f, mw):
     if cur: out.append(cur)
     return out
 made = 0; keep = {}
+# 11.99.27 (his 19:40 "solda oyunun öz posteri, sağda qiymət, endirim varsa bitmə tarixi, amma kart çox böyük olmasın"): every game gets
+# a card — his own poster on the left (the store cover when there is no poster), TR / UKR prices large on the right, the end date
+def pnum(x):
+    try: return float(str(x or '0').replace(',', '.'))
+    except Exception: return -1
+def poster_ok(g):  # his poster carries its prices in the file name (…-<tr>-<ua>.jpg): an old sale poster under a full price is not used
+    i = str(g.get('i') or '').split('?')[0]; m = re.search(r'-(\d+(?:[.,]\d+)?)-(\d+(?:[.,]\d+)?)\.(?:jpe?g|png|webp)$', i)
+    return bool(m) and pnum(m[1]) == pnum(g.get('tr')) and pnum(m[2]) == pnum(g.get('ua'))
+def cover(g):
+    i = str(g.get('i') or '').split('?')[0].lstrip('/') if poster_ok(g) else ''; ps = g.get('ps') or ''
+    if i and os.path.exists(os.path.join(ROOT, i)):
+        try: return Image.open(os.path.join(ROOT, i)).convert('RGB'), i
+        except Exception: pass
+    if re.match(r'^https://image\.api\.playstation\.com/', ps):
+        try: return Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB'), ps
+        except Exception as e: print('og g skip', g.get('t'), e)
+    return None, ''
+seen = set()
 for g, end, rel in allg:
-    t = g.get('t'); ps = g.get('ps') or ''
-    if not t or g.get('i') or not re.match(r'^https://image\.api\.playstation\.com/', ps): continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, ps]).encode()).hexdigest()[:12]; keep[sl] = sig
+    t = g.get('t')
+    if not t or not (g.get('tr') or g.get('ua')): continue
+    if slugN(t) in seen: continue  # the sale list first, a section's copy of the same game does not overwrite it
+    seen.add(slugN(t))
+    src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
+    if not src: continue
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, src, 'v2']).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
-    if GH.get(sl) == sig and os.path.exists(out): continue
-    try: cv = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB')
-    except Exception as e: print('og g skip', sl, e); continue
+    if GH.get(sl) == sig and os.path.exists(out): keep[sl] = sig; continue
+    cv, _ = cover(g)
+    if cv is None:
+        if sl in GH and os.path.exists(out): keep[sl] = GH[sl]  # the store did not answer: the old card stays until next time
+        continue
+    keep[sl] = sig
     im = Image.new('RGB', (W, H)); dd = ImageDraw.Draw(im)
     for x in range(W):
         q = x / W; dd.line([(x, 0), (x, H)], fill=(int(8 + 10 * q), int(18 + 30 * q), int(48 - 10 * q)))
     ch = H - 60; cw = int(cv.width * ch / cv.height)
-    if cw > 560: cw = 560; ch = int(cv.height * cw / cv.width)
+    if cw > 520: cw = 520; ch = int(cv.height * cw / cv.width)
     cv = cv.resize((cw, ch)); m = Image.new('L', (cw, ch), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw, ch), radius=22, fill=255); im.paste(cv, (30, (H - ch) // 2), m)
-    x0 = 30 + cw + 40; mw = W - x0 - 40
-    im.paste(logo.resize((64, 64)), (x0, 36), logo.resize((64, 64))); dd.text((x0 + 76, 44), 'PsStore', font=F(40), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(40)); dd.text((x0 + 76 + ww, 44), 'Aze', font=F(40), fill=(61, 220, 90))
-    fs = 52; up = t.replace('i', 'İ').upper()
-    while fs > 28 and len(wrap(dd, up, F(fs), mw)) > 3: fs -= 2
-    y = 130
-    for ln in wrap(dd, up, F(fs), mw)[:3]: dd.text((x0, y), ln, font=F(fs), fill=(255, 255, 255)); y += int(fs * 1.15)
-    y += 18
-    for lab, val, col in (('TR', g.get('tr'), (225, 29, 72)), ('UKR', g.get('ua'), (250, 204, 21))):
+    x0 = 30 + cw + 44; mw = W - x0 - 40
+    lg = logo.resize((52, 52)); im.paste(lg, (x0, 40), lg); dd.text((x0 + 64, 44), 'PsStore', font=F(34), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(34)); dd.text((x0 + 64 + ww, 44), 'Aze', font=F(34), fill=(61, 220, 90))
+    fs = 42; up = t.replace('i', 'İ').upper()
+    while fs > 26 and len(wrap(dd, up, F(fs), mw)) > 2: fs -= 2
+    y = 118
+    for ln in wrap(dd, up, F(fs), mw)[:2]: dd.text((x0, y), ln, font=F(fs), fill=(255, 255, 255)); y += int(fs * 1.18)
+    y += 20
+    for lab, val, col, tc in (('TR', g.get('tr'), (225, 29, 72), (255, 255, 255)), ('UKR', g.get('ua'), (250, 204, 21), (17, 17, 17))):
         if not val: continue
-        tx = lab + ' hesab: ' + str(val) + ' AZN'; dd.rounded_rectangle((x0, y, x0 + 14, y + 52), radius=6, fill=col); dd.text((x0 + 28, y + 4), tx, font=F(40), fill=(255, 255, 255)); y += 66
+        bh = 92; dd.rounded_rectangle((x0, y, x0 + mw, y + bh), radius=22, fill=(20, 36, 72))
+        lw = dd.textlength(lab, font=F(32)); dd.rounded_rectangle((x0 + 18, y + 23, x0 + 18 + lw + 28, y + 69), radius=13, fill=col); dd.text((x0 + 32, y + 26), lab, font=F(32), fill=tc)
+        px = x0 + 18 + lw + 28 + 24; pt = str(val); pf = 64
+        while pf > 40 and px + dd.textlength(pt, font=F(pf)) + 90 > x0 + mw: pf -= 4
+        dd.text((px, y + (bh - pf * 1.2) / 2), pt, font=F(pf), fill=(255, 255, 255)); pw = dd.textlength(pt, font=F(pf)); dd.text((px + pw + 10, y + bh / 2 - 6), 'AZN', font=F(30), fill=(190, 205, 230))
+        y += bh + 14
     note = ('Endirim ' + end + '-dək') if end else ('Çıxış: ' + rel) if rel else ''
-    if note: y += 6; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
-    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=84, optimize=True); GH[sl] = sig; made += 1
+    if note: y += 4; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
+    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=82, optimize=True); GH[sl] = sig; made += 1
 for k in list(GH):
     if k not in keep:
         GH.pop(k, None)
