@@ -1,9 +1,11 @@
 # 11.79 his button in the app "🔥 Yeni endirimi yoxla": new PS Store sale campaigns with all their games → pub/campaign.json, then the full deals list
 name: newsale
 # his ask 10.12 21:27: also by itself at least twice a day → 3 times (Bakı 09:07, 15:07, 21:07); his button still works any time
+# 11.99.21 (his 13:01: Sony starts a sale in the evening, in «All deals» first, its own Deals tile comes a day later): 5 times —
+# Bakı 09:07, 15:07, 19:07, 21:07, 23:07 — and the Deals page campaigns (storecamp.py) are read right after
 on:
   workflow_dispatch: {}
-  schedule: [ { cron: "7 5,11,17 * * *" } ]
+  schedule: [ { cron: "7 5,11,15,17,19 * * *" } ]
 permissions: { contents: write, actions: write }
 concurrency: { group: newsale, cancel-in-progress: false }
 jobs:
@@ -12,10 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/newsale.py
+      - run: python3 tools/storecamp.py || true
       - id: c
         run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/campaign.json 2>/dev/null || true; git diff --cached --quiet && exit 0
+          git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0
           python3 -c "import json,sys;j=json.load(open('pub/campaign.json'));sys.exit(0 if any(c.get('new') and c.get('all') for c in j['list']) else 1)" && echo "new=1" >> $GITHUB_OUTPUT || true
           git commit -q -m "newsale: yeni PS Store endirimi"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
