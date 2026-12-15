@@ -145,6 +145,29 @@ def cover(g):
         try: return Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB'), ps
         except Exception as e: print('og g skip', g.get('t'), e)
     return None, ''
+def sq(cv, tr, ua, end, S=600):  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
+    im=Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
+    for y in range(S):
+        q=y/S; dd.line([(0,y),(S,y)], fill=(int(8+10*q),int(18+30*q),int(48-10*q)))
+    # the cover on the left half, full height
+    cw=270; ch=S-40; r=cv.width/cv.height
+    if r> cw/ch: nh=ch; nw=int(r*nh); c=cv.resize((nw,nh)).crop(((nw-cw)//2,0,(nw-cw)//2+cw,ch))
+    else: nw=cw; nh=int(nw/r); c=cv.resize((nw,nh)).crop((0,0,cw,ch))
+    m=Image.new('L',(cw,ch),0); ImageDraw.Draw(m).rounded_rectangle((0,0,cw,ch),radius=24,fill=255); im.paste(c,(20,20),m)
+    x0=20+cw+18; w=S-x0-18
+    rows=[(l,v,c1,tc) for l,v,c1,tc in (('TR',tr,(225,29,72),(255,255,255)),('UKR',ua,(250,204,21),(17,17,17))) if v]
+    bh=(S-40-(70 if end else 0)-14*(len(rows)-1))//max(1,len(rows)); y=20
+    for lab,val,col,tc in rows:
+        dd.rounded_rectangle((x0,y,x0+w,y+bh),radius=24,fill=(20,36,72))
+        lw=dd.textlength(lab,font=F(40)); dd.rounded_rectangle((x0+(w-lw-36)//2,y+18,x0+(w+lw+36)//2,y+72),radius=14,fill=col); dd.text((x0+(w-lw)//2,y+20),lab,font=F(40),fill=tc)
+        pt=str(val); pf=min(130,int((bh-72-46-14)/1.05))
+        while pf>50 and dd.textlength(pt,font=F(pf))>w-20: pf-=6
+        pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
+        aw=dd.textlength('AZN',font=F(34)); dd.text((x0+(w-aw)/2,y+bh-50),'AZN',font=F(34),fill=(190,205,230)); y+=bh+14
+    if end:
+        t=end+'-dək'; tw=dd.textlength(t,font=F(32)); dd.rounded_rectangle((x0,y,x0+w,y+56),radius=14,fill=(251,191,36)); dd.text((x0+(w-tw)/2,y+9),t,font=F(32),fill=(17,17,17))
+    return im
+
 seen = set()
 for g, end, rel in allg:
     t = g.get('t')
@@ -153,9 +176,9 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, src, 'v2']).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, src, 'v3']).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
-    if GH.get(sl) == sig and os.path.exists(out): keep[sl] = sig; continue
+    if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
     cv, _ = cover(g)
     if cv is None:
         if sl in GH and os.path.exists(out): keep[sl] = GH[sl]  # the store did not answer: the old card stays until next time
@@ -184,11 +207,15 @@ for g, end, rel in allg:
         y += bh + 14
     note = ('Endirim ' + end + '-dək') if end else ('Çıxış: ' + rel) if rel else ''
     if note: y += 4; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
-    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=82, optimize=True); GH[sl] = sig; made += 1
+    os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=82, optimize=True)
+    so = os.path.join(ROOT, 'pub/og/s', sl + '.jpg'); os.makedirs(os.path.dirname(so), exist_ok=True); sq(cv, g.get('tr'), g.get('ua'), end).save(so, quality=84, optimize=True)
+    GH[sl] = sig; made += 1
 for k in list(GH):
     if k not in keep:
         GH.pop(k, None)
         try: os.remove(os.path.join(ROOT, 'pub/og/g', k + '.jpg'))
+        except Exception: pass
+        try: os.remove(os.path.join(ROOT, 'pub/og/s', k + '.jpg'))
         except Exception: pass
 json.dump(GH, open(GI, 'w'), separators=(',', ':'))
 print('og games:', made, 'made,', len(GH), 'in all')
