@@ -1,0 +1,22 @@
+# 11.99.17 (his picks 4 + 5): the night check of every site game's TR / UKR price from its own store pages → pub/pricecheck.json (+ changes.json)
+name: pricecheck
+on:
+  schedule:
+    - cron: '35 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: pricecheck, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/pricecheck.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/pricecheck.json pub/changes.json
+          git diff --cached --quiet && exit 0
+          git commit -m "pricecheck: saytdakı oyunların gecə qiymət yoxlanışı"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

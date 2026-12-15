@@ -4,7 +4,7 @@
 # longer shown on game pages), so add-ons come only while they are on sale.
 # Run ONLY by hand (his rule: pulled once, renewed only when he presses "Mağazanı yenilə" in the app) → .github/workflows/store.yml.
 # Output: pub/store/<kind>.json, one small file per kind, so the app loads only the kind he opens:
-#   {"at": ms, "n": count, "items": [[id, name, pf, img, cls, tr, ua], ...]}
+#   {"at": ms, "n": count, "items": [[id, name, pf, img, cls, tr, ua(, uaid)], ...]}  uaid: the Ukrainian store's own number when it differs (11.99.17)
 #   pf: 1 = PS4, 2 = PS5, 3 = both; img: cover URL without "https://image.api.playstation.com/"; cls: the store's own type
 #   tr / ua: 0 (not in that store) or [base, price, discount%, plus] — price = what the store asks now; plus 1 = the sale is PS Plus-only
 import json, os, re, time, urllib.request, urllib.parse
@@ -65,10 +65,42 @@ for loc, rk in (('en-TR', 'tr'), ('uk-UA', 'ua')):
             a[rk] = [b or q, q if (q > 0 or free) else b, int(d) if d else 0, 1 if pr.get('isTiedToSubscription') else 0]
 print(log)
 if len(A) < 2000: raise SystemExit('too few (%d), keeping the old lists' % len(A))
+# 11.99.17 (his pick 2): (1) the Ukrainian store sells some games under its own number (TR CUSA08630 ↔ UA CUSA08653, the same
+# «CODWWIIGOLDED001» after it) — that TR-only row and that UA-only row are one product (the UA number is kept as the 8th field);
+# (2) a game on the site (sale list, Oyunlar, Ön sifariş…) that the store's lists do not show (CoD MW Remastered) is read from its own pages
+def pkey(a): q = a['id'].split('-'); return (q[0], q[2] if len(q) == 3 else '', a['c'], a['pf'])
+T, U = {}, {}
+for a in A.values():
+    if '_00-' not in a['id']: continue
+    if a['tr'] and not a['ua']: k = pkey(a); T[k] = None if k in T else a
+    elif a['ua'] and not a['tr']: k = pkey(a); U[k] = None if k in U else a
+paired = 0
+for k, a in T.items():
+    u = U.get(k)
+    if not a or not u: continue
+    a['ua'] = u['ua']; a['uaid'] = u['id']; del A[u['id']]; paired += 1
+print('paired TR + UA numbers:', paired)
+try:
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import psx
+    R = re.compile(r'(?:EP|UP|HP|JP)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}'); have = set(A) | {a.get('uaid') for a in A.values() if a.get('uaid')}; want = {}
+    V = json.load(open(os.path.join(ROOT, 'pub/vitrin.json'))); S = json.load(open(os.path.join(ROOT, 'pub/site.json')))
+    for g in (V.get('games') or []) + [i for x in (S.get('secs') or []) for i in (x.get('items') or [])]:
+        m = R.search(str(g.get('pid') or g.get('lgs') or ''))
+        if m and m.group(0) not in have: want[m.group(0)] = g
+    added = 0
+    for pid, g in want.items():
+        o = psx.lookup(pid); time.sleep(0.3)
+        if not (o['tr'] or o['ua']): continue
+        row = lambda x: [x['b'], x['p'], x.get('d') or 0, 0] if x else 0
+        A[pid] = {'id': pid, 'n': o['name'] or clean(g.get('n') or g.get('t')), 'pf': o['pf'] or (1 if 'PS4' in str(g.get('pf')) else 0) | (2 if 'PS5' in str(g.get('pf')) else 0), 'img': o['img'], 'c': o['cls'] or 'FULL_GAME', 'tr': row(o['tr']), 'ua': row(o['ua'])}
+        if o['ua'] and o['ua']['id'] != pid: A[pid]['uaid'] = o['ua']['id']
+        added += 1
+    print('site games added from their own pages:', added, '/', len(want))
+except Exception as e: print('site games: skipped', e)
 G = {}
 for a in A.values():
     k = KIND.get(a['c'], 'dlc'); img = a['img'][len(IMG):] if a['img'].startswith(IMG) else a['img']
-    G.setdefault(k, []).append([a['id'], a['n'], a['pf'], img, a['c'], a['tr'], a['ua']])
+    G.setdefault(k, []).append([a['id'], a['n'], a['pf'], img, a['c'], a['tr'], a['ua']] + ([a['uaid']] if a.get('uaid') else []))
 os.makedirs(os.path.join(ROOT, 'pub/store'), exist_ok=True)
 at = int(time.time() * 1000); idx = {'at': at, 'kinds': {}}
 for k, L in G.items():
