@@ -1,0 +1,110 @@
+# 11.99.21 (his 12:20–12:22: «PS Store-da 3 aktiv kampaniya var, bizdə 13 görünür, adları da səhv»): the campaigns exactly as the
+# PlayStation Store's Deals page shows them (store.playstation.com/<loc>/pages/deals): the page is built from the store's own
+# «getExperience» (alias deals); its campaign tiles are the image components that open a category and carry a [CRO] / [PROMO] name
+# (the quick links — All PS5 games, Free to play… — do not). Each campaign: its own name and banner in every language, its games
+# from the category itself (TR and UKR prices, the Ukrainian store's own numbers paired) and its end date from the games' own pages.
+#   → pub/storecamp.json {"at", "list": [{"cat", "act", "ord", "n": {en, tr, uk, ru}, "img": {…}, "cnt": {tr, ua}, "maxd", "end", "endAt",
+#                                         "g": [[id, name, img, pf, tr, ua(, uaid)], …]}]}   tr / ua: 0 or [base, price, discount%]
+import json, os, re, sys, time, collections, urllib.request, urllib.parse
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import psx
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "content-type": "application/json"}
+EXP = 'b5078800ed1bdebee9800979f9306abeadc5169030263f7095fe573b12e52270'; GRID = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35'
+IMG = 'https://image.api.playstation.com/'
+def op(name, h, var, loc):
+    u = 'https://web.np.playstation.com/api/graphql/v1/op?operationName=%s&variables=%s&extensions=%s' % (name, urllib.parse.quote(json.dumps(var)), urllib.parse.quote(json.dumps({"persistedQuery": {"version": 1, "sha256Hash": h}})))
+    for k in range(4):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **{"x-psn-store-locale-override": loc})), timeout=40).read())
+        except Exception: time.sleep((2, 5, 12, 25)[k])
+    return None
+def tiles(loc):
+    j = op('getExperience', EXP, {"clientId": "b6de8d4d-bf9b-11ee-ad2a-aea73dc1ea43", "alias": "deals"}, loc); out = []
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get('__typename') == 'EMSImageComponent':
+                l = o.get('link') or {}; act = (o.get('telemetryData') or {}).get('interactAction') or ''
+                if l.get('type') == 'EMS_CATEGORY' and re.match(r'^\[(CRO|PROMO)\]', act) and 'QUICK_LINK' not in act:
+                    out.append({'cat': l.get('target'), 'act': act, 'ord': o.get('ordinal') or 0, 'n': o.get('altText') or '', 'img': o.get('imageUrl') or ''})
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    if j: walk(j)
+    return out if j else None
+def num(t):
+    t = re.sub(r'[^\d,.]', '', str(t or ''))
+    if not t: return 0
+    t = t.replace('.', '').replace(',', '.') if ',' in t else t.replace('.', '') if re.search(r'\.\d{3}$', t) else t
+    try: return round(float(t), 2)
+    except Exception: return 0
+def cover(p):
+    for role in ('MASTER', 'GAMEHUB_COVER_ART', 'PORTRAIT_BANNER', 'FOUR_BY_THREE_BANNER'):
+        for m in p.get('media') or []:
+            if m.get('role') == role and m.get('type') == 'IMAGE' and m.get('url'): return m['url'][len(IMG):] if m['url'].startswith(IMG) else m['url']
+    return ''
+def grid(cat, loc):
+    out, off, total = [], 0, None
+    while total is None or off < total:
+        j = op('categoryGridRetrieve', GRID, {"id": cat, "pageArgs": {"size": 100, "offset": off}, "sortBy": None, "filterBy": [], "facetOptions": []}, loc)
+        g = j and (j.get('data') or {}).get('categoryGridRetrieve')
+        if not g: break
+        total = min((g.get('pageInfo') or {}).get('totalCount') or 0, 5000); ps = g.get('products') or []
+        if not ps: break
+        out.extend(ps); off += 100; time.sleep(0.25)
+    return out, total or 0
+LOCS = {'en': 'en-tr', 'tr': 'tr-tr', 'uk': 'uk-ua', 'ru': 'ru-ua'}
+T = {k: tiles(v) for k, v in LOCS.items()}
+print({k: [t['n'] for t in (v or [])] for k, v in T.items()})
+if not T['en'] and not T['uk']: raise SystemExit('the store did not answer — keeping the old file')
+C = collections.OrderedDict()
+for k in ('en', 'tr', 'uk', 'ru'):
+    for t in T[k] or []:
+        c = C.setdefault(t['cat'], {'cat': t['cat'], 'act': t['act'], 'ord': t['ord'], 'n': {}, 'img': {}, 'in': []})
+        c['n'][k] = t['n']; c['img'][k] = t['img']
+        st = 'tr' if k in ('en', 'tr') else 'ua'
+        if st not in c['in']: c['in'].append(st)
+def row(p):
+    pr = p.get('price') or {}; b, q = num(pr.get('basePrice')), num(pr.get('discountedPrice')); d = re.sub(r'[^\d]', '', str(pr.get('discountText') or ''))
+    if not (b > 0 or q > 0): return 0
+    return [b or q, q or b, int(d) if d else 0]
+OUT = []
+for c in C.values():
+    G = collections.OrderedDict(); cnt = {}
+    for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
+        if st not in c['in']: continue
+        ps, tot = grid(c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
+        for p in ps:
+            if not p.get('id'): continue
+            g = G.setdefault(p['id'], {'id': p['id'], 'n': '', 'img': '', 'pf': 0, 'tr': 0, 'ua': 0})
+            if st == 'tr' or not g['n']: g['n'] = re.sub(r'\s{2,}', ' ', str(p.get('name') or '').replace('\xa0', ' ').replace('™', '').replace('®', '')).strip()
+            if not g['img']: g['img'] = cover(p)
+            for x in p.get('platforms') or []: g['pf'] |= 1 if x == 'PS4' else 2 if x == 'PS5' else 0
+            g[st] = row(p)
+    # the Ukrainian store's own numbers (TR CUSA08630 ↔ UA CUSA08653, same last part): one game
+    pk = lambda g: (g['id'].split('-')[0], g['id'].split('-')[-1], g['pf'])
+    Tn, Un = {}, {}
+    for g in G.values():
+        if '_00-' not in g['id']: continue
+        if g['tr'] and not g['ua']: k = pk(g); Tn[k] = None if k in Tn else g
+        elif g['ua'] and not g['tr']: k = pk(g); Un[k] = None if k in Un else g
+    for k, g in Tn.items():
+        u = Un.get(k)
+        if g and u: g['ua'] = u['ua']; g['uaid'] = u['id']; del G[u['id']]
+    # the end: the most common sale end among its first discounted games, read from their own pages
+    ends = collections.Counter()
+    for g in [g for g in G.values() if (g['tr'] and g['tr'][2]) or (g['ua'] and g['ua'][2])][:6]:
+        for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
+            if g[st] and g[st][2]:
+                h = psx.get('https://store.playstation.com/%s/product/%s' % (loc, g.get('uaid') if st == 'ua' and g.get('uaid') else g['id'])) or ''
+                o = psx.price_of(h, g.get('uaid') if st == 'ua' and g.get('uaid') else g['id']) if h else None
+                if o and o.get('endAt'): ends[o['endAt']] += 1
+                break
+    endAt = ends.most_common(1)[0][0] if ends else 0
+    maxd = max([x[2] for g in G.values() for x in (g['tr'], g['ua']) if x] or [0])
+    OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
+                'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua']] + ([g['uaid']] if g.get('uaid') else []) for g in G.values()]})
+OUT.sort(key=lambda c: c['ord'])
+print('campaigns', [(c['n'].get('tr') or c['n'].get('en'), c['cnt'], c['maxd'], c['end'], len(c['g'])) for c in OUT])
+if not OUT: raise SystemExit('no campaigns read — keeping the old file')
+p = os.path.join(ROOT, 'pub/storecamp.json')
+json.dump({'at': int(time.time() * 1000), 'list': OUT}, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('written', os.path.getsize(p), 'bytes')

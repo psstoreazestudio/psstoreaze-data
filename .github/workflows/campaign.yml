@@ -12,8 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/campaign.py
+      - run: python3 tools/storecamp.py || true   # 11.99.21: the Deals page campaigns exactly as the store shows them
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/campaign.json 2>/dev/null || true; git diff --cached --quiet && exit 0
+          git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0
           git commit -q -m "campaign: PS Store endirim kampaniyası"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
