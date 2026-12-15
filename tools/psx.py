@@ -6,14 +6,15 @@ import re, time, urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.8"}
 LOC = {'tr': 'en-tr', 'ua': 'uk-ua'}
 IDRE = re.compile(r'(?:EP|UP|HP|JP)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}')
-def get(url, tries=3):
+def get(url, tries=4):
+    # the store slows a quick reader down (429 / 403 / timeouts on the first full night run, 15.12): wait longer each time
     for k in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r: return r.read().decode('utf-8', 'ignore')
         except urllib.error.HTTPError as e:
             if e.code in (404, 410): return ''
         except Exception: pass
-        time.sleep(1.5 + 2 * k)
+        time.sleep((3, 8, 20, 40)[k])
     return None   # None = the store did not answer (not the same as «no such page»)
 def dmy(ms):
     t = time.gmtime(int(ms) / 1000 + 4 * 3600); return '%02d.%02d.%d' % (t.tm_mday, t.tm_mon, t.tm_year)

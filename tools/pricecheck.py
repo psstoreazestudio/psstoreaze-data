@@ -20,7 +20,14 @@ print('site games with a store number:', len(posts))
 def one(pid):
     try: return pid, psx.lookup(pid)
     except Exception as e: return pid, {'answered': False}
-with ThreadPoolExecutor(6) as ex: res = dict(ex.map(one, posts))
+def slow(pid):
+    time.sleep(0.6); return one(pid)
+with ThreadPoolExecutor(3) as ex: res = dict(ex.map(slow, posts))
+# the ones the store did not answer get one more, slower try after a pause
+miss = [p for p, o in res.items() if not o.get('answered')]
+if miss:
+    print('not answered on the first pass:', len(miss)); time.sleep(60)
+    for pid in miss: time.sleep(2); res[pid] = one(pid)[1]
 ans = [p for p, o in res.items() if o.get('answered')]
 print('answered', len(ans), '/', len(res))
 if len(res) and len(ans) < len(res) * 0.6: raise SystemExit('the store answered too few — keeping the old check')
