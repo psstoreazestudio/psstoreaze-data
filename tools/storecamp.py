@@ -74,7 +74,8 @@ for c in C.values():
         ps, tot = grid(c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
         for p in ps:
             if not p.get('id'): continue
-            g = G.setdefault(p['id'], {'id': p['id'], 'n': '', 'img': '', 'pf': 0, 'tr': 0, 'ua': 0})
+            g = G.setdefault(p['id'], {'id': p['id'], 'n': '', 'img': '', 'pf': 0, 'tr': 0, 'ua': 0, 'c': ''})
+            if not g['c']: g['c'] = p.get('storeDisplayClassification') or ''  # 11.99.23: games/editions/bundles first, DLC only when he asks
             if st == 'tr' or not g['n']: g['n'] = re.sub(r'\s{2,}', ' ', str(p.get('name') or '').replace('\xa0', ' ').replace('™', '').replace('®', '')).strip()
             if not g['img']: g['img'] = cover(p)
             for x in p.get('platforms') or []: g['pf'] |= 1 if x == 'PS4' else 2 if x == 'PS5' else 0
@@ -101,7 +102,7 @@ for c in C.values():
     endAt = ends.most_common(1)[0][0] if ends else 0
     maxd = max([x[2] for g in G.values() for x in (g['tr'], g['ua']) if x] or [0])
     OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
-                'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua']] + ([g['uaid']] if g.get('uaid') else []) for g in G.values()]})
+                'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua'], g.get('uaid') or '', g.get('c') or ''] for g in G.values()]})
 OUT.sort(key=lambda c: c['ord'])
 print('campaigns', [(c['n'].get('tr') or c['n'].get('en'), c['cnt'], c['maxd'], c['end'], len(c['g'])) for c in OUT])
 if not OUT: raise SystemExit('no campaigns read — keeping the old file')
