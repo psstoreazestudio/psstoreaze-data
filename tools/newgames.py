@@ -2,7 +2,7 @@
 # release date (newest and upcoming first: pre-orders sit at the top) is read for Turkey and Ukraine; games, editions and bundles
 # from ~1500 TL are kept; anything not seen before gets today's date → pub/newgames.json. The app shows "🆕 Yeni gələnlər"
 # with the new ones marked, so he can make the pre-order poster first.
-import json, re, time, os, urllib.request, urllib.parse, datetime
+import json, re, time, os, urllib.request, urllib.parse, datetime, concurrent.futures
 HS = "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"; CAT = "4cbf39e2-5749-4970-ba81-93a489e4570c"
 UA = {"User-Agent": "Mozilla/5.0 Chrome/131", "content-type": "application/json"}
 KEEP = ("FULL_GAME", "GAME_BUNDLE", "PREMIUM_EDITION")
@@ -47,7 +47,6 @@ try:
 except Exception: known = set()
 items = []
 for x in tr:
-    if x["p"] and x["p"] < 1500: continue
     u = U.get(x["id"]) or {}
     seen = old.get(x["id"], {}).get("first") if x["id"] in old else ("" if (first_run or x["id"] in known) else today)
     items.append({"id": x["id"], "n": x["n"], "img": x["img"], "pf": x["pf"], "c": x["c"], "tr": x["p"], "ua": u.get("p", 0), "first": seen})
@@ -67,14 +66,26 @@ def rel(pid):
         return "%s.%s.%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
     except Exception: return ""
 ED = {}
-for x in items[:80]:
-    r = rel(x["id"]) or old.get(x["id"], {}).get("rel", "")
+with concurrent.futures.ThreadPoolExecutor(6) as ex: RELS = dict(zip([x["id"] for x in items], ex.map(rel, [x["id"] for x in items])))
+now_day = (datetime.datetime.utcnow() + datetime.timedelta(hours=4)).date()
+def upcoming(r):
+    try: return datetime.datetime.strptime(r, "%d.%m.%Y").date() > now_day
+    except Exception: return False
+kept = []
+for x in items:
+    r = RELS.get(x["id"]) or old.get(x["id"], {}).get("rel", "")
     if r: x["rel"] = r
+    # 16.12 (his report: «Into the Dead: Our Darkest Days», a 1.299 TL pre-order, was nowhere): the ~1500 TL limit is for games already
+    # out; a game not out yet stays at any price from 200 TL (below that: the store's tiny fillers)
+    if x["tr"] and x["tr"] < (200 if upcoming(r) else 1500): continue
+    kept.append(x)
+items = kept
+for x in items[:160]:
     ed = ED.get(x["id"]) or old.get(x["id"], {}).get("ed", "")
     if ed and not re.search(r"(?i)^(standard|standart)( edition)?$", ed) and ed.lower() not in x["n"].lower(): x["ed"] = ed
     time.sleep(0.15)
-print("editions:", [(x["n"], ED.get(x["id"])) for x in items[:80] if ED.get(x["id"])][:12])
-print("release dates:", sum(1 for x in items[:80] if x.get("rel")))
-R = {"at": int(time.time() * 1000), "today": today, "items": items[:80], "known": sorted(known)[-4000:]}
+print("editions:", [(x["n"], ED.get(x["id"])) for x in items[:160] if ED.get(x["id"])][:12])
+print("release dates:", sum(1 for x in items[:160] if x.get("rel")))
+R = {"at": int(time.time() * 1000), "today": today, "items": items[:160], "known": sorted(known)[-4000:]}
 print("newgames:", len(items), "new today:", sum(1 for x in items if x["first"] == today), [x["n"] for x in items[:8]])
 if items: os.makedirs("pub", exist_ok=True); json.dump(R, open("pub/newgames.json", "w"), ensure_ascii=False, separators=(",", ":"))
