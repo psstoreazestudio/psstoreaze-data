@@ -2,6 +2,7 @@
 name: og
 on:
   push:
+    branches: [main]
     paths: ['pub/vitrin.json', 'pub/site.json']
   workflow_dispatch:
   schedule:

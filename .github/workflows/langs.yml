@@ -6,6 +6,7 @@ on:
     - cron: "23 3,15 * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["pub/vitrin.json", "pub/site.json"]
 permissions:
   contents: write

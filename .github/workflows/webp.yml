@@ -4,6 +4,7 @@ name: webp
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["pub/g/**", "pub/s/**", "pub/svc/**", "pub/ban/**"]
 permissions:
   contents: write
