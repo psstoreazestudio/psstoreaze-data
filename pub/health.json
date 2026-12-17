@@ -1,12 +1,10 @@
 {
- "at": 1797488483009,
- "ok": false,
- "problems": [
-  "7 oyun saytda iki dəfə var: Minecraft Tokens, Call of Duty Points, PUBG: Battlegrounds, GTA V Cash Card … — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər"
- ],
+ "at": 1797489014233,
+ "ok": true,
+ "problems": [],
  "badimg": [],
  "checked": {
   "images": 311,
-  "home_sec": 0.7
+  "home_sec": 0.3
  }
 }
