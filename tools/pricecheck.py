@@ -17,8 +17,22 @@ for g in (V.get('games') or []) + [i for x in (S.get('secs') or []) if x.get('k'
     m = R.search(str(g.get('pid') or g.get('lgs') or ''))
     if m: posts.setdefault(m.group(0), g.get('t') or g.get('n') or '')
 print('site games with a store number:', len(posts))
+# 12.23.1 (his 18.12 00:27 «bunları niyə zərər göstərir»): a post can carry the store number of the game's other edition (FOR HONOR
+# Ultimate with the Standard one's number, Detroit with another SKU): its price then looked like a loss. When the store's sale list has
+# the post's exact name under the same game (same CUSA), that number is read instead; the answer stays under the post's own number.
+def nk(t): return re.sub(r'[^a-z0-9]+', ' ', re.sub(r'\b(ps4|ps5|playstation)\b', ' ', str(t or '').lower().replace('™', '').replace('®', ''))).strip()
+ALT, D = {}, load('pub/deals.json', {})
+BYN = {}
+for x in (D.get('items') or []):
+    for nm in (x.get('n'), x.get('ntr'), x.get('nua')):
+        if nm: BYN.setdefault(nk(nm), []).append(x.get('id') or '')
+for pid, t in posts.items():
+    root = pid.split('_00-')[0]
+    for cand in BYN.get(nk(t), []):
+        if cand and cand != pid and cand.split('_00-')[0] == root: ALT[pid] = cand; break
+print('posts read under their exact edition:', len(ALT))
 def one(pid):
-    try: return pid, psx.lookup(pid)
+    try: return pid, psx.lookup(ALT.get(pid, pid))
     except Exception as e: return pid, {'answered': False}
 def slow(pid):
     time.sleep(0.6); return one(pid)
