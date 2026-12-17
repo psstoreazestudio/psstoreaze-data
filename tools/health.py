@@ -73,6 +73,16 @@ if V or S:
         if x.get("k") != "rev": groups.append((x.get("t") or x.get("id") or "?", [i for i in x.get("items", []) or [] if isinstance(i, dict)]))
 _ED = _re.compile(r"\b(standard|deluxe|ultimate|premium|gold|complete|definitive|legendary|digital deluxe|year one|year 1|palace|anniversary|goty|game of the year|director s cut|remake|remastered|collection|trilogy)\b")
 def _ed(t): return tuple(sorted(set(_ED.findall(_nk(t)))))
+# 17.12.2026 (his screenshot: Minecraft Tokens, CoD Points, PUBG… called "twice on the site" after every update, the app says all is fine):
+# as the app's psSameGame — a TR post and a UKR post are never one post (region from r / reg, the key's :tr / :ua, or TR / UKR in the name)
+def _rg(x):
+    r = str(x.get("r") or x.get("reg") or "").lower()
+    if r in ("tr", "ua", "ukr"): return "tr" if r == "tr" else "ua"
+    k = _re.search(r":(tr|ua)$", str(x.get("k") or ""), _re.I)
+    if k: return k.group(1).lower()
+    m = _re.search(r" (tr|ukr|ua|turkiye|ukrayna) ", " " + _re.sub(r"[^a-z0-9]+", " ", str(x.get("t") or "").lower()) + " ")
+    return ("tr" if m.group(1) in ("tr", "turkiye") else "ua") if m else ""
+def _diffreg(a, b): ra, rb = _rg(a), _rg(b); return bool(ra and rb and ra != rb)
 dups = []
 for name, L in groups:
     P2 = list(range(len(L)))
@@ -81,7 +91,9 @@ for name, L in groups:
         return i
     for i in range(len(L)):
         for j in range(i + 1, len(L)):
-            a, b = L[i], L[j]; ta, tb = _nk(a.get("t")), _nk(b.get("t")); na, nb = _nk(a.get("n")), _nk(b.get("n"))
+            a, b = L[i], L[j]
+            if _diffreg(a, b): continue
+            ta, tb = _nk(a.get("t")), _nk(b.get("t")); na, nb = _nk(a.get("n")), _nk(b.get("n"))
             if (ta and ta == tb) or (na and na == nb and _ed(a.get("t")) == _ed(b.get("t"))): P2[_f(j)] = _f(i)
     m = {}
     for i, it in enumerate(L): m.setdefault(_f(i), []).append(it)
