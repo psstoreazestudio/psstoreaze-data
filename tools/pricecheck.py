@@ -55,8 +55,9 @@ for pid, o in res.items():
         continue
     it = {'t': posts[pid], 'tr': row(o['tr']), 'ua': row(o['ua']), 'cid': o.get('cid') or ''}
     if o['ua'] and o['ua'].get('id') and o['ua']['id'] != pid: it['uaid'] = o['ua']['id']
+    it['rid'] = ALT.get(pid, pid)  # 12.23.3: which store number was read — another edition read is not a price change
     items[pid] = it; was = old.get(pid)
-    if not was: continue
+    if not was or was.get('rid', pid) != it['rid']: continue
     if not it['tr'] and not it['ua'] and (was.get('tr') or was.get('ua')):
         ch.append({'t': posts[pid], 'r': 'tr' if was.get('tr') else 'ua', 'k': 'gone', 'old': (was.get('tr') or was.get('ua'))[0], 'new': 0, 'at': now, 'day': day}); continue
     for r in ('tr', 'ua'):
