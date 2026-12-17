@@ -27,6 +27,17 @@ def cover(p):
         for m in M:
             if m.get('role') == role and m.get('type') == 'IMAGE' and m.get('url'): return m['url']
     return ''
+# 12.21.1 (his 17.12 23:46): a sale for everyone AND a bigger PS Plus price on top — the grid says it as upsellServiceBranding PS_PLUS +
+# "Save N%". N bigger than the sale's own % = the PS Plus price is N% off the full price; otherwise N% more off the sale price.
+def plus_extra(pr):
+    try:
+        if pr.get('isTiedToSubscription') or 'PS_PLUS' not in (pr.get('upsellServiceBranding') or []): return None
+        m = re.search(r'(\d{1,2})\s*%', str(pr.get('upsellText') or '')); b, p = num(pr.get('basePrice')), num(pr.get('discountedPrice'))
+        if not m or not b or not p: return None
+        n = int(m.group(1)); d = int(re.sub(r'\D', '', str(pr.get('discountText') or '')) or 0)
+        pp = round(b * (100 - n) / 100, 2) if n > d else round(p * (100 - n) / 100, 2)
+        return pp if 0 < pp < p else None
+    except Exception: return None
 def store(loc):
     out, off, total = [], 0, None
     while total is None or off < total:
@@ -36,7 +47,7 @@ def store(loc):
         for p in g.get('products') or []:
             pr = p.get('price') or {}
             if not pr.get('discountText') or pr.get('isFree') or p.get('storeDisplayClassification') not in KEEP: continue
-            out.append({'id': p.get('id'), 'n': p.get('name') or '', 'pf': [x for x in (p.get('platforms') or []) if x in ('PS4', 'PS5')], 'd': pr['discountText'].replace('%', '').replace('-', '−') + '%', 'img': cover(p), 'c': p.get('storeDisplayClassification') or '', 'ps': bool(pr.get('isTiedToSubscription')), 'b': num(pr.get('basePrice')), 'p': num(pr.get('discountedPrice'))})
+            out.append({'id': p.get('id'), 'n': p.get('name') or '', 'pf': [x for x in (p.get('platforms') or []) if x in ('PS4', 'PS5')], 'd': pr['discountText'].replace('%', '').replace('-', '−') + '%', 'img': cover(p), 'c': p.get('storeDisplayClassification') or '', 'ps': bool(pr.get('isTiedToSubscription')), 'b': num(pr.get('basePrice')), 'p': num(pr.get('discountedPrice')), 'pp': plus_extra(pr)})
         off += 24; time.sleep(0.25)
     return out, total
 import re
@@ -55,6 +66,7 @@ for k, src in (('tr', tr), ('ua', ua)):
         a = A.setdefault(x['id'], {'id': x['id'], 'n': x['n'], 'pf': x['pf'], 'img': x['img'], 'c': x['c'], 'tr': '', 'ua': '', 'o': len(A)})
         a[k] = {'d': x['d'], 'b': x['b'], 'p': x['p']}
         if x['ps']: a[k]['ps'] = 1
+        if x.get('pp'): a[k]['pp'] = x['pp']
         if k == 'ua': a['nua'] = x['n']
         if k == 'tr': a['ntr'] = x['n']
         if not a['img']: a['img'] = x['img']
