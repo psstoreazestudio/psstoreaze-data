@@ -58,8 +58,11 @@ print("plus-only: tr", len(tr), "ua", len(ua))
 def pkey(pid, x): a = pid.split("-"); return (a[0], a[-1], tuple(sorted(x.get("pf") or [])))
 TK = {}
 for pid, x in tr.items(): k = pkey(pid, x); TK[k] = None if k in TK else pid
+nk = lambda pid, x: (pid.split("-")[0], re.sub(r"[^a-z0-9]", "", str(x.get("n") or "").lower()), tuple(sorted(x.get("pf") or [])))
+NK = {}
+for pid, x in tr.items(): k = nk(pid, x); NK[k] = None if k in NK else pid
 for pid in [q for q in ua if q not in tr]:
-    t = TK.get(pkey(pid, ua[pid]))
+    t = TK.get(pkey(pid, ua[pid])) or NK.get(nk(pid, ua[pid]))  # same last part, or (many share GAME000…) same publisher + name
     if t and t not in ua: ua[t] = dict(ua.pop(pid), uaid=pid)
 try:
     import psx; miss = [q for q in tr if q not in ua][:60]; got = 0
