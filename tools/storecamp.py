@@ -79,7 +79,7 @@ def row(p):
     return [b or q, q or b, int(d) if d else 0]
 OUT = []
 for c in C.values():
-    G = collections.OrderedDict(); cnt = {}
+    G = collections.OrderedDict(); cnt = {}; ET = collections.Counter()
     for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
         if st not in c['in']: continue
         ps, tot = grid(c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
@@ -91,6 +91,10 @@ for c in C.values():
             if not g['img']: g['img'] = cover(p)
             for x in p.get('platforms') or []: g['pf'] |= 1 if x == 'PS4' else 2 if x == 'PS5' else 0
             g[st] = row(p)
+            try:  # 12.24.3: the grid's own sale end — used when the games' pages give none (PS Plus-only prices)
+                et = int(str((p.get('price') or {}).get('endTime') or 0) or 0)
+                if g[st] and g[st][2] and et > time.time() * 1000: ET[et] += 1
+            except Exception: pass
     # the Ukrainian store's own numbers (TR CUSA08630 ↔ UA CUSA08653, same last part): one game
     pk = lambda g: (g['id'].split('-')[0], g['id'].split('-')[-1], g['pf'])
     Tn, Un = {}, {}
@@ -110,7 +114,7 @@ for c in C.values():
                 o = psx.price_of(h, g.get('uaid') if st == 'ua' and g.get('uaid') else g['id']) if h else None
                 if o and o.get('endAt'): ends[o['endAt']] += 1
                 break
-    endAt = ends.most_common(1)[0][0] if ends else 0
+    endAt = ends.most_common(1)[0][0] if ends else (ET.most_common(1)[0][0] if ET else 0)
     maxd = max([x[2] for g in G.values() for x in (g['tr'], g['ua']) if x] or [0])
     OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
                 'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua'], g.get('uaid') or '', g.get('c') or ''] for g in G.values()]})
