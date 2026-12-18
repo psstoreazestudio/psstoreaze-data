@@ -17,18 +17,25 @@ def op(name, h, var, loc):
         try: return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=dict(UA, **{"x-psn-store-locale-override": loc})), timeout=40).read())
         except Exception: time.sleep((2, 5, 12, 25)[k])
     return None
+# 12.24.3 (his 18.12 09:16 «PS Plus-a özəl endirimlər niyə Kampaniya bölməsinə düşməyib»): the store's 4th tile («Ocak İndirimleri» —
+# PS Plus early access) carries another kind of name than [CRO] / [PROMO], so it was skipped. Now a campaign tile is also any category
+# tile that sits in the same row of tiles as a [CRO] / [PROMO] one (the quick links stay out).
 def tiles(loc):
     j = op('getExperience', EXP, {"clientId": "b6de8d4d-bf9b-11ee-ad2a-aea73dc1ea43", "alias": "deals"}, loc); out = []
+    def tile(o):
+        if not isinstance(o, dict) or o.get('__typename') != 'EMSImageComponent': return None
+        l = o.get('link') or {}; act = (o.get('telemetryData') or {}).get('interactAction') or ''
+        if l.get('type') != 'EMS_CATEGORY' or not l.get('target') or 'QUICK_LINK' in act.upper(): return None
+        return {'cat': l.get('target'), 'act': act, 'ord': o.get('ordinal') or 0, 'n': o.get('altText') or '', 'img': o.get('imageUrl') or ''}
     def walk(o):
         if isinstance(o, dict):
-            if o.get('__typename') == 'EMSImageComponent':
-                l = o.get('link') or {}; act = (o.get('telemetryData') or {}).get('interactAction') or ''
-                if l.get('type') == 'EMS_CATEGORY' and re.match(r'^\[(CRO|PROMO)\]', act) and 'QUICK_LINK' not in act:
-                    out.append({'cat': l.get('target'), 'act': act, 'ord': o.get('ordinal') or 0, 'n': o.get('altText') or '', 'img': o.get('imageUrl') or ''})
             for v in o.values(): walk(v)
         elif isinstance(o, list):
+            row = [t for t in (tile(v) for v in o) if t]
+            if any(re.match(r'^\[(CRO|PROMO)\]', t['act']) for t in row): out.extend(row)
             for v in o: walk(v)
     if j: walk(j)
+    seen = set(); out = [t for t in out if not (t['cat'] in seen or seen.add(t['cat']))]
     return out if j else None
 def num(t):
     t = re.sub(r'[^\d,.]', '', str(t or ''))
@@ -62,9 +69,13 @@ for k in ('en', 'tr', 'uk', 'ru'):
         c['n'][k] = t['n']; c['img'][k] = t['img']
         st = 'tr' if k in ('en', 'tr') else 'ua'
         if st not in c['in']: c['in'].append(st)
+# 12.24.3: a PS Plus-only price (the grid shows the full price + «Save 75%» with the PS_PLUS mark) → [base, PS Plus price, %, 1]
 def row(p):
     pr = p.get('price') or {}; b, q = num(pr.get('basePrice')), num(pr.get('discountedPrice')); d = re.sub(r'[^\d]', '', str(pr.get('discountText') or ''))
     if not (b > 0 or q > 0): return 0
+    if not d and not pr.get('isTiedToSubscription') and 'PS_PLUS' in (pr.get('upsellServiceBranding') or []):
+        m = re.search(r'(\d{1,2})\s*%|%\s*(\d{1,2})', str(pr.get('upsellText') or '')); base = b or q
+        if m and base: n = int(m.group(1) or m.group(2)); pp = round(base * (100 - n) / 100, 2); return [base, pp, n, 1] if 0 < pp < base else [base, base, 0]
     return [b or q, q or b, int(d) if d else 0]
 OUT = []
 for c in C.values():
