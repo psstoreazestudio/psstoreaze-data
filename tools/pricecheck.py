@@ -62,6 +62,14 @@ for pid, o in res.items():
         ch.append({'t': posts[pid], 'r': 'tr' if was.get('tr') else 'ua', 'k': 'gone', 'old': (was.get('tr') or was.get('ua'))[0], 'new': 0, 'at': now, 'day': day}); continue
     for r in ('tr', 'ua'):
         a, b = was.get(r), it[r]
+        # 12.31.4 (his 19.12 09:01: RE Remake Trilogy «qiymət qalxdı» while its sale goes on): the store sometimes answers a game on
+        # sale with only the sale price (base = price, no discount, no end) — that is a misread, not a new full price:
+        # the night it happens the old row stays; the night after, coming back to the real full price is not a change either
+        same = lambda x, y: abs(x - y) < 0.01
+        flat = lambda x: x and same(x[0], x[1]) and not x[2]
+        live = lambda x: x and x[2] and (not x[3] or x[3] > now)
+        if a and b and flat(b) and live(a) and same(b[1], a[1]): it[r] = a; continue
+        if a and b and flat(a) and live(b) and same(a[1], b[1]): continue
         if a and b and abs(a[0] - b[0]) >= 0.01: ch.append({'t': posts[pid], 'r': r, 'k': 'baseup' if b[0] > a[0] else 'basedown', 'old': a[0], 'new': b[0], 'at': now, 'day': day})
 json.dump({'at': now, 'n': len(items), 'items': items}, open(os.path.join(ROOT, 'pub/pricecheck.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if ch:
