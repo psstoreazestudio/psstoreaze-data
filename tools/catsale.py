@@ -4,6 +4,8 @@
 # {item id: {tr: [sale, base], ua: [sale, base]}}; the site turns that ratio into the sale price from HIS own AZN price.
 import json, re, time
 nk = lambda s: re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", re.sub(r"\(?\s*ps4\s*(?:&|and)\s*ps5\s*\)?|\bps[45]\b", " ", str(s or "").lower().replace("’", "'")))).strip()
+ED = re.compile(r"\b(ultimate|deluxe|gold|premium|definitive|complete|collector'?s?|digital deluxe|super deluxe|legendary|special|champions?|vault|goty|game of the year|anniversary|director'?s cut|royal|cross gen|enhanced|remastered|bundle|collection|trilogy|season pass|pack)\b")
+ed = lambda s: " ".join(sorted(set(m.group(1) for m in ED.finditer(nk(s)))))
 D = json.load(open("pub/deals.json")).get("items", [])
 byid, byn = {}, {}
 for x in D:
@@ -12,7 +14,10 @@ S = json.load(open("pub/site.json")); out = {}
 for sec in S.get("secs", []):
     if sec.get("id") in ("pre",) or sec.get("k") in ("rev", "acc"): continue
     for it in sec.get("items") or []:
-        x = byid.get(it.get("pid")) or byn.get(nk(it.get("t")))
+        # 12.31.4 (his 19.12 23:38: «UFC 6 Ultimate Edition endirimdə deyil, PS Plus ilə endirimdə olan Standart versiyadır»): a post can
+        # carry the store number of the game's other edition — the number alone is trusted only when the edition words agree
+        x = byid.get(it.get("pid")); x = x if x and ed(x.get("n")) == ed(it.get("n") or it.get("t")) else None
+        x = x or byn.get(nk(it.get("t")))
         if not x: continue
         r = {}
         for k in ("tr", "ua"):
