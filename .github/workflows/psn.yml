@@ -16,6 +16,7 @@ jobs:
       - run: python3 tools/psn.py
       - run: python3 tools/fresh.py
       - run: python3 tools/sop.py || true
+      - run: python3 tools/covers.py || true
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           git add -A pub; git diff --cached --quiet && exit 0
