@@ -173,7 +173,7 @@ def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + t
             while pf>50 and dd.textlength(pt,font=F(pf))>w-20: pf-=6
             pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
         if pv:
-            pl='PS Plus: '+str(pv)+' AZN'; ps_=32
+            pl='PS Plus varsa: '+str(pv)+' AZN'; ps_=32
             while ps_>20 and dd.textlength(pl,font=F(ps_))>w-24: ps_-=2
             plw=dd.textlength(pl,font=F(ps_)); dd.rounded_rectangle((x0+12,y+bh-56,x0+w-12,y+bh-12),radius=12,fill=(255,214,10)); dd.text((x0+(w-plw)/2,y+bh-54+(40-ps_*1.2)/2),pl,font=F(ps_),fill=(17,17,17))
         else:
@@ -191,7 +191,7 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v4']).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v5']).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
     if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
     cv, _ = cover(g)
@@ -217,7 +217,7 @@ for g, end, rel in allg:
         bh = 92; dd.rounded_rectangle((x0, y, x0 + mw, y + bh), radius=22, fill=(20, 36, 72))
         lw = dd.textlength(lab, font=F(32)); dd.rounded_rectangle((x0 + 18, y + 23, x0 + 18 + lw + 28, y + 69), radius=13, fill=col); dd.text((x0 + 32, y + 26), lab, font=F(32), fill=tc)
         px = x0 + 18 + lw + 28 + 24; pt = str(val); pf = 64
-        pl = ('PS Plus ' + str(pv)) if pv else ''; plw = (dd.textlength(pl, font=F(28)) + 28) if pl else 0
+        pl = ('PS Plus varsa ' + str(pv)) if pv else ''; plw = (dd.textlength(pl, font=F(28)) + 28) if pl else 0
         while pf > 40 and px + dd.textlength(pt, font=F(pf)) + 90 + plw > x0 + mw: pf -= 4
         dd.text((px, y + (bh - pf * 1.2) / 2), pt, font=F(pf), fill=(255, 255, 255)); pw = dd.textlength(pt, font=F(pf)); dd.text((px + pw + 10, y + bh / 2 - 6), 'AZN', font=F(30), fill=(190, 205, 230))
         if pl: bx1 = x0 + mw - 16; dd.rounded_rectangle((bx1 - plw, y + 24, bx1, y + 68), radius=12, fill=(255, 214, 10)); dd.text((bx1 - plw + 14, y + 29), pl, font=F(28), fill=(17, 17, 17))
