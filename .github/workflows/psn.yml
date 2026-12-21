@@ -1,0 +1,22 @@
+# his picks 26 and 98 (22.12.2026): Sony's network status and whether our own store lists still come — every half hour
+name: psn
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,41 * * * *'
+permissions: { contents: write }
+concurrency: { group: psn, cancel-in-progress: true }
+jobs:
+  psn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - run: python3 tools/psn.py
+      - run: python3 tools/fresh.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/psn.json pub/alerts.json 2>/dev/null; git diff --cached --quiet && exit 0
+          git commit -qm "PSN vəziyyəti / siyahıların təzəliyi"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

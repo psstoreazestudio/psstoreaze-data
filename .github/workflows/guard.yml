@@ -1,0 +1,25 @@
+# his pick 88 (22.12.2026): every write of the site's list is looked at — a list that shrank by mistake is put back within a minute or two
+name: guard
+on:
+  push:
+    branches: [main]
+    paths: ['pub/vitrin.json']
+permissions: { contents: write }
+concurrency: { group: guard, cancel-in-progress: false }
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 40 }
+      - env: { BEFORE: "${{ github.event.before }}" }
+        run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          for i in 1 2 3 4; do
+            python3 tools/guard.py
+            [ -f .guard ] || exit 0
+            M="$(cat .guard)"; rm -f .guard; git add pub/vitrin.json pub/alerts.json; git commit -qm "$M"
+            git push -q && exit 0
+            git reset -q --hard HEAD~1; git pull -q --rebase; sleep 2
+          done; exit 1

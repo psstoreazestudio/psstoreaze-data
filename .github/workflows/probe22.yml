@@ -1,0 +1,23 @@
+name: probe22
+on: { push: { branches: [t-probe22] } }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - run: |
+          (python3 tools/psn.py; cat pub/psn.json; python3 tools/two.py; python3 tools/trailers.py; python3 - <<'P'
+          import sys,re,json
+          sys.path.insert(0,'tools'); import psx
+          s=json.load(open('pub/site.json')); pre=[x for x in s['secs'] if x.get('k')=='pre'][0]['items'][:9]
+          for g in pre:
+              pid=g.get('pid')
+              if not pid: continue
+              for loc in ('en-tr','uk-ua'):
+                  h=psx.get('https://store.playstation.com/%s/product/%s'%(loc,pid)) or ''
+                  print(g['t'][:30],g.get('d'),loc,len(h),sorted(set(re.findall(r'"(?:releaseDate|[a-zA-Z]*[pP]reload[a-zA-Z]*|playableDate|[a-zA-Z]*AvailableDate|startTime|unlock[a-zA-Z]*)"\s*:\s*(?:"[^"]{4,40}"|\d{10,14}|\{[^}]{0,120}\})',h)))[:8], re.findall(r'[^<>"]{0,60}(?:preload|önceden indir|попередн\w+ завантаж)[^<>"]{0,80}',h,re.I)[:3])
+          P
+          ) > probe22.txt 2>&1 || true
+          git config user.name b; git config user.email b@b; git add -f probe22.txt pub/trailers.json; git commit -qm probe; git push -q
