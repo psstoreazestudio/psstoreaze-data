@@ -11,6 +11,9 @@ import psx
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "content-type": "application/json"}
 EXP = 'b5078800ed1bdebee9800979f9306abeadc5169030263f7095fe573b12e52270'; GRID = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35'
 IMG = 'https://image.api.playstation.com/'
+# 12.36.2 (his 14:00–14:02: «Ocak endirimi — saytdakı ardıcıllıqla olsun, saytda 3230 oyun var, bizdə 800»): a VIEW tile's own page is read
+# with the store's getView (the hash the store's web app uses) — its «see all» category gives the games in the store's own order, all of them
+GVIEW = 'beaeeae873a79849b2bf1df0dde1c14cf72d99cd439d9b2c2387f0edc649596c'; EXPID = {}
 def op(name, h, var, loc):
     u = 'https://web.np.playstation.com/api/graphql/v1/op?operationName=%s&variables=%s&extensions=%s' % (name, urllib.parse.quote(json.dumps(var)), urllib.parse.quote(json.dumps({"persistedQuery": {"version": 1, "sha256Hash": h}})))
     for k in range(4):
@@ -22,6 +25,8 @@ def op(name, h, var, loc):
 # tile that sits in the same row of tiles as a [CRO] / [PROMO] one (the quick links stay out).
 def tiles(loc):
     j = op('getExperience', EXP, {"clientId": "b6de8d4d-bf9b-11ee-ad2a-aea73dc1ea43", "alias": "deals"}, loc); out = []
+    try: EXPID[loc] = ((j or {}).get('data') or {}).get('emsExperienceRetrieve', {}).get('id') or ''
+    except Exception: pass
     def tile(o):
         if not isinstance(o, dict) or o.get('__typename') != 'EMSImageComponent': return None
         l = o.get('link') or {}; act = (o.get('telemetryData') or {}).get('interactAction') or ''
@@ -56,7 +61,7 @@ def grid(cat, loc):
         j = op('categoryGridRetrieve', GRID, {"id": cat, "pageArgs": {"size": 100, "offset": off}, "sortBy": None, "filterBy": [], "facetOptions": []}, loc)
         g = j and (j.get('data') or {}).get('categoryGridRetrieve')
         if not g: break
-        total = min((g.get('pageInfo') or {}).get('totalCount') or 0, 5000); ps = g.get('products') or []
+        total = min((g.get('pageInfo') or {}).get('totalCount') or 0, 9000); ps = g.get('products') or []
         if not ps: break
         out.extend(ps); off += 100; time.sleep(0.25)
     return out, total or 0
@@ -79,12 +84,40 @@ def row(p):
         m = re.search(r'(\d{1,2})\s*%|%\s*(\d{1,2})', str(pr.get('upsellText') or '')); base = b or q
         if m and base: n = int(m.group(1) or m.group(2)); pp = round(base * (100 - n) / 100, 2); return [base, pp, n, 1] if 0 < pp < base else [base, base, 0]
     return [b or q, q or b, int(d) if d else 0]
+def view_cat(vid):
+    for loc in ('en-tr', 'tr-tr', 'uk-ua'):
+        x = EXPID.get(loc) or EXPID.get('en-tr') or ''
+        if not x: continue
+        r = op('getView', GVIEW, {"experienceId": x, "viewId": vid}, loc); found = []
+        def walk(o):
+            if isinstance(o, dict):
+                l = o.get('link') if isinstance(o.get('link'), dict) else None
+                for d in ([o] + ([l] if l else [])):
+                    if d.get('type') == 'EMS_CATEGORY' and d.get('target'): found.append(d['target'])
+                if 'Category' in str(o.get('__typename') or '') and o.get('id'): found.append(o['id'])
+                for k in ('categoryId', 'catId'):
+                    if isinstance(o.get(k), str) and len(o[k]) == 36: found.append(o[k])
+                for v in o.values(): walk(v)
+            elif isinstance(o, list):
+                for v in o: walk(v)
+        walk(r); found = list(dict.fromkeys(found)); print('view', vid, loc, 'categories', found[:6])
+        best, bt = '', 0
+        for cid in found[:6]:
+            g = op('categoryGridRetrieve', GRID, {"id": cid, "pageArgs": {"size": 1, "offset": 0}, "sortBy": None, "filterBy": [], "facetOptions": []}, loc)
+            t = (((g or {}).get('data') or {}).get('categoryGridRetrieve') or {}).get('pageInfo', {}).get('totalCount') or 0
+            if t > 0: best, bt = cid, t; break  # the view's own first «see all» category (its order is the store's)
+        if best: print('view', vid, '→ category', best, bt); return best
+    return ''
+for c in C.values():
+    if c['cat'].startswith('view:'):
+        try: c['grid'] = view_cat(c['cat'][5:])
+        except Exception as e: print('view read failed', e)
 OUT = []
-for c in [c for c in C.values() if not c['cat'].startswith('view:')]:
+for c in [c for c in C.values() if not c['cat'].startswith('view:') or c.get('grid')]:
     G = collections.OrderedDict(); cnt = {}; ET = collections.Counter()
     for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
         if st not in c['in']: continue
-        ps, tot = grid(c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
+        ps, tot = grid(c.get('grid') or c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
         for p in ps:
             if not p.get('id'): continue
             g = G.setdefault(p['id'], {'id': p['id'], 'n': '', 'img': '', 'pf': 0, 'tr': 0, 'ua': 0, 'c': ''})
@@ -122,7 +155,7 @@ for c in [c for c in C.values() if not c['cat'].startswith('view:')]:
                 'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua'], g.get('uaid') or '', g.get('c') or ''] for g in G.values()]})
 # 12.34: a VIEW tile (no category of its own): its games = the newest sale in pub/campaign.json (newsale.py, Sony's PROMO numbers from the
 # games' pages) whose games are not in the category tiles — all its PROMO parts that end on the same day are ONE sale (January: 6 parts)
-VIEWS = [c for c in C.values() if c['cat'].startswith('view:')]
+VIEWS = [c for c in C.values() if c['cat'].startswith('view:') and not c.get('grid')]
 if VIEWS:
     try:
         CJ = json.load(open(os.path.join(ROOT, 'pub/campaign.json'))); DJ = {x['id']: x for x in json.load(open(os.path.join(ROOT, 'pub/deals.json'))).get('items', [])}
