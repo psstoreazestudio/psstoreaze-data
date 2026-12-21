@@ -105,7 +105,7 @@ def view_cat(vid):
         for cid in found[:6]:
             g = op('categoryGridRetrieve', GRID, {"id": cid, "pageArgs": {"size": 1, "offset": 0}, "sortBy": None, "filterBy": [], "facetOptions": []}, loc)
             t = (((g or {}).get('data') or {}).get('categoryGridRetrieve') or {}).get('pageInfo', {}).get('totalCount') or 0
-            if t > bt: best, bt = cid, t
+            if t > 0: best, bt = cid, t; break  # the view's own first «see all» category (its order is the store's)
         if best: print('view', vid, '→ category', best, bt); return best
     return ''
 for c in C.values():
