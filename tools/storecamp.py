@@ -5,7 +5,7 @@
 # from the category itself (TR and UKR prices, the Ukrainian store's own numbers paired) and its end date from the games' own pages.
 #   → pub/storecamp.json {"at", "list": [{"cat", "act", "ord", "n": {en, tr, uk, ru}, "img": {…}, "cnt": {tr, ua}, "maxd", "end", "endAt",
 #                                         "g": [[id, name, img, pf, tr, ua(, uaid)], …]}]}   tr / ua: 0 or [base, price, discount%]
-import json, os, os, re, sys, time, collections, urllib.request, urllib.parse
+import json, os, re, sys, time, collections, urllib.request, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import psx
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "content-type": "application/json"}
