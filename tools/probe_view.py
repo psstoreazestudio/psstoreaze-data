@@ -1,15 +1,10 @@
-import json, sys, re
+import json, sys, re, urllib.request
 sys.path.insert(0, 'tools')
 exec(open('tools/storecamp.py').read().split("LOCS = {")[0])
-V = 'df5c14f5-e4cd-11f1-acfb-7aaf57713233'
-j = op('getExperience', EXP, {"clientId": "b6de8d4d-bf9b-11ee-ad2a-aea73dc1ea43", "alias": "deals"}, 'tr-tr')
-def walk(o):
-    if isinstance(o, dict):
-        if (o.get('link') or {}).get('target') == V: print('TILE', json.dumps(o)[:3000])
-        for v in o.values(): walk(v)
-    elif isinstance(o, list):
-        for v in o: walk(v)
-walk(j)
-import urllib.request
-h = urllib.request.urlopen(urllib.request.Request('https://store.playstation.com/tr-tr/pages/deals', headers={"User-Agent": UA["User-Agent"]}), timeout=30).read().decode('utf-8', 'ignore')
-for m in re.finditer(V, h): print('HTML', h[max(0, m.start()-300):m.start()+300].replace('\n', ' '))
+V = 'df5c14f5-e4cd-11f1-acfb-7aaf57713233'; C = 'd9585cb9-0877-4ff7-a6ee-6b83bc535955'
+for u in ['https://store.playstation.com/tr-tr/view/%s' % V, 'https://store.playstation.com/en-tr/view/%s' % V]:
+    h = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA["User-Agent"]}), timeout=30).read().decode('utf-8', 'ignore')
+    ids = re.findall(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', h)
+    print(u, len(h), 'uuids', list(dict.fromkeys(ids))[:30])
+    for m in re.finditer(r'(operationName|sha256Hash)[^,]{0,200}', h): print('OP', m.group(0)[:220])
+    i = h.find('__NEXT_DATA__'); print('NEXT', h[i:i+1500] if i >= 0 else 'none')
