@@ -1,6 +1,6 @@
 # 10.48 link preview picture (pub/og.jpg, 1200×630) for WhatsApp / Instagram / Telegram: logo, the sale strip (name + last end date)
 # and the 4 most popular sale posters. Made by GitHub (og.yml) whenever pub/vitrin.json or pub/site.json changes.
-import json, os, re, datetime, hashlib
+import json, os, re, datetime, hashlib, collections
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(R)
 F = lambda s: ImageFont.truetype(os.path.join(R, 'm800.ttf'), s)
@@ -10,7 +10,9 @@ def dmy(x):
     return datetime.date(int(m[3]), int(m[2]), int(m[1])) if m else None
 today = datetime.date.today()
 games = [g for g in v.get('games', []) if (dmy(g.get('to') or v.get('to')) or today) >= today]
-last = max([d for d in (dmy(g.get('to') or v.get('to')) for g in games) if d] or [None]) if games else None
+# his 16:44 (21.12): the preview said «21.01.2027-dək» because ONE game (FFXIV) ends then — the date most of the sale ends wins
+_ds = [d for d in (dmy(g.get('to') or v.get('to')) for g in games) if d]
+last = (sorted(collections.Counter(_ds).items(), key=lambda kv: (-kv[1], -kv[0].toordinal()))[0][0] if _ds else None) if games else None
 name = (v.get('name') or '').strip()
 W, H = 1200, 630
 img = Image.new('RGB', (W, H)); d = ImageDraw.Draw(img)
