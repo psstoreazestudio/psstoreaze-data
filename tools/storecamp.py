@@ -5,7 +5,7 @@
 # from the category itself (TR and UKR prices, the Ukrainian store's own numbers paired) and its end date from the games' own pages.
 #   → pub/storecamp.json {"at", "list": [{"cat", "act", "ord", "n": {en, tr, uk, ru}, "img": {…}, "cnt": {tr, ua}, "maxd", "end", "endAt",
 #                                         "g": [[id, name, img, pf, tr, ua(, uaid)], …]}]}   tr / ua: 0 or [base, price, discount%]
-import json, os, re, sys, time, collections, urllib.request, urllib.parse
+import json, os, os, re, sys, time, collections, urllib.request, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import psx
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "content-type": "application/json"}
@@ -189,6 +189,25 @@ if VIEWS:
         print('view', v['n'].get('tr') or v['n'].get('en'), 'parts', len(parts), 'games', len(G), 'end', e)
         OUT.append({'cat': v['cat'], 'act': v['act'], 'ord': v['ord'], 'n': v['n'], 'img': v['img'], 'in': v['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': e, 'parts': [x.get('id') for x in parts], 'g': list(G.values())})
 OUT.sort(key=lambda c: c['ord'])
+# his 16:33 (21.12): «Ocak endirimlərinin içində ayın 22-si bitən endirimlər düşüb» — Sony's January «see all» list also holds games
+# whose discount now is a Year-End one (ends 22.12); a game that Sony's own PROMO lists show ending BEFORE this campaign, and in no list
+# that ends with it, is left out of the campaign (its own sale is shown where it belongs)
+try:
+    import datetime as _dt
+    _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pub', 'campaign.json')))
+    _pd = lambda t: _dt.date(int(t[6:10]), int(t[3:5]), int(t[0:2]))
+    for c in OUT:
+        if not c.get('end'): continue
+        same, early = set(), set()
+        for x in _C.get('list', []):
+            ids = set(g.get('id') for g in (x.get('all') or x.get('games') or []))
+            if x.get('end') == c['end']: same |= ids
+            elif x.get('end') and _pd(x['end']) < _pd(c['end']): early |= ids
+        drop = early - same
+        if drop:
+            n0 = len(c['g']); c['g'] = [g for g in c['g'] if g[0] not in drop and not (len(g) > 6 and g[6] in drop)]
+            print('dropped earlier-ending', c['n'].get('tr'), n0 - len(c['g']))
+except Exception as e: print('early-drop skipped', e)
 print('campaigns', [(c['n'].get('tr') or c['n'].get('en'), c['cnt'], c['maxd'], c['end'], len(c['g'])) for c in OUT])
 if not OUT: raise SystemExit('no campaigns read — keeping the old file')
 p = os.path.join(ROOT, 'pub/storecamp.json')
