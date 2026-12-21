@@ -64,7 +64,20 @@ def grid(cat, loc):
         total = min((g.get('pageInfo') or {}).get('totalCount') or 0, 9000); ps = g.get('products') or []
         if not ps: break
         out.extend(ps); off += 100; time.sleep(0.25)
+    # 22.12.2026 (his pick 94 «Kampaniya tamdır?»): Sony says how many games there are — pages that did not come are asked again
+    ids = set(p.get('id') for p in out)
+    if total and len(ids) < total * 0.985:
+        print('incomplete', cat, loc, len(ids), '/', total); time.sleep(8)
+        for off in range(0, total, 100):
+            if len(ids) >= total * 0.985: break
+            j = op('categoryGridRetrieve', GRID, {"id": cat, "pageArgs": {"size": 100, "offset": off}, "sortBy": None, "filterBy": [], "facetOptions": []}, loc)
+            for p in (((j or {}).get('data') or {}).get('categoryGridRetrieve') or {}).get('products') or []:
+                if p.get('id') and p['id'] not in ids: ids.add(p['id']); out.append(p)
+            time.sleep(0.4)
+        print('after asking again', len(ids), '/', total)
+    GOT[(cat, loc)] = (len(ids), total or 0)
     return out, total or 0
+GOT = {}
 LOCS = {'en': 'en-tr', 'tr': 'tr-tr', 'uk': 'uk-ua', 'ru': 'ru-ua'}
 T = {k: tiles(v) for k, v in LOCS.items()}
 print({k: [t['n'] for t in (v or [])] for k, v in T.items()})
@@ -114,10 +127,10 @@ for c in C.values():
         except Exception as e: print('view read failed', e)
 OUT = []
 for c in [c for c in C.values() if not c['cat'].startswith('view:') or c.get('grid')]:
-    G = collections.OrderedDict(); cnt = {}; ET = collections.Counter()
+    G = collections.OrderedDict(); cnt = {}; got = {}; ET = collections.Counter()
     for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
         if st not in c['in']: continue
-        ps, tot = grid(c.get('grid') or c['cat'], loc); cnt[st] = tot; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
+        ps, tot = grid(c.get('grid') or c['cat'], loc); cnt[st] = tot; got[st] = GOT.get((c.get('grid') or c['cat'], loc), (0, 0))[0]; print(c['n'].get('en') or c['n'].get('uk'), st, len(ps), '/', tot)
         for p in ps:
             if not p.get('id'): continue
             g = G.setdefault(p['id'], {'id': p['id'], 'n': '', 'img': '', 'pf': 0, 'tr': 0, 'ua': 0, 'c': ''})
@@ -151,7 +164,7 @@ for c in [c for c in C.values() if not c['cat'].startswith('view:') or c.get('gr
                 break
     endAt = ends.most_common(1)[0][0] if ends else (ET.most_common(1)[0][0] if ET else 0)
     maxd = max([x[2] for g in G.values() for x in (g['tr'], g['ua']) if x] or [0])
-    OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
+    OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'got': got, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
                 'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua'], g.get('uaid') or '', g.get('c') or ''] for g in G.values()]})
 # 12.34: a VIEW tile (no category of its own): its games = the newest sale in pub/campaign.json (newsale.py, Sony's PROMO numbers from the
 # games' pages) whose games are not in the category tiles — all its PROMO parts that end on the same day are ONE sale (January: 6 parts)
@@ -187,7 +200,7 @@ if VIEWS:
         maxd = max([q[2] for g in G.values() for q in (g[4], g[5]) if q] or [0])
         cnt = {'tr': sum(1 for g in G.values() if g[4]), 'ua': sum(1 for g in G.values() if g[5])}
         print('view', v['n'].get('tr') or v['n'].get('en'), 'parts', len(parts), 'games', len(G), 'end', e)
-        OUT.append({'cat': v['cat'], 'act': v['act'], 'ord': v['ord'], 'n': v['n'], 'img': v['img'], 'in': v['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': e, 'parts': [x.get('id') for x in parts], 'g': list(G.values())})
+        OUT.append({'cat': v['cat'], 'act': v['act'], 'ord': v['ord'], 'n': v['n'], 'img': v['img'], 'in': v['in'], 'cnt': cnt, 'got': got, 'maxd': maxd, 'endAt': endAt, 'end': e, 'parts': [x.get('id') for x in parts], 'g': list(G.values())})
 OUT.sort(key=lambda c: c['ord'])
 # his 16:33 (21.12): «Ocak endirimlərinin içində ayın 22-si bitən endirimlər düşüb» — Sony's January «see all» list also holds games
 # whose discount now is a Year-End one (ends 22.12); a game that Sony's own PROMO lists show ending BEFORE this campaign, and in no list
