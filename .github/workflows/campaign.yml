@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '53 3,9,15 * * *'
 permissions: { contents: write }
-concurrency: { group: campaign, cancel-in-progress: false }
+concurrency: { group: campfiles, cancel-in-progress: false }  # 12.34: newsale and campaign write the same files — one at a time
 jobs:
   c:
     runs-on: ubuntu-latest
@@ -16,5 +16,5 @@ jobs:
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0
-          git commit -q -m "campaign: PS Store endirim kampaniyası"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
+          # 12.34 (21.12: a 28-minute newsale run lost its result on a rebase conflict with campaign.yml): the files are put on the newest main
+          for i in 1 2 3; do cp pub/campaign.json pub/storecamp.json /tmp/ 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && for f in campaign.json storecamp.json; do cp /tmp/$f pub/$f 2>/dev/null || true; done; git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0; git commit -q -m "campaign: PS Store endirim kampaniyası" && git push -q && exit 0; sleep 5; done; exit 1

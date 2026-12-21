@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
   schedule: [ { cron: "7 5,11,15,17,19 * * *" } ]
 permissions: { contents: write, actions: write }
-concurrency: { group: newsale, cancel-in-progress: false }
+concurrency: { group: campfiles, cancel-in-progress: false }  # 12.34: newsale and campaign write the same files — one at a time
 jobs:
   n:
     runs-on: ubuntu-latest
@@ -20,8 +20,8 @@ jobs:
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0
           python3 -c "import json,sys;j=json.load(open('pub/campaign.json'));sys.exit(0 if any(c.get('new') and c.get('all') for c in j['list']) else 1)" && echo "new=1" >> $GITHUB_OUTPUT || true
-          git commit -q -m "newsale: yeni PS Store endirimi"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
+          # 12.34 (21.12: a 28-minute newsale run lost its result on a rebase conflict with campaign.yml): the files are put on the newest main
+          for i in 1 2 3; do cp pub/campaign.json pub/storecamp.json /tmp/ 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && for f in campaign.json storecamp.json; do cp /tmp/$f pub/$f 2>/dev/null || true; done; git add pub/campaign.json pub/storecamp.json 2>/dev/null || true; git diff --cached --quiet && exit 0; git commit -q -m "newsale: yeni PS Store endirimi" && git push -q && exit 0; sleep 5; done; exit 1
       - if: steps.c.outputs.new == '1' || github.event_name == 'workflow_dispatch'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/deals.yml/dispatches" -f ref=main || true

@@ -47,7 +47,7 @@ def camp(x):
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
     return (x, int(m.group(1)), m.group(2)) if m else (x, 0, "")
 C = collections.OrderedDict(); miss = 0
-with CF.ThreadPoolExecutor(8) as ex:
+with CF.ThreadPoolExecutor(20) as ex:  # 12.34: the January sale had 7284 games — 8 at a time took 28 minutes
     for x, ts, cid in ex.map(camp, L):
         if not cid: miss += 1; continue
         c = C.setdefault(cid, {"id": cid, "ts": collections.Counter(), "games": []}); c["ts"][ts] += 1; c["games"].append(x)
