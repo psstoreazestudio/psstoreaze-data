@@ -16,8 +16,8 @@ def items(x):
         out.append({"t": g("title"), "u": g("link"), "at": at, "img": html.unescape(im[1]) if im else "", "c": cats})
     return out
 def name(t):
-    t = re.sub(r"\s+", " ", t); m = re.match(r"^(?:\([^)]*\)\s*)?(?:First look at|Introducing|Announcing|Meet|New look at|Watch)\s+(.+)$", t, re.I); t = m[1] if m else t
-    return re.split(r"\s+(?:launches|launching|arrives|arriving|comes|coming|revealed|reveals?|announced|gets|available|out|is|hits|lands|unveiled|details|gameplay|new|trailer|hands-on|debuts|brings|for PS5|on PS5|to PS5)\b|[:,–—]\s", t, 1)[0].strip(" -–—:")[:80] or t[:80]
+    t = re.sub(r"\s+", " ", t); m = re.match(r"^(?:\([^)]*\)\s*)?(?:First look at|Introducing|Announcing|Meet|New look at|Watch)\s+(.+)$", t, re.I); t = re.sub(r"^the\s+(?=.*(?:edition|controller))", "", m[1], flags=re.I) if m else t
+    return re.split(r"\s+(?:launches|launching|arrives|arriving|comes|coming|revealed|reveals?|announced|gets|available|out|is|hits|lands|unveiled|details|gameplay|new|trailer|hands-on|debuts|brings|for PS5|on PS5|to PS5)\b|[:,–—]\s", t, maxsplit=1)[0].strip(" -–—:")[:80] or t[:80]
 def main():
     L = {}
     for u in ["https://blog.playstation.com/tag/state-of-play/feed/", "https://blog.playstation.com/tag/state-of-play/feed/?paged=2", "https://blog.playstation.com/tag/playstation-showcase/feed/"]:
@@ -26,13 +26,22 @@ def main():
     if not A: raise SystemExit("no feed")
     now = time.time() * 1000; rx = re.compile(r"state of play|showcase", re.I)
     ev = next((x for x in A if rx.search(x["t"])), A[0]); day = 864e5
-    G = [x for x in A if abs(x["at"] - ev["at"]) < 2.5 * day and not rx.search(x["t"])]
+    G = [x for x in A if abs(x["at"] - ev["at"]) < 2.5 * day and not rx.search(x["t"]) and not x["t"].startswith("(For ")]
+    # the game's own name and cover from the store lists we already have (the longest known name that stands in the title)
+    K = {}; nz = lambda t: " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9а-я]+", " ", re.sub(r"[™®©]", "", html.unescape(t)).lower().replace("ō", "o"))).strip() + " "
+    try:
+        for i in json.load(open("pub/catalog.json"))["items"]: K.setdefault(nz(i[0]), (i[0], i[1]))
+        for i in json.load(open("pub/wishlist.json"))["items"]: K[nz(i[1])] = (i[1], i[2])
+    except Exception as e: print("lists", e)
     for x in G:
-        if not x["img"]:
-            p = get(x["u"]); m = re.search(r'property="og:image" content="([^"]+)"', p); x["img"] = html.unescape(m[1]) if m else ""
-    J = {"at": int(now), "ev": {"t": ev["t"], "at": ev["at"], "u": ev["u"]}, "items": [{"t": x["t"], "n": name(x["t"]), "img": x["img"], "u": x["u"], "at": x["at"]} for x in G[:60]]}
+        t = nz(x["t"]); b = max((k for k in K if len(k) > 5 and k in t), key=len, default=""); x["k"] = K.get(b) if b else None
+        if x["k"]: x["cv"] = x["k"][1]
+        if not x["img"] or "ytimg" in x["img"]:
+            p = get(x["u"]); m = re.search(r'property="og:image" content="([^"]+)"', p); x["img"] = html.unescape(m[1]) if m else x["img"]
+    J = {"at": int(now), "ev": {"t": ev["t"], "at": ev["at"], "u": ev["u"]}, "items": [{"t": x["t"], "n": (x.get("k") or [name(x["t"])])[0], "img": x["img"], "cv": x.get("cv", ""), "u": x["u"], "at": x["at"]} for x in G[:60]]}
     try: old = json.load(open("pub/sop.json"))
     except Exception: old = {}
+    if len(old.get("items") or []) > len(J["items"]) and (old.get("ev") or {}).get("t") == ev["t"]: print("fewer, kept"); return
     if old.get("items") == J["items"]: print("same"); return
     json.dump(J, open("pub/sop.json", "w"), ensure_ascii=False, separators=(",", ":")); print(ev["t"], len(J["items"])); [print(" ", x["n"], "|", x["t"][:70], "|", x["img"][:60]) for x in J["items"][:20]]
 main()
