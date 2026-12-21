@@ -147,7 +147,7 @@ def cover(g):
         try: return Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB'), ps
         except Exception as e: print('og g skip', g.get('t'), e)
     return None, ''
-def sq(cv, tr, ua, end, S=600):  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
+def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + the PS Plus price under each store's price  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
     im=Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
     for y in range(S):
         q=y/S; dd.line([(0,y),(S,y)], fill=(int(8+10*q),int(18+30*q),int(48-10*q)))
@@ -157,15 +157,28 @@ def sq(cv, tr, ua, end, S=600):  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a
     else: nw=cw; nh=int(nw/r); c=cv.resize((nw,nh)).crop((0,0,cw,ch))
     m=Image.new('L',(cw,ch),0); ImageDraw.Draw(m).rounded_rectangle((0,0,cw,ch),radius=24,fill=255); im.paste(c,(20,20),m)
     x0=20+cw+18; w=S-x0-18
-    rows=[(l,v,c1,tc) for l,v,c1,tc in (('TR',tr,(225,29,72),(255,255,255)),('UKR',ua,(250,204,21),(17,17,17))) if v]
+    rows=[(l,v,c1,tc,pv) for l,v,c1,tc,pv in (('TR',tr,(225,29,72),(255,255,255),trp),('UKR',ua,(250,204,21),(17,17,17),uap)) if v]
     bh=(S-40-(70 if end else 0)-14*(len(rows)-1))//max(1,len(rows)); y=20
-    for lab,val,col,tc in rows:
+    for lab,val,col,tc,pv in rows:
         dd.rounded_rectangle((x0,y,x0+w,y+bh),radius=24,fill=(20,36,72))
         lw=dd.textlength(lab,font=F(40)); dd.rounded_rectangle((x0+(w-lw-36)//2,y+18,x0+(w+lw+36)//2,y+72),radius=14,fill=col); dd.text((x0+(w-lw)//2,y+20),lab,font=F(40),fill=tc)
-        pt=str(val); pf=min(130,int((bh-72-46-14)/1.05))
-        while pf>50 and dd.textlength(pt,font=F(pf))>w-20: pf-=6
-        pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
-        aw=dd.textlength('AZN',font=F(34)); dd.text((x0+(w-aw)/2,y+bh-50),'AZN',font=F(34),fill=(190,205,230)); y+=bh+14
+        pt=str(val)
+        if pv:  # the price with a small AZN beside it, the PS Plus price in a yellow pill under it
+            pf=min(110,int((bh-72-62-8)/1.05))
+            while pf>44 and dd.textlength(pt,font=F(pf))+dd.textlength('AZN',font=F(28))+10>w-20: pf-=4
+            pw=dd.textlength(pt,font=F(pf)); aw=dd.textlength('AZN',font=F(28)); px_=x0+(w-pw-aw-10)/2; py_=y+72+((bh-72-62)-pf*1.2)/2
+            dd.text((px_,py_),pt,font=F(pf),fill=(255,255,255)); dd.text((px_+pw+10,py_+pf*1.2-40),'AZN',font=F(28),fill=(190,205,230))
+        else:
+            pf=min(130,int((bh-72-46-14)/1.05))
+            while pf>50 and dd.textlength(pt,font=F(pf))>w-20: pf-=6
+            pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
+        if pv:
+            pl='PS Plus: '+str(pv)+' AZN'; ps_=32
+            while ps_>20 and dd.textlength(pl,font=F(ps_))>w-24: ps_-=2
+            plw=dd.textlength(pl,font=F(ps_)); dd.rounded_rectangle((x0+12,y+bh-56,x0+w-12,y+bh-12),radius=12,fill=(255,214,10)); dd.text((x0+(w-plw)/2,y+bh-54+(40-ps_*1.2)/2),pl,font=F(ps_),fill=(17,17,17))
+        else:
+            aw=dd.textlength('AZN',font=F(34)); dd.text((x0+(w-aw)/2,y+bh-50),'AZN',font=F(34),fill=(190,205,230))
+        y+=bh+14
     if end:
         t=end+'-dək'; tw=dd.textlength(t,font=F(32)); dd.rounded_rectangle((x0,y,x0+w,y+56),radius=14,fill=(251,191,36)); dd.text((x0+(w-tw)/2,y+9),t,font=F(32),fill=(17,17,17))
     return im
@@ -178,7 +191,7 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), end, rel, src, 'v3']).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v4']).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
     if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
     cv, _ = cover(g)
@@ -199,18 +212,20 @@ for g, end, rel in allg:
     y = 118
     for ln in wrap(dd, up, F(fs), mw)[:2]: dd.text((x0, y), ln, font=F(fs), fill=(255, 255, 255)); y += int(fs * 1.18)
     y += 20
-    for lab, val, col, tc in (('TR', g.get('tr'), (225, 29, 72), (255, 255, 255)), ('UKR', g.get('ua'), (250, 204, 21), (17, 17, 17))):
+    for lab, val, col, tc, pv in (('TR', g.get('tr'), (225, 29, 72), (255, 255, 255), g.get('trp')), ('UKR', g.get('ua'), (250, 204, 21), (17, 17, 17), g.get('uap'))):
         if not val: continue
         bh = 92; dd.rounded_rectangle((x0, y, x0 + mw, y + bh), radius=22, fill=(20, 36, 72))
         lw = dd.textlength(lab, font=F(32)); dd.rounded_rectangle((x0 + 18, y + 23, x0 + 18 + lw + 28, y + 69), radius=13, fill=col); dd.text((x0 + 32, y + 26), lab, font=F(32), fill=tc)
         px = x0 + 18 + lw + 28 + 24; pt = str(val); pf = 64
-        while pf > 40 and px + dd.textlength(pt, font=F(pf)) + 90 > x0 + mw: pf -= 4
+        pl = ('PS Plus ' + str(pv)) if pv else ''; plw = (dd.textlength(pl, font=F(28)) + 28) if pl else 0
+        while pf > 40 and px + dd.textlength(pt, font=F(pf)) + 90 + plw > x0 + mw: pf -= 4
         dd.text((px, y + (bh - pf * 1.2) / 2), pt, font=F(pf), fill=(255, 255, 255)); pw = dd.textlength(pt, font=F(pf)); dd.text((px + pw + 10, y + bh / 2 - 6), 'AZN', font=F(30), fill=(190, 205, 230))
+        if pl: bx1 = x0 + mw - 16; dd.rounded_rectangle((bx1 - plw, y + 24, bx1, y + 68), radius=12, fill=(255, 214, 10)); dd.text((bx1 - plw + 14, y + 29), pl, font=F(28), fill=(17, 17, 17))
         y += bh + 14
     note = ('Endirim ' + end + '-dək') if end else ('Çıxış: ' + rel) if rel else ''
     if note: y += 4; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
     os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=82, optimize=True)
-    so = os.path.join(ROOT, 'pub/og/s', sl + '.jpg'); os.makedirs(os.path.dirname(so), exist_ok=True); sq(cv, g.get('tr'), g.get('ua'), end).save(so, quality=84, optimize=True)
+    so = os.path.join(ROOT, 'pub/og/s', sl + '.jpg'); os.makedirs(os.path.dirname(so), exist_ok=True); sq(cv, g.get('tr'), g.get('ua'), end, trp=g.get('trp'), uap=g.get('uap')).save(so, quality=84, optimize=True)
     GH[sl] = sig; made += 1
 for k in list(GH):
     if k not in keep:
