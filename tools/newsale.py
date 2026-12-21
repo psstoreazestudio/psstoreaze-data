@@ -46,11 +46,21 @@ def camp(x):
     h = get("https://store.playstation.com/en-tr/product/" + x["id"])
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
     return (x, int(m.group(1)), m.group(2)) if m else (x, 0, "")
-C = collections.OrderedDict(); miss = 0
-with CF.ThreadPoolExecutor(20) as ex:  # 12.34: the January sale had 7284 games — 8 at a time took 28 minutes
+C = collections.OrderedDict(); miss = 0; MISS = []
+# 12.34: 20 at a time made the store refuse 43% of the pages (21.12) — back to 8, and the refused ones are asked again, slowly
+def put(x, ts, cid):
+    c = C.setdefault(cid, {"id": cid, "ts": collections.Counter(), "games": []}); c["ts"][ts] += 1; c["games"].append(x)
+with CF.ThreadPoolExecutor(8) as ex:
     for x, ts, cid in ex.map(camp, L):
-        if not cid: miss += 1; continue
-        c = C.setdefault(cid, {"id": cid, "ts": collections.Counter(), "games": []}); c["ts"][ts] += 1; c["games"].append(x)
+        if cid: put(x, ts, cid)
+        else: MISS.append(x)
+if MISS:
+    time.sleep(20)
+    with CF.ThreadPoolExecutor(3) as ex:
+        for x, ts, cid in ex.map(camp, MISS):
+            if cid: put(x, ts, cid)
+            else: miss += 1
+print("second pass", len(MISS), "still missing", miss)
 print("opened", len(L), "no campaign", miss, "campaigns", len(C))
 if len(C) < 1 or miss > len(L) * 0.6: raise SystemExit("store pages did not answer — keeping the old file")
 p = "pub/campaign.json"; old = json.load(open(p)) if os.path.exists(p) else {"list": [], "first": {}}
