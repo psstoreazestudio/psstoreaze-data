@@ -5,7 +5,7 @@ import json, os, re, time, collections, datetime, urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "Accept-Language": "en"}
 def get(u):
     for k in range(2):
-        try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25).read().decode('utf-8', 'ignore')
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=12).read().decode('utf-8', 'ignore')
         except Exception: time.sleep(2)
     return ''
 # 11.79 (his report: The Game Awards sale was missed): not only the 120 most popular — the 400 most popular AND every game whose
@@ -19,7 +19,10 @@ for x in ALL[:400] + [x for x in ALL if (SEEN.get(x['id']) or 0) > NEWC]:
     if x['id'] not in _ids: _ids.add(x['id']); D.append(x)
 print('checking', len(D), 'games')
 C = collections.OrderedDict()
+# 12.35 (21.12: the store answered very slowly and this ran 1.5 hours, holding up newsale): 12 minutes at most, then what was read
+T0 = time.time()
 for i, x in enumerate(D):
+    if time.time() - T0 > 720: print('time limit, read', i, 'of', len(D)); break
     h = get('https://store.playstation.com/en-tr/product/' + x['id'])
     m = re.search(r'"endTime":"(\d{12,14})"[^{}]*?"applicability":"APPLICABLE","campaignId":"(PROMO-[\w-]+)"', h)
     if not m: continue
