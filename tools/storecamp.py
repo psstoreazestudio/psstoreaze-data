@@ -25,8 +25,10 @@ def tiles(loc):
     def tile(o):
         if not isinstance(o, dict) or o.get('__typename') != 'EMSImageComponent': return None
         l = o.get('link') or {}; act = (o.get('telemetryData') or {}).get('interactAction') or ''
-        if l.get('type') != 'EMS_CATEGORY' or not l.get('target') or 'QUICK_LINK' in act.upper(): return None
-        return {'cat': l.get('target'), 'act': act, 'ord': o.get('ordinal') or 0, 'n': o.get('altText') or '', 'img': o.get('imageUrl') or ''}
+        # 12.34 (his 21.12 08:56 «yenə səhv göstərirsən»): the January sale tile («Ocak İndirimleri») opens a store VIEW, not a category —
+        # it is kept as «view:<id>», its games come from the sale newsale.py found in «All deals» (below)
+        if l.get('type') not in ('EMS_CATEGORY', 'EMS_VIEW') or not l.get('target') or 'QUICK_LINK' in act.upper(): return None
+        return {'cat': ('view:' if l.get('type') == 'EMS_VIEW' else '') + l.get('target'), 'act': act, 'ord': o.get('ordinal') or 0, 'n': o.get('altText') or '', 'img': o.get('imageUrl') or ''}
     def walk(o):
         if isinstance(o, dict):
             for v in o.values(): walk(v)
@@ -78,7 +80,7 @@ def row(p):
         if m and base: n = int(m.group(1) or m.group(2)); pp = round(base * (100 - n) / 100, 2); return [base, pp, n, 1] if 0 < pp < base else [base, base, 0]
     return [b or q, q or b, int(d) if d else 0]
 OUT = []
-for c in C.values():
+for c in [c for c in C.values() if not c['cat'].startswith('view:')]:
     G = collections.OrderedDict(); cnt = {}; ET = collections.Counter()
     for st, loc in (('tr', 'en-tr'), ('ua', 'uk-ua')):
         if st not in c['in']: continue
@@ -118,6 +120,41 @@ for c in C.values():
     maxd = max([x[2] for g in G.values() for x in (g['tr'], g['ua']) if x] or [0])
     OUT.append({'cat': c['cat'], 'act': c['act'], 'ord': c['ord'], 'n': c['n'], 'img': c['img'], 'in': c['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': psx.dmy(endAt) if endAt else '',
                 'g': [[g['id'], g['n'], g['img'], g['pf'], g['tr'], g['ua'], g.get('uaid') or '', g.get('c') or ''] for g in G.values()]})
+# 12.34: a VIEW tile (no category of its own): its games = the newest sale in pub/campaign.json (newsale.py, Sony's PROMO numbers from the
+# games' pages) whose games are not in the category tiles — all its PROMO parts that end on the same day are ONE sale (January: 6 parts)
+VIEWS = [c for c in C.values() if c['cat'].startswith('view:')]
+if VIEWS:
+    try:
+        CJ = json.load(open(os.path.join(ROOT, 'pub/campaign.json'))); DJ = {x['id']: x for x in json.load(open(os.path.join(ROOT, 'pub/deals.json'))).get('items', [])}
+    except Exception: CJ, DJ = {'list': []}, {}
+    have = set(g[0] for c in OUT for g in c['g']) | set(g[6] for c in OUT for g in c['g'] if len(g) > 6 and g[6])
+    today = int(time.strftime('%Y%m%d')); ymd = lambda d: int(d[6:10] + d[3:5] + d[0:2]) if re.match(r'^\d\d\.\d\d\.\d{4}$', d or '') else 0
+    free = [x for x in CJ.get('list', []) if ymd(x.get('end')) >= today and (x.get('all') or x.get('games'))]
+    free = [x for x in free if sum(1 for g in (x.get('all') or x.get('games')) if g.get('id') in have) < 0.5 * len(x.get('all') or x.get('games'))]
+    byEnd = collections.Counter()
+    for x in free: byEnd[x.get('end')] += len(x.get('all') or x.get('games'))
+    used = set()
+    for v in sorted(VIEWS, key=lambda c: c['ord']):
+        ends = [e for e, _ in byEnd.most_common() if e not in used]
+        if not ends: break
+        e = ends[0]; used.add(e); parts = [x for x in free if x.get('end') == e]
+        G = collections.OrderedDict()
+        def pr(o):
+            if not isinstance(o, dict) or not (o.get('b') or o.get('p')): return 0
+            d = re.sub(r'[^\d]', '', str(o.get('d') or '')); return [o.get('b') or o.get('p'), o.get('p') or o.get('b'), int(d) if d else 0]
+        for x in parts:
+            for g in x.get('all') or x.get('games'):
+                gid = g.get('id')
+                if not gid or gid in G: continue
+                D = DJ.get(gid) or {}; img = D.get('img') or g.get('img') or ''
+                if img.startswith(IMG): img = img[len(IMG):]
+                pf = sum(1 if f == 'PS4' else 2 if f == 'PS5' else 0 for f in (D.get('pf') or g.get('pf') or []))
+                G[gid] = [gid, D.get('n') or g.get('n') or '', img, pf, pr(D.get('tr')), pr(D.get('ua')), '', D.get('c') or '']
+        endAt = max([int(x.get('endAt') or 0) for x in parts] or [0])
+        maxd = max([q[2] for g in G.values() for q in (g[4], g[5]) if q] or [0])
+        cnt = {'tr': sum(1 for g in G.values() if g[4]), 'ua': sum(1 for g in G.values() if g[5])}
+        print('view', v['n'].get('tr') or v['n'].get('en'), 'parts', len(parts), 'games', len(G), 'end', e)
+        OUT.append({'cat': v['cat'], 'act': v['act'], 'ord': v['ord'], 'n': v['n'], 'img': v['img'], 'in': v['in'], 'cnt': cnt, 'maxd': maxd, 'endAt': endAt, 'end': e, 'parts': [x.get('id') for x in parts], 'g': list(G.values())})
 OUT.sort(key=lambda c: c['ord'])
 print('campaigns', [(c['n'].get('tr') or c['n'].get('en'), c['cnt'], c['maxd'], c['end'], len(c['g'])) for c in OUT])
 if not OUT: raise SystemExit('no campaigns read — keeping the old file')
