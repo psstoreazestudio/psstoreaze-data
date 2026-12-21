@@ -7,7 +7,8 @@ with sync_playwright() as p:
         u = r.url
         if 'graphql' in u and 'operationName' in u: print('OP', urllib.parse.unquote(u)[:600])
     pg.on('request', req)
-    pg.goto('https://store.playstation.com/tr-tr/pages/deals', wait_until='networkidle', timeout=90000)
+    pg.goto('https://store.playstation.com/tr-tr/pages/deals', wait_until='domcontentloaded', timeout=90000); pg.wait_for_timeout(15000)
+    for i in range(8): pg.mouse.wheel(0, 1500); pg.wait_for_timeout(1500)
     a = pg.locator('a[href*="%s"]' % V).first
     print('tile href', a.get_attribute('href') if a.count() else None)
     if a.count(): a.click(); pg.wait_for_timeout(8000); print('URL', pg.url)
