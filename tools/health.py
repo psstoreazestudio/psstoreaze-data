@@ -65,6 +65,7 @@ if bad: P.append(str(len(bad)) + " kartın şəkli açılmır: " + ", ".join(bad
 # 11.86.11 (his 10:44 screenshot: NHL 27 Deluxe twice in Endirim with 2 different end dates): the same game posted twice in one part of
 # the site — Endirim = the store sale list + his own ready posters together, as the site shows them
 import unicodedata as _u, re as _re
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import rule as _rl
 def _nk(t): t = _u.normalize("NFD", str(t or "")); t = "".join(c for c in t if _u.category(c) != "Mn").lower(); t = _re.sub(r"[™®©]", "", t); return _re.sub(r"[^a-z0-9]+", " ", t).strip()
 groups = []
 if V or S:
@@ -97,9 +98,9 @@ for name, L in groups:
         for j in range(i + 1, len(L)):
             a, b = L[i], L[j]
             if _diffreg(a, b): continue
-            if _p4(a) != _p4(b) or _cur(a) != _cur(b): continue
+            if _p4(a) != _p4(b) or _cur(a) != _cur(b) or {_rl.plat(a.get("pf"), a.get("t")), _rl.plat(b.get("pf"), b.get("t"))} == {"4", "5"}: continue
             ta, tb = _nk(a.get("t")), _nk(b.get("t")); na, nb = _nk(a.get("n")), _nk(b.get("n"))
-            if (ta and ta == tb) or (na and na == nb and _ed(a.get("t")) == _ed(b.get("t"))): P2[_f(j)] = _f(i)
+            if (ta and ta == tb) or (_rl.name(a.get("t")) and _rl.name(a.get("t")) == _rl.name(b.get("t")) and not _cur(a)) or (na and na == nb and _ed(a.get("t")) == _ed(b.get("t"))): P2[_f(j)] = _f(i)
     m = {}
     for i, it in enumerate(L): m.setdefault(_f(i), []).append(it)
     for a in m.values():

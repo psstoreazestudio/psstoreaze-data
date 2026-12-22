@@ -1,0 +1,427 @@
+[
+[
+{
+"t": "MINECRAFT PS4",
+"n": "Minecraft",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "Minecraft",
+"pf": [
+"PS4"
+]
+},
+true
+],
+[
+{
+"t": "MINECRAFT PS4",
+"n": "Minecraft",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "Minecraft",
+"pf": [
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "MINECRAFT",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Minecraft",
+"pf": [
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "MINECRAFT",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Minecraft",
+"pf": [
+"PS4"
+]
+},
+false
+],
+[
+{
+"t": "GOD OF WAR RAGNARÖK PS4",
+"n": "God of War Ragnarök",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "God of War Ragnarök",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "GOD OF WAR RAGNARÖK PS4",
+"n": "",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "God of War Ragnarök",
+"pf": [
+"PS4"
+]
+},
+true
+],
+[
+{
+"t": "GOD OF WAR RAGNARÖK",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "God of War Ragnarök",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "JUDGMENT PS4",
+"n": "",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "Judgment",
+"pf": [
+"PS4"
+]
+},
+true
+],
+[
+{
+"t": "HOGWARTS LEGACY PS4 VERSION PS4",
+"n": "",
+"pf": [
+"ps4"
+]
+},
+{
+"n": "Hogwarts Legacy PS4 Version",
+"pf": [
+"PS4"
+]
+},
+true
+],
+[
+{
+"t": "MADISON",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "MADiSON",
+"pf": [
+"PS4"
+]
+},
+true
+],
+[
+{
+"t": "MADISON",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "MADiSON",
+"pf": [
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "EA SPORTS FC 27",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "EA SPORTS FC™ 27 Standard Edition",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "EA SPORTS FC 27 ULTIMATE EDITION",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "EA SPORTS FC™ 27 Standard Edition",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "GTA V",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "Grand Theft Auto V (PS4 & PS5)",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "CALL OF DUTY: MODERN WARFARE II",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "Call of Duty®: Modern Warfare® II - Cross-Gen Bundle",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "CALL OF DUTY: MODERN WARFARE 4",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Call of Duty®: Modern Warfare® 4 - Vault Edition",
+"pf": [
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "THE QUARRY FOR",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "The Quarry for PS5",
+"pf": [
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "MAFIA: DEFINITIVE EDITION FOR",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Mafia: Definitive Edition for PS5",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "COMMANDOS: ORIGINS",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Commandos: Origins",
+"pf": [
+"PS4"
+]
+},
+false
+],
+[
+{
+"t": "BIOSHOCK: LEGACY EDITION",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "BIOSHOCK INFINITE: LEGACY EDITION",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "SNOWRUNNER",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "Warm Snow",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "ASSASSIN’S CREED MIRAGE - MASTER ASSASSIN EDITION",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "Assassin's Creed Mirage",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+false
+],
+[
+{
+"t": "WRECKFEST PLAYSTATION5 VERSION",
+"n": "",
+"pf": [
+"ps5"
+]
+},
+{
+"n": "Wreckfest PlayStation®5 Version",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "RESIDENT EVIL 4",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "Resident Evil IV",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+],
+[
+{
+"t": "IT TAKES TWO",
+"n": "",
+"pf": [
+"ps4",
+"ps5"
+]
+},
+{
+"n": "It Takes Two PS4™ & PS5™",
+"pf": [
+"PS4",
+"PS5"
+]
+},
+true
+]
+]
