@@ -1,10 +1,12 @@
 {
- "at": 1797834934279,
- "ok": true,
- "problems": [],
+ "at": 1797920777269,
+ "ok": false,
+ "problems": [
+  "3 oyun saytda iki dəfə var: Medieval Dynasty, God of War Ragnarök, Horizon Forbidden West — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər"
+ ],
  "badimg": [],
  "checked": {
-  "images": 382,
-  "home_sec": 0.5
+  "images": 609,
+  "home_sec": 0.7
  }
 }
