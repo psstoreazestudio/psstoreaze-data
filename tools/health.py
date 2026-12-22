@@ -82,6 +82,10 @@ def _rg(x):
     if k: return k.group(1).lower()
     m = _re.search(r" (tr|ukr|ua|turkiye|ukrayna) ", " " + _re.sub(r"[^a-z0-9]+", " ", str(x.get("t") or "").lower()) + " ")
     return ("tr" if m.group(1) in ("tr", "turkiye") else "ua") if m else ""
+# 22.12.2026 (his 11:05: «God of War'ın PS4 versiya ayrı, PS5 versiya ayrı — bildirişdə niyə gəlir?»): the app's 12.36.2 rule was missing here — a post whose
+# name ends with PS4 is the PS4-only product, never a double of the plain one; an in-game currency post is never the game itself (12.35.3)
+def _p4(x): return bool(_re.search(r"\sPS4\s*$", str(x.get("t") or "").strip(), _re.I))
+def _cur(x): return str(x.get("k") or "").startswith("cur:")
 def _diffreg(a, b): ra, rb = _rg(a), _rg(b); return bool(ra and rb and ra != rb)
 dups = []
 for name, L in groups:
@@ -93,6 +97,7 @@ for name, L in groups:
         for j in range(i + 1, len(L)):
             a, b = L[i], L[j]
             if _diffreg(a, b): continue
+            if _p4(a) != _p4(b) or _cur(a) != _cur(b): continue
             ta, tb = _nk(a.get("t")), _nk(b.get("t")); na, nb = _nk(a.get("n")), _nk(b.get("n"))
             if (ta and ta == tb) or (na and na == nb and _ed(a.get("t")) == _ed(b.get("t"))): P2[_f(j)] = _f(i)
     m = {}
