@@ -1,0 +1,22 @@
+# his pick 42 (22.12.2026): every edition its own PS Store number. By hand first; every night at 03:20 Baku after that (only «pid» is written)
+name: ednums
+on:
+  workflow_dispatch:
+    inputs: { write: { description: "1 = write", default: "" } }
+permissions: { contents: write }
+concurrency: { group: ednums, cancel-in-progress: false }
+jobs:
+  ednums:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env: { W: "${{ inputs.write }}" }
+        run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          for i in 1 2 3; do
+            python3 tools/ednums.py $([ "$W" = "1" ] && echo --write)
+            git add pub/ednums.json pub/vitrin.json pub/site.json; git diff --cached --quiet && exit 0
+            git commit -qm "nəşr nömrələri: yoxlama"; git push -q && exit 0
+            git fetch -q && git reset -q --hard origin/main; sleep 3
+          done; exit 1
