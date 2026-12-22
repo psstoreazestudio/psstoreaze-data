@@ -2,7 +2,7 @@
 # much shorter → a note at once, instead of silently showing yesterday's prices; it clears itself when the list is back.
 import json, os, sys, time, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import alerts
-L = [('deals', 'pub/deals.json', 'items', 20, 'Endirim siyahısı'), ('storecamp', 'pub/storecamp.json', 'list', 34, 'Kampaniyalar'), ('newgames', 'pub/newgames.json', 'items', 20, 'Ön sifariş və yeni oyunlar'),
+L = [('deals', 'pub/deals.json', 'items', 15, 'Endirim siyahısı'), ('storecamp', 'pub/storecamp.json', 'list', 34, 'Kampaniyalar'), ('newgames', 'pub/newgames.json', 'items', 20, 'Ön sifariş və yeni oyunlar'),
      ('subs', 'pub/subs.json', None, 20, 'PS Plus və EA Play qiymətləri'), ('pricecheck', 'pub/pricecheck.json', 'items', 40, 'Saytdakı oyunların gecə yoxlanışı')]
 def main():
     for id, p, k, hours, az in L:
