@@ -1,0 +1,22 @@
+# his picks 23 (exact release hour) and 95 (prices read two ways): apart from deals.yml, so a slow store page never holds the sale list back
+name: extra
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 5,17 * * *'
+permissions: { contents: write }
+concurrency: { group: extra, cancel-in-progress: false }
+jobs:
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, ref: main }
+      - run: timeout 700 python3 tools/reltime.py || true
+      - run: timeout 1200 python3 tools/two.py || true
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          for f in pub/reltime.json pub/pricetwo.json; do [ -f $f ] && git add $f; done; git diff --cached --quiet && exit 0
+          git commit -qm "çıxış saatı / iki yoldan qiymət"
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep 3; done; exit 1

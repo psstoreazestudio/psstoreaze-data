@@ -24,8 +24,6 @@ jobs:
       - run: python3 tools/catalog.py || true
       - run: python3 tools/couch.py || true
       - run: python3 tools/catsale.py || true
-      - run: python3 tools/reltime.py || true   # 22.12.2026 his pick 23: the exact hour a pre-order opens
-      - run: python3 tools/two.py || true   # 22.12.2026 his pick 95: prices read two ways
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           git add pub/dealseen.json 2>/dev/null; git add pub/pricetwo.json 2>/dev/null; git add pub/reltime.json 2>/dev/null; git add pub/eaplay.json 2>/dev/null; git add pub/deals.json pub/subs.json pub/newgames.json pub/changes.json pub/shots.json pub/trailers.json pub/catalog.json 2>/dev/null; git add pub/couch.json 2>/dev/null; git add pub/catsale.json 2>/dev/null; git add pub/pricemin.json pub/genres.json 2>/dev/null; git add pub/deals.json

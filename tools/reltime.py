@@ -14,8 +14,11 @@ def main():
     ids = [i for i in dict.fromkeys(ids) if i and '_00-' in i]
     try: old = json.load(open('pub/reltime.json'))['g']
     except Exception: old = {}
-    G = {}
+    G = {}; T0 = time.time(); ids = ids[:80]
     for i in ids:
+        if time.time() - T0 > 480: # a slow store: what is already known stays
+            if i in old and max(old[i]) > time.time() * 1000 - 3 * 864e5: G[i] = old[i]
+            continue
         a = [ms(psx.get('https://store.playstation.com/%s/product/%s' % (l, i), tries=2)) for l in ('en-tr', 'uk-ua')]; o = old.get(i) or [0, 0]
         r = [a[0] or o[0], a[1] or o[1]]
         if max(r) > time.time() * 1000 - 3 * 864e5: G[i] = r
