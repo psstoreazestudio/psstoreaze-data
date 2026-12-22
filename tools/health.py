@@ -117,6 +117,15 @@ if V and V.get("games"):
 for u in ("/sitemap.xml", "/robots.txt"):
     s, _ = get(SITE + u, head=False)
     if s != 200: P.append(u + " açılmır (" + str(s) + ")")
+# his pick 70 «Səhvdir» (22.12.2026): a case he called wrong is left out. The doubles line is judged game by game («dup:<name>»)
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import alerts
+SK = alerts.skips(); dn = lambda a: "dup:" + _nk(a[0].get("n") or a[0].get("t"))
+if dups and any(dn(a) in SK for _, a in dups):
+    dups = [x for x in dups if dn(x[1]) not in SK]; i = next((k for k, x in enumerate(P) if "iki dəfə var" in x), None)
+    if i is not None:
+        if dups: P[i] = str(len(dups)) + " oyun saytda iki dəfə var: " + ", ".join((a[0].get("n") or a[0].get("t") or "?") for _, a in dups[:4]) + (" …" if len(dups) > 4 else "") + " — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər"
+        else: P.pop(i)
+P = [x for x in P if alerts.nkey(x) not in SK]
 out = {"at": int(time.time() * 1000), "ok": not P, "problems": P, "badimg": badimg[:60], "dups": [[n, [i.get("t") for i in a]] for n, a in dups][:60], "checked": {"images": len(cards), "home_sec": sec}}
 old = None
 try: old = json.load(open("pub/health.json"))

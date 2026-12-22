@@ -1,0 +1,22 @@
+# his pick 31 (22.12.2026): each game's price history → pub/phist.json (the app: Sayt → Qiymət tarixçəsi)
+name: phist
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: ['pub/vitrin.json', 'pub/site.json'] }
+permissions: { contents: write }
+concurrency: { group: phist, cancel-in-progress: false }
+jobs:
+  h:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 60 }
+      - env: { BEFORE: "${{ github.event.before }}" }
+        run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"; END=$(git rev-parse HEAD)
+          for i in 1 2 3 4; do
+            python3 tools/phist.py; git add pub/phist.json; git diff --cached --quiet && exit 0
+            git commit -qm "qiymət tarixçəsi"; git push -q && exit 0
+            git fetch -q && git reset -q --hard origin/main; sleep 2
+          done; exit 1
