@@ -17,6 +17,7 @@ jobs:
       - run: python3 tools/fresh.py
       - run: python3 tools/sop.py || true
       - run: python3 tools/covers.py || true
+      - run: curl -sL -m 30 -A "psstoreaze-clock" "https://www.psstoreaze.com/api/review?wl=due" || true   # his pick 23: letters whose five minutes are over
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           git add -A pub; git diff --cached --quiet && exit 0
