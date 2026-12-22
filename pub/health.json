@@ -1,10 +1,11 @@
 {
- "at": 1797923413040,
+ "at": 1797926167036,
  "ok": true,
  "problems": [],
  "badimg": [],
+ "dups": [],
  "checked": {
   "images": 609,
-  "home_sec": 0.7
+  "home_sec": 0.5
  }
 }
