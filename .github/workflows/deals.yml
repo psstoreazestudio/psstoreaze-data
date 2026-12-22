@@ -13,6 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/deals.py
+      # 22.12: the list is saved at once (8 min), not after all the other steps (40 min); what comes later cannot lose it
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          for f in pub/deals.json pub/dealseen.json; do if [ -e "$f" ]; then git add -A "$f" || true; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -m "deals: PS Store endirimləri"
+          for i in 1 2 3; do git pull --rebase --autostash -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep 3; done; echo "later"
       - run: python3 tools/genres.py || true
       - run: python3 tools/pricemin.py || true
       - run: python3 tools/plusdeals.py || true
