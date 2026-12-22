@@ -24,4 +24,4 @@ jobs:
           git add pub/og.jpg pub/og
           git diff --cached --quiet && exit 0
           git commit -m "og: link önizləməsi"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep 3; done; exit 1

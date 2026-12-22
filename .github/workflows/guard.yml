@@ -19,7 +19,7 @@ jobs:
           for i in 1 2 3 4; do
             python3 tools/guard.py
             [ -f .guard ] || exit 0
-            M="$(cat .guard)"; rm -f .guard; git add pub/vitrin.json pub/alerts.json; git commit -qm "$M"
+            M="$(cat .guard)"; rm -f .guard; git add pub/vitrin.json; [ ! -e pub/alerts.json ] || git add pub/alerts.json; git commit -qm "$M"
             git push -q && exit 0
             git reset -q --hard HEAD~1; git pull -q --rebase; sleep 2
           done; exit 1
