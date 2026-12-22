@@ -51,7 +51,7 @@ def posts(V, S):
     return [(w, g) for w, g in L if g.get('t') and not str(g.get('k') or '').startswith(('cur:', 'svc'))]
 def num(g):
     m = R.search(str(g.get('pid') or g.get('lgs') or '')); return m.group(0) if m else ''
-def choose(title, pool):
+def choose(title, pool, cur=''):
     """pool {id: (name, edition, class, platforms)} → (id, why)"""
     p4 = isp4(title); t = re.sub(r'\sPS4\s*$', '', title, flags=re.I); want, wed = core(t), ed(t); hit = []
     for i, (n, e, c, pf) in pool.items():
@@ -64,6 +64,9 @@ def choose(title, pool):
     only5 = [i for i in hit if 'PS5' in (pool[i][3] or []) or not pool[i][3] and '-PPSA' in i]; only4 = [i for i in hit if (pool[i][3] or []) == ['PS4'] or not pool[i][3] and '-CUSA' in i]
     if p4: hit = only4
     elif len(hit) > 1: hit = only5 or hit
+    # several left: the very same words → the same game code as the number it has now → the number it has now
+    for f in (lambda i: nk(pool[i][0]) == nk(t), lambda i: i.split('_')[0] == cur.split('_')[0], lambda i: i == cur):
+        if len(hit) > 1: hit = [i for i in hit if f(i)] or hit
     if len(hit) == 1: return hit[0], ''
     return '', ('PS4 nömrəsi tapılmadı' if not hit else '%d uyğun nömrə var' % len(hit))
 def run(write, page=None):
@@ -89,7 +92,7 @@ def run(write, page=None):
                 q = pool.get(i); pool[i] = (v[0] or (q or [''])[0], v[1], v[2] or (q or ['', '', ''])[2], v[3] or (q or ['', '', '', []])[3])
         got = {}
         for g in L:
-            i, why = choose(g['t'], pool); got[g['t']] = (i, why, g)
+            i, why = choose(g['t'], pool, n); got[g['t']] = (i, why, g)
         for t, (i, why, g) in got.items():
             if i and sum(1 for x in got.values() if x[0] == i) > 1 and len(set(nk(x[2]['t']) for x in got.values() if x[0] == i)) > 1: i, why = '', 'iki post eyni nəşrə düşür'
             if i and i != n and i in taken: i, why = '', 'bu nömrə başqa postdadır'
