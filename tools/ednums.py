@@ -92,7 +92,9 @@ def run(write, page=None):
                 q = pool.get(i); pool[i] = (v[0] or (q or [''])[0], v[1], v[2] or (q or ['', '', ''])[2], v[3] or (q or ['', '', '', []])[3])
         got = {}
         for g in L:
-            i, why = choose(g['t'], pool, n); got[g['t']] = (i, why, g)
+            i, why = choose(g['t'], pool, n)
+            if not i: i, w2 = choose(g['t'], {k: (v[0], '', v[2], v[3]) for k, v in pool.items()}, n)   # an edition label of the page that says something else: the names alone
+            got[g['t']] = (i, why, g)
         for t, (i, why, g) in got.items():
             if i and sum(1 for x in got.values() if x[0] == i) > 1 and len(set(nk(x[2]['t']) for x in got.values() if x[0] == i)) > 1: i, why = '', 'iki post eyni nəşrə düşür'
             if i and i != n and i in taken: i, why = '', 'bu nömrə başqa postdadır'

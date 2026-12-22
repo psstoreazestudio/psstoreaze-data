@@ -3,6 +3,8 @@ name: ednums
 on:
   workflow_dispatch:
     inputs: { write: { description: "1 = write", default: "" } }
+  schedule:
+    - cron: "20 23 * * *"
 permissions: { contents: write }
 concurrency: { group: ednums, cancel-in-progress: false }
 jobs:
@@ -15,7 +17,7 @@ jobs:
         run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           for i in 1 2 3; do
-            python3 tools/ednums.py $([ "$W" = "1" ] && echo --write)
+            python3 tools/ednums.py $({ [ "$W" = "1" ] || [ "${{ github.event_name }}" = "schedule" ]; } && echo --write)
             git add pub/ednums.json pub/vitrin.json pub/site.json; git diff --cached --quiet && exit 0
             git commit -qm "nəşr nömrələri: yoxlama"; git push -q && exit 0
             git fetch -q && git reset -q --hard origin/main; sleep 3
