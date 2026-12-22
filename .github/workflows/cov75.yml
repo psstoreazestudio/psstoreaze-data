@@ -1,0 +1,23 @@
+name: cov75
+on: { push: { branches: [t-cov75] } }
+permissions: { contents: write }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p cov75; python3 - <<'P'
+          import json, urllib.request
+          for i, g in enumerate(json.load(open('pick.json'))):
+              open('cov75/%d.png' % i, 'wb').write(urllib.request.urlopen(urllib.request.Request(g['ps'] + '?w=1024', headers={'User-Agent': 'Mozilla/5.0'}), timeout=40).read())
+          P
+          curl -s -A 'Mozilla/5.0' 'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900' > cov75/f.css; cat cov75/f.css
+          python3 - <<'P'
+          import re, urllib.request
+          c = open('cov75/f.css').read()
+          for m in re.findall(r'@font-face \{(.*?)\}', c, re.S):
+              s = re.search(r'font-style: (\w+)', m)[1]; w = re.search(r'font-weight: (\d+)', m)[1]; u = re.search(r'url\((.*?)\)', m)[1]
+              open('cov75/%s%s.ttf' % (s[0], w), 'wb').write(urllib.request.urlopen(u).read()) if 'unicode-range' not in m else None
+          P
+          git config user.name x; git config user.email x@users.noreply.github.com; git add -A; git commit -qm covers; git push -q
