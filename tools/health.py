@@ -126,7 +126,7 @@ if dups and any(dn(a) in SK for _, a in dups):
         if dups: P[i] = str(len(dups)) + " oyun saytda iki dəfə var: " + ", ".join((a[0].get("n") or a[0].get("t") or "?") for _, a in dups[:4]) + (" …" if len(dups) > 4 else "") + " — Sayt → Hər şey qaydasındadır? → Saytda təkrar posterlər"
         else: P.pop(i)
 P = [x for x in P if alerts.nkey(x) not in SK]
-out = {"at": int(time.time() * 1000), "ok": not P, "problems": P, "badimg": badimg[:60], "dups": [[n, [i.get("t") for i in a]] for n, a in dups][:60], "checked": {"images": len(cards), "home_sec": sec}}
+out = {"at": int(time.time() * 1000), "ok": not P, "problems": P, "badimg": badimg[:60], "dups": [[n, [i.get("t") for i in a], dn(a)] for n, a in dups][:60], "checked": {"images": len(cards), "home_sec": sec}}
 old = None
 try: old = json.load(open("pub/health.json"))
 except Exception: pass
