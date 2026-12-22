@@ -117,7 +117,7 @@ if V and V.get("games"):
 for u in ("/sitemap.xml", "/robots.txt"):
     s, _ = get(SITE + u, head=False)
     if s != 200: P.append(u + " açılmır (" + str(s) + ")")
-out = {"at": int(time.time() * 1000), "ok": not P, "problems": P, "badimg": badimg[:60], "checked": {"images": len(cards), "home_sec": sec}}
+out = {"at": int(time.time() * 1000), "ok": not P, "problems": P, "badimg": badimg[:60], "dups": [[n, [i.get("t") for i in a]] for n, a in dups][:60], "checked": {"images": len(cards), "home_sec": sec}}
 old = None
 try: old = json.load(open("pub/health.json"))
 except Exception: pass

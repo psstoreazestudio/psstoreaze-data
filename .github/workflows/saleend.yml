@@ -1,0 +1,19 @@
+# his pick 40 (22.12.2026): right after a sale's end (03:59 Baku) → the deals list is read at once (the site prices follow at 04:35, pricecheck.yml)
+name: saleend
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 0 * * *'
+permissions: { contents: read, actions: write }
+concurrency: { group: saleend, cancel-in-progress: true }
+jobs:
+  end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/saleend.py
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -f .saleend ] || exit 0
+          for w in deals; do gh api -X POST "repos/${{ github.repository }}/actions/workflows/$w.yml/dispatches" -f ref=main; done

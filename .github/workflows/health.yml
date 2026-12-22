@@ -17,7 +17,8 @@ jobs:
       - run: python tools/health.py
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/health.json
+          echo "{\"at\": $(date +%s)000}" > pub/ping.json   # his pick 73: the daily silent signal the phone must see
+          git add pub/health.json pub/ping.json
           git diff --cached --quiet && exit 0
           git commit -m "health: saytın səhər yoxlaması"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

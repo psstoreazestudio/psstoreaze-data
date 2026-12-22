@@ -24,9 +24,10 @@ jobs:
       - run: python3 tools/catalog.py || true
       - run: python3 tools/couch.py || true
       - run: python3 tools/catsale.py || true
+      - run: python3 tools/neweds.py || true   # his pick 44
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/dealseen.json 2>/dev/null; git add pub/pricetwo.json 2>/dev/null; git add pub/reltime.json 2>/dev/null; git add pub/eaplay.json 2>/dev/null; git add pub/deals.json pub/subs.json pub/newgames.json pub/changes.json pub/shots.json pub/trailers.json pub/catalog.json 2>/dev/null; git add pub/couch.json 2>/dev/null; git add pub/catsale.json 2>/dev/null; git add pub/pricemin.json pub/genres.json 2>/dev/null; git add pub/deals.json
+          git add pub/neweds.json pub/alerts.json 2>/dev/null; git add pub/dealseen.json 2>/dev/null; git add pub/pricetwo.json 2>/dev/null; git add pub/reltime.json 2>/dev/null; git add pub/eaplay.json 2>/dev/null; git add pub/deals.json pub/subs.json pub/newgames.json pub/changes.json pub/shots.json pub/trailers.json pub/catalog.json 2>/dev/null; git add pub/couch.json 2>/dev/null; git add pub/catsale.json 2>/dev/null; git add pub/pricemin.json pub/genres.json 2>/dev/null; git add pub/deals.json
           git diff --cached --quiet && exit 0
           git commit -m "deals: PS Store endirimləri"
           for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep 3; done; exit 1

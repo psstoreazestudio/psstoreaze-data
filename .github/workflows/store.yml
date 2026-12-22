@@ -1,8 +1,10 @@
 # 11.47 the whole PS Store (TR + UKR, on sale or not, by kind) for the app's PS Store section → pub/store/*.json
-# ONLY by hand (his rule 09.12: pulled once; renewed only when he presses "Mağazanı yenilə" in the app — no schedule)
+# by hand (his button «Mağazanı yenilə») and, his pick 41 of 22.12.2026, by itself once a week: the night to Monday, 02:17 Baku
 name: store
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * 0'
 permissions:
   contents: write
 concurrency: { group: store, cancel-in-progress: false }
