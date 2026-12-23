@@ -3,7 +3,7 @@ name: og
 on:
   push:
     branches: [main]
-    paths: ['pub/vitrin.json', 'pub/site.json']
+    paths: ['pub/vitrin.json', 'pub/site.json', 'tools/og.py', 'tools/hol.py']
   workflow_dispatch:
   schedule:
     - cron: '7 21 * * *'

@@ -9,18 +9,24 @@ def dmy(x):
     m = re.match(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$', str(x or ''))
     return datetime.date(int(m[3]), int(m[2]), int(m[1])) if m else None
 today = datetime.date.today()
+import sys; sys.path.insert(0, R); import hol; HK = hol.key(s)  # 23.12: the holiday the site wears now ('' = none)
 games = [g for g in v.get('games', []) if (dmy(g.get('to') or v.get('to')) or today) >= today]
 # his 16:44 (21.12): the preview said «21.01.2027-dək» because ONE game (FFXIV) ends then — the date most of the sale ends wins
 _ds = [d for d in (dmy(g.get('to') or v.get('to')) for g in games) if d]
 last = (sorted(collections.Counter(_ds).items(), key=lambda kv: (-kv[1], -kv[0].toordinal()))[0][0] if _ds else None) if games else None
 name = (v.get('name') or '').strip()
 W, H = 1200, 630
-img = Image.new('RGB', (W, H)); d = ImageDraw.Draw(img)
-for x in range(W):
-    t = x / W; d.line([(x, 0), (x, H)], fill=(int(8 + 10 * t), int(18 + 30 * t), int(48 - 10 * t)))
-logo = Image.open(os.path.join(R, 'icon-192.png')).convert('RGBA').resize((92, 92)); img.paste(logo, (48, 40), logo)
-d.text((156, 44), 'PsStore', font=F(58), fill=(43, 140, 255)); w = d.textlength('PsStore', font=F(58)); d.text((156 + w, 44), 'Aze', font=F(58), fill=(61, 220, 90))
-d.text((158, 108), 'PlayStation dünyasına dair hər şey!', font=F(24), fill=(200, 215, 235))
+def ground(w=W, h=H, land=150, big=False):
+    if HK: return hol.bg(w, h, HK, land, big)
+    g0 = Image.new('RGB', (w, h)); d0 = ImageDraw.Draw(g0)
+    for x in range(w):
+        t = x / w; d0.line([(x, 0), (x, h)], fill=(int(8 + 10 * t), int(18 + 30 * t), int(48 - 10 * t)))
+    return g0
+def brand(im, dd):
+    if HK in ('ny',): sa = hol.art('santa', 104); im.paste(sa, (W - sa.width - 40, 26), sa)
+    im.paste(logo, (48, 40), logo); hol.name(im, 154, 38, 60); dd.text((158, 110), 'PlayStation dünyasına dair hər şey!', font=F(24), fill=(214, 228, 250))
+img = ground(big=True); d = ImageDraw.Draw(img)
+logo = Image.open(os.path.join(R, 'icon-192.png')).convert('RGBA').resize((92, 92)); brand(img, d)
 top = 168
 if name and games:
     up = name.replace('i', 'İ').upper()
@@ -31,6 +37,7 @@ if name and games:
     if last:
         lt = last.strftime('%d.%m.%Y') + '-dək'; lw = d.textlength(lt, font=F(32))
         d.rounded_rectangle((1128 - lw - 44, top + 16, 1128, top + 68), radius=12, fill=(17, 17, 17)); d.text((1128 - lw - 22, top + 22), lt, font=F(32), fill=(251, 191, 36))
+    if HK in ('ny', 'nyp'): hol.snow(img, 48, 1152, top)
     top += 104
 else:
     top += 10
@@ -48,11 +55,14 @@ if len(paths) < 4:
             if os.path.isfile(p) and p not in paths: paths.append(p)
             if len(paths) == 4: break
         if len(paths) == 4: break
-x = 48; ph = H - top - 28
+x = 48; ph = H - top - (52 if HK else 28)
 for p in paths:
     im = Image.open(p).convert('RGB'); w = int(im.width * ph / im.height); im = im.resize((w, ph))
     if x + w > W - 40: break
     m = Image.new('L', (w, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w, ph), radius=18, fill=255); img.paste(im, (x, top), m); x += w + 16
+def tree(im, x):  # the empty place on the right gets the lit tree
+    if HK in ('ny', 'nyp') and x < W - 170: t = hol.art('tree', 300); im.paste(t, (max(x, W - t.width - 6), H - 330), t)
+tree(img, x)
 out = os.path.join(ROOT, 'pub/og.jpg'); tmp = out + '.new.jpg'
 img.save(tmp, quality=86, optimize=True)
 old = open(out, 'rb').read() if os.path.exists(out) else b''
@@ -63,12 +73,7 @@ else: os.replace(tmp, out); print('og: updated', name, last, len(paths))
 # 11.23 (his wish 07.12 19:12): every section's link (psstoreaze.com/b/<name>) has its own preview picture: pub/og/<name>.jpg —
 # logo, a yellow strip with the section's name (and the sale's last day for Endirim) and that section's first 4 posters
 def card(label, end, files, out):
-    im = Image.new('RGB', (W, H)); dd = ImageDraw.Draw(im)
-    for x in range(W):
-        t = x / W; dd.line([(x, 0), (x, H)], fill=(int(8 + 10 * t), int(18 + 30 * t), int(48 - 10 * t)))
-    im.paste(logo, (48, 40), logo)
-    dd.text((156, 44), 'PsStore', font=F(58), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(58)); dd.text((156 + ww, 44), 'Aze', font=F(58), fill=(61, 220, 90))
-    dd.text((158, 108), 'PlayStation dünyasına dair hər şey!', font=F(24), fill=(200, 215, 235))
+    im = ground(big=True); dd = ImageDraw.Draw(im); brand(im, dd)
     tp = 168; up = label.replace('i', 'İ').upper()
     dd.rounded_rectangle((48, tp, 1152, tp + 84), radius=20, fill=(251, 191, 36)); fs = 40
     while fs > 24 and dd.textlength(up, font=F(fs)) > (700 if end else 1040): fs -= 2
@@ -76,13 +81,15 @@ def card(label, end, files, out):
     if end:
         lt = end + '-dək'; lw = dd.textlength(lt, font=F(32))
         dd.rounded_rectangle((1128 - lw - 44, tp + 16, 1128, tp + 68), radius=12, fill=(17, 17, 17)); dd.text((1128 - lw - 22, tp + 22), lt, font=F(32), fill=(251, 191, 36))
-    tp += 104; x = 48; ph = H - tp - 28
+    if HK in ('ny', 'nyp'): hol.snow(im, 48, 1152, tp)
+    tp += 104; x = 48; ph = H - tp - (52 if HK else 28)
     for f in files:
         try: pim = Image.open(f).convert('RGB')
         except Exception: continue
         w = int(pim.width * ph / pim.height); pim = pim.resize((w, ph))
         if x + w > W - 40: break
         m = Image.new('L', (w, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w, ph), radius=18, fill=255); im.paste(pim, (x, tp), m); x += w + 16
+    tree(im, x)
     os.makedirs(os.path.dirname(out), exist_ok=True); tmp = out + '.new.jpg'; im.save(tmp, quality=84, optimize=True)
     if os.path.exists(out) and hashlib.md5(open(out, 'rb').read()).digest() == hashlib.md5(open(tmp, 'rb').read()).digest(): os.remove(tmp); return False
     os.replace(tmp, out); return True
@@ -148,8 +155,8 @@ def cover(g):
         except Exception as e: print('og g skip', g.get('t'), e)
     return None, ''
 def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + the PS Plus price under each store's price  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
-    im=Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
-    for y in range(S):
+    im=ground(S,S,120) if HK else Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
+    for y in range(0 if HK else S):
         q=y/S; dd.line([(0,y),(S,y)], fill=(int(8+10*q),int(18+30*q),int(48-10*q)))
     # the cover on the left half, full height
     cw=270; ch=S-40; r=cv.width/cv.height
@@ -179,10 +186,24 @@ def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + t
         else:
             aw=dd.textlength('AZN',font=F(34)); dd.text((x0+(w-aw)/2,y+bh-50),'AZN',font=F(34),fill=(190,205,230))
         y+=bh+14
+    if HK in ('ny','nyp'): hol.snow(im, x0, x0+w, 20)
     if end:
         t=end+'-dək'; tw=dd.textlength(t,font=F(32)); dd.rounded_rectangle((x0,y,x0+w,y+56),radius=14,fill=(251,191,36)); dd.text((x0+(w-tw)/2,y+9),t,font=F(32),fill=(17,17,17))
     return im
 
+# a new holiday redraws every card: the store covers are read side by side, not one after another
+import concurrent.futures as cf
+CV = {}
+def pre(g):
+    try: CV[id(g)] = cover(g)
+    except Exception: pass
+_sn, _need = set(), []
+for g, end, rel in allg:
+    t = g.get('t')
+    if not t or not (g.get('tr') or g.get('ua')) or slugN(t) in _sn: continue
+    _sn.add(slugN(t)); src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or ''); sl = slugN(t)
+    if src and not (GH.get(sl) == hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK]).encode()).hexdigest()[:12] and os.path.exists(os.path.join(ROOT, 'pub/og/g', sl + '.jpg'))): _need.append(g)
+with cf.ThreadPoolExecutor(10) as ex_: list(ex_.map(pre, _need))
 seen = set()
 for g, end, rel in allg:
     t = g.get('t')
@@ -191,22 +212,20 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v5']).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK]).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
     if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
-    cv, _ = cover(g)
+    cv, _ = CV.pop(id(g), None) or cover(g)
     if cv is None:
         if sl in GH and os.path.exists(out): keep[sl] = GH[sl]  # the store did not answer: the old card stays until next time
         continue
     keep[sl] = sig
-    im = Image.new('RGB', (W, H)); dd = ImageDraw.Draw(im)
-    for x in range(W):
-        q = x / W; dd.line([(x, 0), (x, H)], fill=(int(8 + 10 * q), int(18 + 30 * q), int(48 - 10 * q)))
+    im = ground(); dd = ImageDraw.Draw(im)
     ch = H - 60; cw = int(cv.width * ch / cv.height)
     if cw > 520: cw = 520; ch = int(cv.height * cw / cv.width)
     cv = cv.resize((cw, ch)); m = Image.new('L', (cw, ch), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw, ch), radius=22, fill=255); im.paste(cv, (30, (H - ch) // 2), m)
     x0 = 30 + cw + 44; mw = W - x0 - 40
-    lg = logo.resize((52, 52)); im.paste(lg, (x0, 40), lg); dd.text((x0 + 64, 44), 'PsStore', font=F(34), fill=(43, 140, 255)); ww = dd.textlength('PsStore', font=F(34)); dd.text((x0 + 64 + ww, 44), 'Aze', font=F(34), fill=(61, 220, 90))
+    lg = logo.resize((52, 52)); im.paste(lg, (x0, 40), lg); hol.name(im, x0 + 62, 43, 36)
     fs = 42; up = t.replace('i', 'İ').upper()
     while fs > 26 and len(wrap(dd, up, F(fs), mw)) > 2: fs -= 2
     y = 118
@@ -221,6 +240,7 @@ for g, end, rel in allg:
         while pf > 40 and px + dd.textlength(pt, font=F(pf)) + 90 + plw > x0 + mw: pf -= 4
         dd.text((px, y + (bh - pf * 1.2) / 2), pt, font=F(pf), fill=(255, 255, 255)); pw = dd.textlength(pt, font=F(pf)); dd.text((px + pw + 10, y + bh / 2 - 6), 'AZN', font=F(30), fill=(190, 205, 230))
         if pl: bx1 = x0 + mw - 16; dd.rounded_rectangle((bx1 - plw, y + 24, bx1, y + 68), radius=12, fill=(255, 214, 10)); dd.text((bx1 - plw + 14, y + 29), pl, font=F(28), fill=(17, 17, 17))
+        if HK in ('ny', 'nyp') and lab == 'TR': hol.snow(im, x0, x0 + mw, y)
         y += bh + 14
     note = ('Endirim ' + end + '-dək') if end else ('Çıxış: ' + rel) if rel else ''
     if note: y += 4; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
