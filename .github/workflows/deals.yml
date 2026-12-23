@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/deals.py
+      - run: python3 tools/pricemin.py || true   # 24.12: the first save already carries the lowest prices («Rekord ucuz» was missing for 40 minutes)
       # 22.12: the list is saved at once (8 min), not after all the other steps (40 min); what comes later cannot lose it
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
@@ -35,7 +36,7 @@ jobs:
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
           # 22.12: a file that does not exist (alerts.json is deleted when there is no alert) stopped the whole save: each is added only if it is there
-          for f in pub/neweds.json pub/alerts.json pub/dealseen.json pub/pricetwo.json pub/reltime.json pub/eaplay.json pub/deals.json pub/subs.json pub/newgames.json pub/changes.json pub/shots.json pub/trailers.json pub/catalog.json pub/couch.json pub/catsale.json pub/pricemin.json pub/genres.json; do if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A "$f" || true; fi; done
+          for f in pub/neweds.json pub/alerts.json pub/dealseen.json pub/pricetwo.json pub/reltime.json pub/eaplay.json pub/deals.json pub/subs.json pub/newgames.json pub/changes.json pub/shots.json pub/trailers.json pub/catalog.json pub/couch.json pub/catsale.json pub/pricemin.json pub/lows.json pub/genres.json; do if [ -e "$f" ] || git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git add -A "$f" || true; fi; done
           git diff --cached --quiet && exit 0
           git commit -m "deals: PS Store endirimləri"
           for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep 3; done; exit 1

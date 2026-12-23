@@ -58,3 +58,30 @@ except Exception as e: print('annotate', e)
 D['at'] = int(time.time() * 1000)
 json.dump(D, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('pricemin', len(M), 'items, since', D.get('since'))
+
+# 12.67 (his 24.12 pick «Rekord ucuz kartda işıq»): the site's own sale posts whose store price is at its lowest since we watch it → pub/lows.json (small: titles only). The same rule as the app's isRec.
+try:
+    import re
+    dd = json.load(open(os.path.join(ROOT, 'pub', 'deals.json'))).get('items') or []; vt = json.load(open(os.path.join(ROOT, 'pub', 'vitrin.json'))).get('games') or []
+    def days(a):
+        a = int(a); import datetime as T
+        return (T.date.today() - T.date(a // 10000, a // 100 % 100, a % 100)).days
+    def rec(x):
+        L = x.get('lo')
+        if not isinstance(L, list) or len(L) < 5 or not L[4]: return False
+        for r, i in (('tr', 0), ('ua', 2)):
+            o = x.get(r)
+            if isinstance(o, dict) and (o.get('p') or 0) > 0 and (L[i] or 0) > 0 and o['p'] <= L[i] + 0.01 and (L[i + 1] or 0) > L[4] and days(L[4]) >= 3: return True
+        return False
+    by = {x['id']: x for x in dd}; im = {}
+    for x in dd:
+        if x.get('img'): im.setdefault(x['img'].split('?')[0], x)
+    out = []
+    for g in vt:
+        if g.get('arch'): continue
+        m = re.search(r'[A-Z]{2}\d{4}-[A-Z0-9]+_00-[A-Z0-9]+', str(g.get('lgs') or '')); x = by.get(m.group(0)) if m else None
+        if x is None: x = im.get(str(g.get('ps') or '').split('?')[0])
+        # we watch the prices only since December, so most sales are at their lowest: the light goes only to the deepest cuts among them (at least -80 %), else every card would shine
+        if x is not None and rec(x) and max([1 - o['p'] / o['b'] for o in (x.get('tr'), x.get('ua')) if isinstance(o, dict) and o.get('b') and o.get('p')] or [0]) >= 0.795: out.append(g.get('t'))
+    json.dump({'at': int(time.time() * 1000), 't': sorted(set(t for t in out if t))}, open(os.path.join(ROOT, 'pub', 'lows.json'), 'w'), ensure_ascii=False, separators=(',', ':')); print('lows', len(out), 'of', len(vt))
+except Exception as e: print('lows', e)
