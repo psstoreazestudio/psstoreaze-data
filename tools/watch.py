@@ -105,7 +105,6 @@ for term in ("FC Points", "V-Bucks", "Grand Theft Auto Online Cash Card", "Valor
         # 82 (his pick): a currency pack on sale (its price under its base price) — once per sale
         on = (x["tr"] and x["tr"][1] < x["tr"][0] - 0.009) or (x["ua"] and x["ua"][1] < x["ua"][0] - 0.009)
         if on: CS1.add(x["id"])
-        if on and not first and x["id"] not in CS0: ev("cursale", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x))
         cur = [x["tr"][0] if x["tr"] else 0, x["ua"][0] if x["ua"] else 0]; old = C0.get(x["id"])
         # a region the search did not return this time keeps its old price (no false change)
         if old: cur = [cur[0] or old[0], cur[1] or old[1]]
@@ -114,6 +113,27 @@ for term in ("FC Points", "V-Bucks", "Grand Theft Auto Online Cash Card", "Valor
         if old is None:
             if not warm: ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], r=row(x), new=1)
         elif (old[0] and cur[0] and abs(old[0] - cur[0]) > 0.009) or (old[1] and cur[1] and abs(old[1] - cur[1]) > 0.009): ev("cur", id=x["id"], n=x["n"], img=x["img"], tr=x["tr"], ua=x["ua"], was=old, r=row(x))
+# 12.64 (his 23.12 pick 1): the currency he sells, read on each game's own page → pub/curwatch.json; a sale begins / ends → one event for each game
+CW = SN.get("cw") or {}; CW1 = {}
+try:
+    import sys; sys.path.insert(0, "tools"); import curwatch
+    J = curwatch.scan(s, load("pub/catalog.json", {}).get("items") or [])
+    if J: json.dump({"at": now, "L": J}, open("pub/curwatch.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    beg, end = {}, {}; ended = lambda q: q.get("endAt") and q["endAt"] < now
+    for x in J:
+        k = x["t"]; old = CW.get(k) or {}
+        if not x["ok"]: CW1[k] = old; continue   # the store did not answer: nothing is said
+        CW1[k] = {str(q["a"]): q["p"] for q in x["sale"]}
+        name = re.sub(r"\s+(TR|UKR)$", "", x["n"], flags=re.I)
+        for q in x["sale"]:
+            if str(q["a"]) not in old: beg.setdefault(name, []).append((x["reg"], q))
+        for a in old:
+            if a not in CW1[k]: end.setdefault(name, []).append(x["reg"])
+    for n, L in beg.items():
+        q = L[0][1]; c = len({x[1]["a"] for x in L}); d = round((1 - q["p"] / q["b"]) * 100); reg = "/".join(z for r, z in (("tr", "TR"), ("ua", "UKR")) if any(x[0] == r for x in L))
+        ev("cursale", id=q["id"], n="%s: %d paket −%d%%, %s%s" % (n, c, d, reg, ", %s-dək" % q["end"][:5] if q["end"] else ""), g=1)
+    for n, L in end.items(): ev("curend", id="", n=n + ": endirim bitdi", g=1)
+except Exception as e: print("curwatch:", e); CW1 = CW
 # 25 — EA Play;  26 — PS Plus Extra / Deluxe
 ea = {x[0]: x for x in load("pub/eaplay2.json", {}).get("items", []) if isinstance(x, list) and x}
 pc = load("pub/pscat.json", {}); ps = {x[0]: (x, t) for t in ("extra", "deluxe") for x in (pc.get(t) or []) if isinstance(x, list) and x}
@@ -123,7 +143,7 @@ if not first and ea and E0:
     for i in E0 - set(ea): ev("ea-", id=i, n=(SN.get("ean") or {}).get(i, i))
 if not first and ps and S0 and len(ps) > len(S0) * 0.7:
     for i in S0 - set(ps): ev("ps-", id=i, n=(SN.get("psn") or {}).get(i, i))
-SN = {"cursale": sorted(CS1), "runs": RUNS, "pre": dict(P0, **P1), "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
+SN = {"cursale": sorted(CS1), "cw": CW1, "runs": RUNS, "pre": dict(P0, **P1), "dlc": sorted(D1)[-3000:], "cur": C1, "ea": sorted(ea) or sorted(E0), "ean": {i: x[1] for i, x in ea.items()} or SN.get("ean", {}), "ps": sorted(ps) or sorted(S0), "psn": {i: x[0][1] for i, x in ps.items()} or SN.get("psn", {})}
 EV = [e for e in EV + new if now - e.get("at", 0) < 45 * 864e5 and e.get("v") != 0][-300:]
 if RUNS <= 2: EV = [e for e in EV if e["k"] not in ("dlc", "cur")]   # the early learning runs' noise is dropped
 json.dump({"at": now, "snap": SN, "ev": EV}, open("pub/watch.json", "w"), ensure_ascii=False, separators=(",", ":"))
