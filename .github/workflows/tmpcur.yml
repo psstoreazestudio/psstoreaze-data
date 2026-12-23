@@ -1,0 +1,3 @@
+name: tmpcur
+on: { push: { branches: [tmp-cur] } }
+jobs: { a: { runs-on: ubuntu-latest, steps: [ { uses: actions/checkout@v4 }, { run: "python3 tools/curwatch.py" } ] } }
