@@ -1,0 +1,19 @@
+# 12.65 «Satmadığın valyutalar»: once a day, which games' currency the store sells → pub/curnew.json
+name: curnew
+on:
+  workflow_dispatch: {}
+  schedule: [ { cron: "41 3 * * *" } ]
+permissions: { contents: write }
+concurrency: { group: curnew, cancel-in-progress: false }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: PYTHONPATH=tools python3 tools/curnew.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/curnew.json; git diff --cached --quiet && exit 0
+          git commit -q -m "curnew: oyun valyutaları"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

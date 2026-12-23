@@ -18,13 +18,14 @@ def key(site, now=None):
             for a, b in REL.get(d.year, []):
                 if a <= md <= b: k = 'eid'
         k = {'02-14': 'val', '03-08': 'w8'}.get(md, k)  # the day itself wins over Ramazan bayramı, as on the site
+    if k == 'eid' and REL.get(d.year) and REL[d.year][0][1] < md <= REL[d.year][1][1]: k = 'qur'  # 12.65: Qurban has its own scene
     return 'nyp' if k == 'ny' and '01-01' <= md <= '01-05' else k
 _c = {}
 def art(n, h=None):
     if (n, h) not in _c:
         im = Image.open(os.path.join(R, n + '.webp')).convert('RGBA'); _c[(n, h)] = im.resize((round(im.width * h / im.height), h), Image.LANCZOS) if h else im
     return _c[(n, h)]
-COL = {'ny': ((10, 59, 208), (6, 26, 110), (3, 12, 58)), 'nov': ((20, 92, 176), (14, 74, 92), (6, 40, 34)), 'eid': ((8, 92, 98), (6, 52, 74), (4, 22, 48)), 'flag': ((10, 59, 208), (6, 26, 110), (3, 12, 58)), 'val': ((86, 30, 120), (56, 18, 92), (26, 8, 48)), 'w8': ((44, 44, 128), (34, 56, 104), (16, 60, 50))}
+COL = {'ny': ((10, 59, 208), (6, 26, 110), (3, 12, 58)), 'nov': ((20, 92, 176), (14, 74, 92), (6, 40, 34)), 'eid': ((8, 92, 98), (6, 52, 74), (4, 22, 48)), 'qur': ((91, 42, 99), (58, 35, 80), (18, 48, 47)), 'flag': ((10, 59, 208), (6, 26, 110), (3, 12, 58)), 'val': ((86, 30, 120), (56, 18, 92), (26, 8, 48)), 'w8': ((44, 44, 128), (34, 56, 104), (16, 60, 50))}
 def bg(W, H, k, land=150, big=False):
     """the ground of a card: colour, sky and the scene at the bottom"""
     a, b, c = COL['ny' if k == 'nyp' else k]; im = Image.new('RGB', (1, H))
@@ -36,13 +37,11 @@ def bg(W, H, k, land=150, big=False):
         if k == 'nyp' and big:
             for x, y, z in ((W - 250, -40, 230), (W - 470, 10, 150)): f = art('fw').resize((z, z)); im.alpha_composite(f, (x, max(0, y)))
         for _ in range(int(W * H / 6500)): x, y, r = rn.random() * W, rn.random() * H, rn.choice((1, 1.5, 2, 3)); d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rn.randint(110, 230)))
-    if k == 'eid':
+    if k in ('eid', 'qur'):
         for _ in range(60): x, y = rn.random() * W, rn.random() * H * .8; r = rn.choice((1, 2, 2.5)); d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 224, 130, rn.randint(90, 200)))
-        if not big: return im.convert('RGB')
-        S = min(140, H // 4); m = Image.new('L', (S * 4, S * 4), 0); md = ImageDraw.Draw(m); md.ellipse((0, 0, S * 4 - 1, S * 4 - 1), fill=255); md.ellipse((S * 1.25, -S * .35, S * 4.7, S * 3.1), fill=0); m = m.resize((S, S), Image.LANCZOS); im.paste((255, 213, 79), (W - S - 46, 10), m)
-    if k == 'flag':
-        for i, col in enumerate(((0, 181, 226), (239, 51, 64), (80, 158, 47))): d.rectangle((0, H - 36 + i * 12, W, H - 24 + i * 12), fill=col)
-    if k in ('ny', 'nyp', 'nov', 'val', 'w8'):
+        if big and k == 'eid':
+            S = min(140, H // 4); m = Image.new('L', (S * 4, S * 4), 0); md = ImageDraw.Draw(m); md.ellipse((0, 0, S * 4 - 1, S * 4 - 1), fill=255); md.ellipse((S * 1.25, -S * .35, S * 4.7, S * 3.1), fill=0); m = m.resize((S, S), Image.LANCZOS); im.paste((255, 213, 79), (W - S - 46, 10), m)
+    if k in ('ny', 'nyp', 'nov', 'val', 'w8', 'eid', 'qur', 'flag'):
         l = art(k, land); x = (W - l.width) // 2
         while x > 0: x -= l.width
         while x < W: im.alpha_composite(l.crop((max(0, -x), 0, min(l.width, W - x), land)), (max(0, x), H - land)); x += l.width
