@@ -8,4 +8,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/dlcprobe.py > probe.txt 2>&1 || true
       - run: |
-          cat probe.txt | head -c 100; git config user.name bot; git config user.email bot@psstoreaze.com; git add probe.txt; git commit -qm "probe out [skip ci]"; git push -q
+          cat probe.txt | head -c 60; git config user.name bot; git config user.email bot@psstoreaze.com; git add probe.txt; git commit -qm "probe out [skip ci]"; git push -q
