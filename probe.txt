@@ -1,2 +1,133 @@
-titles 14735 with add-ons 2463 products 20258 not read 0 374 s
-paired 64 {'dlc': {'n': 16167, 'sale': 2146, 'at': 1798138478575, 'all': 1}, 'currency': {'n': 1720, 'sale': 56, 'at': 1798138478575, 'all': 1}, 'map': {'n': 2307, 'sale': 684, 'at': 1798138478575, 'all': 1}} {'dlc': 3426873, 'currency': 379539, 'map': 503069}
+https://www.playstation.com/acct/payment
+  -> 301 https://www.playstation.com/en-us/acct/payment
+  -> 301 https://www.playstation.com/en-us/acct/payment/
+   404 https://www.playstation.com/en-us/acct/payment/ 0 []
+https://www.playstation.com/acct/payment-management
+  -> 301 https://www.playstation.com/en-us/acct/payment-management
+  -> 301 https://www.playstation.com/en-us/acct/payment-management/
+   404 https://www.playstation.com/en-us/acct/payment-management/ 0 []
+https://www.playstation.com/acct/payment-methods
+  -> 301 https://www.playstation.com/en-us/acct/payment-methods
+  -> 301 https://www.playstation.com/en-us/acct/payment-methods/
+   404 https://www.playstation.com/en-us/acct/payment-methods/ 0 []
+https://www.playstation.com/acct/wallet
+  -> 301 https://www.playstation.com/en-us/acct/wallet
+  -> 301 https://www.playstation.com/en-us/acct/wallet/
+   404 https://www.playstation.com/en-us/acct/wallet/ 0 []
+https://www.playstation.com/acct/management
+  -> 301 https://id.sonyentertainmentnetwork.com/id/management_ca/
+   200 https://id.sonyentertainmentnetwork.com/id/management_ca/ 77812 ['Sony']
+https://store.playstation.com/tr-tr/payment-methods
+  -> 301 /tr-tr/pages/payment-methods/
+   200 https://store.playstation.com/tr-tr/pages/payment-methods/ 72063 ['Resmi PlayStation™Store Türkiye']
+https://store.playstation.com/tr-tr/wallet
+  -> 301 /tr-tr/pages/wallet/
+   200 https://store.playstation.com/tr-tr/pages/wallet/ 72045 ['Resmi PlayStation™Store Türkiye']
+https://checkout.playstation.com/
+  -> 302 /cart
+   200 https://checkout.playstation.com/cart 317575 ['Hata | Ödeme']
+https://checkout.playstation.com/payment-settings
+   403 https://checkout.playstation.com/payment-settings 0 []
+https://checkout.playstation.com/wallet
+   403 https://checkout.playstation.com/wallet 0 []
+https://store.playstation.com/en-us/addfunds
+  -> 301 /en-us/pages/addfunds/
+   200 https://store.playstation.com/en-us/pages/addfunds/ 76583 ['Official PlayStation™Store US']
+https://store.playstation.com/redeem
+  -> 302 https://store.playstation.com/?voucherCode=undefined&cartAction=view&transactAction=redeemVoucher
+  -> 302 /en-us/?voucherCode=undefined&cartAction=view&transactAction=redeemVoucher
+  -> 302 /en-us/pages/latest?voucherCode=undefined&cartAction=view&transactAction=redeemVoucher
+   200 https://store.playstation.com/en-us/pages/latest?voucherCode=undefined&cartAction=view&transactAction=redeemVoucher 76770 ['Latest | Official PlayStation™Store US']
+https://store.playstation.com/tr-tr/payment-management
+  -> 301 /tr-tr/pages/payment-management/
+   200 https://store.playstation.com/tr-tr/pages/payment-management/ 72069 ['Resmi PlayStation™Store Türkiye']
+https://store.playstation.com/tr-tr/paymentmanagement
+  -> 301 /tr-tr/pages/paymentmanagement/
+   200 https://store.playstation.com/tr-tr/pages/paymentmanagement/ 72067 ['Resmi PlayStation™Store Türkiye']
+PAGE https://store.playstation.com/tr-tr/pages/latest 200 72236
+  -> 302 /cart
+PAGE https://checkout.playstation.com/ 200 317532
+PAGE https://www.playstation.com/tr-tr/ 200 775878
+PAGE https://web-commerce-anywhere.playstation.com/ 403 0
+https://store.playstation.com/tr-tr/pages/latest | https://checkout.playstation.com
+ation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js | },transactionPaymentMethods:{type:
+ation.com/_next/static/chunks/pages/_app-674a4b9da7376ca3.js | }},walletAmount:{type:
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | checkout.playstation.com
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | {useWallet:u,hasEnoughFunds:y,walletBalance:l,totalCartPrice:p,paymentInstrument:c}
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | {useWallet:u,paymentInstrument:c,paymentMethodId:a}
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | ,paymentMethodId:
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | ,walletBalance:
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | ,useWallet:!1,isDefault:!1,onAddPaymentMethod:function
+rce-anywhere.playstation.com/static/shared-nav/shared-nav.js | ]}},transactionCurrencyCode:{type:p,c:d},transactionPaymentMethods:{type:o,c:d,collection:{type:p,c:d}},walletAmount:{type:c,c:d},loyaltyRewardPointsAmount:{type:c,c:d},transactionTotalPriceValue:{type:c,c:d},transactionTotalDiscountValue:{type:c,c:d
+.playstation.com/wca/v2/js/telemetry.c7720fa8a3d952697814.js | ]}},transactionCurrencyCode:{type:p,c:u},transactionPaymentMethods:{type:t,c:u,collection:{type:p,c:u}},walletAmount:{type:l,c:u},loyaltyRewardPointsAmount:{type:l,c:u},transactionTotalPriceValue:{type:l,c:u},transactionTotalDiscountValue:{type:l,c:u
+https://checkout.playstation.com/ | paymentMethodManagementWithDiui
+https://checkout.playstation.com/ | paymentMethodManagementRollout
+https://checkout.playstation.com/ | msgid_add_new_payment_method_step
+https://checkout.playstation.com/ | msgid_wallet_balance_changed_cant_use_installments
+https://checkout.playstation.com/ | msgid_payment_method_removed_add_try_again
+https://checkout.playstation.com/ | msgid_mobile_payment_method_unlinked_add_try_again
+https://checkout.playstation.com/ | msgid_error_payment_method_wallet_another_method
+https://checkout.playstation.com/ | msgid_scan_qr_code_add_payment_method
+https://checkout.playstation.com/ | msgid_press_button_authorized_payment_method
+https://checkout.playstation.com/ | msgid_payment_method_added_into
+https://checkout.playstation.com/ | msgid_transactions_details_wallet_transfer
+https://checkout.playstation.com/ | msgid_wallet_gotham
+https://checkout.playstation.com/ | msgid_wallet_funding
+https://checkout.playstation.com/ | msgid_wallet_conversion
+https://checkout.playstation.com/ | msgid_refund_request_product_accepted_refunding_wallet
+https://checkout.playstation.com/ | msgid_cancellation_request_product_accepted_refunding_wallet
+https://checkout.playstation.com/ | msgid_wallet_funding_label
+https://checkout.playstation.com/ | msgid_added_to_your_wallet
+https://checkout.playstation.com/ | msgid_wallet
+https://checkout.playstation.com/ | msgid_payment_method
+https://checkout.playstation.com/ | msgid_payment_method_allcaps
+https://checkout.playstation.com/ | msgid_payment_method_colon
+https://checkout.playstation.com/ | msgid_family_manager_wallet
+https://checkout.playstation.com/ | msgid_add_payment_method
+https://checkout.playstation.com/ | msgid_select_payment_method
+https://checkout.playstation.com/ | msgid_payment_method_simple
+https://checkout.playstation.com/ | msgid_add_new_payment_method_click
+https://checkout.playstation.com/ | msgid_sky_amount_wallet_credit
+https://checkout.playstation.com/ | msgid_wallet_not_available
+https://checkout.playstation.com/ | msgid_wallet_balance
+https://checkout.playstation.com/ | msgid_current_wallet_amount
+https://checkout.playstation.com/ | https://checkout.playstation.com/api/apm-redirect/v1/status
+https://checkout.playstation.com/ | isPaymentMethodManagementWithDiuiCapable
+n.com/_next/static/chunks/pages/_app-d29953ae9fb432dd315e.js | :A,L=t.hasGuestCart,q=t.shouldUseUnifiedCart,V=t.paymentMethodManagementRollout,F=g
+n.com/_next/static/chunks/pages/_app-d29953ae9fb432dd315e.js | ,setDropInUIPaymentMethodId:function
+n.com/_next/static/chunks/pages/_app-d29953ae9fb432dd315e.js | z=B.paymentMethodManagementRollout
+n.com/_next/static/chunks/pages/_app-d29953ae9fb432dd315e.js | W=G.paymentMethodManagementRollout
+4e6e55f68971568bd93aba63c7e0d60e8f6f.3db27f0797d34b5a0616.js | addPaymentMethod
+4e6e55f68971568bd93aba63c7e0d60e8f6f.3db27f0797d34b5a0616.js | addRedirectPaymentMethod
+4e6e55f68971568bd93aba63c7e0d60e8f6f.3db27f0797d34b5a0616.js | ,hasGuestCart:!1,shouldUseUnifiedCart:!1,dropInUIPaymentMethodId:
+ion.com/_next/static/chunks/3c8b77c8.c3e6268dd9833b396f54.js | ]}},transactionCurrencyCode:{type:s,c:m},transactionPaymentMethods:{type:t,c:m,collection:{type:s,c:m}},walletAmount:{type:a,c:m},loyaltyRewardPointsAmount:{type:a,c:m},transactionTotalPriceValue:{type:a,c:m},transactionTotalDiscountValue:{type:a,c:m
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | ,paymentMethodID:
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | PaymentMethodDisplay
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | }],refundPaymentMethodDisplays:[],orderMetadata:{orderNumber:t
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | paymentMethodId
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | useReverifyAlternativePaymentMethodFinish
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | useReverifyAlternativePaymentMethodStart
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | s.getAddApmFinishStatus,{variables:{paymentMethodID:t,isTandemFlow:n},pollInterval:1e3*parseInt
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {paymentMethodID:t,isTandemFlow:n}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {providerToken:n,applePayPaymentMethod:r,updatedCart:i}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | n=d.applePayPaymentMethod
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | r=d.applePayPaymentMethod
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | ,paymentMethodId:o.D.APPLE_PAY,paymentOpaqueParams:{paymentData:{paymentDetails:Le
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {captureTransaction:t,cart:r,currencyCode:i,paymentMethodID:a,psDirectCartPurchase:f,transactionId:d,sendPostMessage:p}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | s.walletRetrieve,{onError:a}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {instrumentId:h,paymentMethodId:b}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {paymentMethodId:k,qrCodeData:w,expirationTime:A,qrCodeExpiry:S,redirectUrl:E,pollingInterval:P,transactionId:j,transactionFlowType:o.lb.PURCHASE}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | re=m.walletInfo
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | ,te.apmRedirectUrl=l.apmRedirectUrl,te.paymentMethodId=R,$&&l.issuerBankId&&
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {captureTransaction:je,captureNavigation:Ae,cart:Qe,currencyCode:xe,paymentMethodID:R,purchaseResponse:n,setIsQRCodeScreenOpen:rt,setQRCodeScreenData:nt,transactionId:j,onPurchaseComplete:b,sendPostMessage:le}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | ,rewardType:h,walletFundAddedRaw:y?Number
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {paymentMethodId:m,transactionFlowType:o.lb.MODIFY,isBuyNow:!1,isPsDirect:!0,featureFlags:p,hostClient:f}
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | }[r]||s,paymentMethodID:u,paymentInstrument:_,isAdHocPaymentMethod:c,requiresBankSelection:d,bankSelectorOptions:l,hasCPFNumber:
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | {paymentMethodId:f,qrCodeData:l,expirationTime:_,qrCodeExpiry:p,redirectUrl:m,pollingInterval:y,transactionId:u,transactionIdForTelemetry:c,transactionFlo
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | walletRetrieve
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | $paymentMethodID:
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | paymentMethodID:
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | web:walletAdmin
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | $paymentMethodId:
+abe2dd0c4ee16f8ddc0723c997b9bd508f67.0a35af1b4bb0af5cbcc3.js | paymentMethodId:
+https://www.playstation.com/tr-tr/ | https://checkout.playstation.com\
