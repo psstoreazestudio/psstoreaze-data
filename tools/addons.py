@@ -102,3 +102,6 @@ for k in ('dlc', 'currency', 'map'):
 json.dump(idx, open(P + 'index.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'t': sorted(has if not QUICK else has | (set(old.get('t') or []) - set(T))), 'all': sorted(set(G) | set(old.get('all') or []))}, open(P + 'addt.json', 'w'), separators=(',', ':'))
 print('paired', n2, {k: idx['kinds'][k] for k in ('dlc', 'currency', 'map')}, {k: os.path.getsize(P + k + '.json') for k in ('dlc', 'currency', 'map')})
+try:
+    import dln; print('dln', dln.make())   # 25.12: the small list for the order card
+except BaseException as e: print('dln', e)
