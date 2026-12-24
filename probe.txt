@@ -1,0 +1,2 @@
+titles 14735 with add-ons 2463 products 20258 not read 0 374 s
+paired 64 {'dlc': {'n': 16167, 'sale': 2146, 'at': 1798138478575, 'all': 1}, 'currency': {'n': 1720, 'sale': 56, 'at': 1798138478575, 'all': 1}, 'map': {'n': 2307, 'sale': 684, 'at': 1798138478575, 'all': 1}} {'dlc': 3426873, 'currency': 379539, 'map': 503069}
