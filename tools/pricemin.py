@@ -8,9 +8,26 @@ P = os.path.join(ROOT, 'pub', 'pricemin.json')
 def today(ms=None):
     t = time.gmtime(((ms / 1000) if ms else time.time()) + 4 * 3600)
     return t.tm_year * 10000 + t.tm_mon * 100 + t.tm_mday
+# 25.12.2026: on 24.12 the workflow's own «pull --autostash» left conflict marks in this file, it could not be read and the whole memory began again from nothing
+# («Ən ucuz qiyməti» and the golden light went from the site). Now a file that cannot be read is taken from the newest good commit, and a memory that shrank is never saved.
+def good(t):
+    try: d = json.loads(t); return d if isinstance(d.get('items'), dict) and len(d['items']) > 5000 else None
+    except Exception: return None
+def git(*a): return subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True).stdout
+def saved():
+    git('fetch', '-q', '--deepen=60')   # a workflow has only the newest commit
+    for h in git('log', '-8', '--format=%H', '--', 'pub/pricemin.json').split():
+        d = good(git('show', h + ':pub/pricemin.json'))
+        if d: return d
+    return None
 def load():
-    try: return json.load(open(P))
-    except Exception: return {'at': 0, 'since': today(), 'items': {}}
+    try: d = good(open(P, encoding='utf-8').read())
+    except Exception: d = None
+    if d: return d
+    print('pricemin: the file cannot be read, taking the last good one'); d = saved()
+    if d: return d
+    if '--seed' in sys.argv: return {'at': 0, 'since': today(), 'items': {}}
+    print('pricemin: no good memory, nothing is changed'); sys.exit(0)
 def feed(M, pid, r, price, day):
     if not pid or not (price and price > 0): return
     rec = M.setdefault(pid, [0, 0, 0, 0, day])
