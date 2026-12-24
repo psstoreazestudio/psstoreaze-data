@@ -10,6 +10,13 @@ D = json.load(open("pub/deals.json")).get("items", [])
 byid, byn = {}, {}
 for x in D:
     byid[x.get("id")] = x; byn.setdefault(nk(x.get("n")), x)
+# 12.73: the add-ons of his «DLC» section: only by their own product number (tools/addons.py), the store's full list of add-ons
+for f in ("dlc", "map"):
+    try:
+        for r in json.load(open("pub/store/%s.json" % f)).get("items", []):
+            o = lambda v: {"p": v[1], "b": v[0], "ps": v[3]} if v else {}
+            for i in [r[0]] + ([r[7]] if len(r) > 7 and r[7] else []): byid.setdefault(i, {"id": i, "n": r[1], "tr": o(r[5]), "ua": o(r[6])})
+    except Exception as e: print("add-ons not read:", f, e)
 S = json.load(open("pub/site.json")); out = {}
 for sec in S.get("secs", []):
     if sec.get("id") in ("pre",) or sec.get("k") in ("rev", "acc"): continue
