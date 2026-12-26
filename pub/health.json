@@ -1,11 +1,30 @@
 {
- "at": 1798180246484,
- "ok": true,
- "problems": [],
- "badimg": [],
+ "at": 1798265723124,
+ "ok": false,
+ "problems": [
+  "Sayt bölmələri (site.json) oxunmur",
+  "3 kartın şəkli açılmır: PS Plus, EA Play, Balans artımı"
+ ],
+ "badimg": [
+  {
+   "t": "PS Plus",
+   "sec": "Xidmətlər",
+   "u": "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/svc/plus_ua.jpg"
+  },
+  {
+   "t": "EA Play",
+   "sec": "Xidmətlər",
+   "u": "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/svc/ea_ua.jpg"
+  },
+  {
+   "t": "Balans artımı",
+   "sec": "Xidmətlər",
+   "u": "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/pub/svc/bal_tr.jpg"
+  }
+ ],
  "dups": [],
  "checked": {
-  "images": 641,
-  "home_sec": 0.5
+  "images": 539,
+  "home_sec": 0.7
  }
 }
