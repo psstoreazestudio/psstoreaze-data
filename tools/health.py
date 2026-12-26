@@ -3,7 +3,15 @@
 import json, time, random, urllib.request, concurrent.futures as cf
 SITE = "https://psstoreaze.com"; RAW = "https://raw.githubusercontent.com/psstoreazestudio/psstoreaze-data/main/"
 UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36 PsStoreAzeHealth"
+# 26.12.2026 (his 10:22: «site.json oxunmur», 3 pictures, all of them fine a minute later): one missed answer of GitHub is no problem of the site.
+# No answer, "too many" or a server's own error is asked again, up to four times, with a pause
 def get(u, head=False, ua=UA, timeout=25):
+    for k in range(4):
+        r = get1(u, head, ua, timeout)
+        if r[0] not in (0, 408, 429) and r[0] < 500: return r
+        if k < 3: time.sleep((2, 6, 15)[k])
+    return r
+def get1(u, head=False, ua=UA, timeout=25):
     try:
         r = urllib.request.urlopen(urllib.request.Request(u, method="HEAD" if head else "GET", headers={"User-Agent": ua}), timeout=timeout)
         return r.status, (b"" if head else r.read())
@@ -18,8 +26,10 @@ st, vb = get(RAW + "pub/vitrin.json?t=" + str(int(t0)))
 try: V = json.loads(vb)
 except Exception: V = None; P.append("Endirim siyahısı (vitrin.json) oxunmur")
 S = None
-try: S = json.loads(get(RAW + "pub/site.json")[1])
-except Exception: P.append("Sayt bölmələri (site.json) oxunmur")
+for _k in range(3):
+    try: S = json.loads(get(RAW + "pub/site.json?t=" + str(int(time.time())))[1]); break
+    except Exception: time.sleep(8)
+if S is None: P.append("Sayt bölmələri (site.json) oxunmur")
 # 11.86.11 (his pick 233): every picture a customer can see — Endirim, every section, the extra lists, services, Gözlənilənlər —
 # the post's own poster (/pub/…) and, when that is missing or broken, the PlayStation Store picture the site falls back to.
 # A card is "broken" only when nothing it could show opens. The list (badimg) goes to the app's Sağlamlıq yoxlaması / Problemlər.
@@ -58,6 +68,8 @@ def chk(c):
     if c["ps"] and ok(c["ps"]): return None
     return c
 with cf.ThreadPoolExecutor(16) as ex: res = list(ex.map(chk, cards))
+again = [c for c in res if c]
+if again: time.sleep(20); res = [chk(c) for c in again[:80]] + again[80:]   # looked at once more, one by one
 badimg = [{"t": c["t"], "sec": c["sec"], "u": c["own"] or c["ps"]} for c in res if c]
 imgs = [(c["t"], c["own"].replace(RAW, "")) for c in cards if c["own"].startswith(RAW)]
 bad = [b["t"] for b in badimg]
