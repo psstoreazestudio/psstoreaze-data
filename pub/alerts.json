@@ -1,5 +1,5 @@
 {
-"at": 1798460990278,
+"at": 1798494051528,
 "items": [
 {
 "id": "fresh-deals",
@@ -7,7 +7,8 @@
 "t": "PS Store oxunmur: Endirim siyahısı",
 "b": "19 saatdır yenilənmir. Tətbiqdə və saytda köhnə məlumat görünə bilər.",
 "go": "health",
-"lvl": 1
+"lvl": 1,
+"done": 1798494051528
 },
 {
 "id": "neweds",
