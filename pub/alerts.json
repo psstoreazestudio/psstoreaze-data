@@ -1,20 +1,20 @@
 {
-"at": 1798456349726,
+"at": 1798460990278,
 "items": [
-{
-"id": "neweds",
-"at": 1798001706151,
-"t": "Saytdakı oyunun yeni nəşri çıxıb",
-"b": "Resident Evil Requiem Anniversary Edition",
-"go": "neweds",
-"lvl": 1
-},
 {
 "id": "fresh-deals",
 "at": 1798456349726,
 "t": "PS Store oxunmur: Endirim siyahısı",
 "b": "19 saatdır yenilənmir. Tətbiqdə və saytda köhnə məlumat görünə bilər.",
 "go": "health",
+"lvl": 1
+},
+{
+"id": "neweds",
+"at": 1798460990278,
+"t": "Saytdakı oyunun yeni nəşri çıxıb",
+"b": "Silver Pines - Deluxe Edition",
+"go": "neweds",
 "lvl": 1
 }
 ]
