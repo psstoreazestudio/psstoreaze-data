@@ -1,0 +1,20 @@
+# 28.12.2026 (his picks of pages 73 and 74): the price after the sale and the bigger edition for almost the same money → pub/after.json
+name: after
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pub/vitrin.json', 'tools/after.py', '.github/workflows/after.yml']
+permissions: { contents: write }
+concurrency: { group: after, cancel-in-progress: true }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/after.py
+      - run: |
+          git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
+          git add pub/after.json; git diff --cached --quiet && exit 0
+          git commit -q -m "after: endirimdən sonrakı qiymətlər"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
