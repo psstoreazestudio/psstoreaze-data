@@ -1,5 +1,5 @@
 {
-"at": 1798001706151,
+"at": 1798456349726,
 "items": [
 {
 "id": "neweds",
@@ -7,6 +7,14 @@
 "t": "Saytdakı oyunun yeni nəşri çıxıb",
 "b": "Resident Evil Requiem Anniversary Edition",
 "go": "neweds",
+"lvl": 1
+},
+{
+"id": "fresh-deals",
+"at": 1798456349726,
+"t": "PS Store oxunmur: Endirim siyahısı",
+"b": "19 saatdır yenilənmir. Tətbiqdə və saytda köhnə məlumat görünə bilər.",
+"go": "health",
 "lvl": 1
 }
 ]
