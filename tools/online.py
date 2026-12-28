@@ -67,6 +67,14 @@ def notices(html, pid):
                 if isinstance(x, dict) and x.get("type"): out.append([str(x["type"]), "" if x.get("value") is None else str(x["value"]), "" if pf == "Common" else pf])
         if len(out) > len(best): best = out
     return best
+def age(html):
+    # 28.12.2026 (his pick «Yaş işarəsi, valideyn üçün»): the store's own rating of the game (PEGI 3 / 7 / 12 / 16 / 18; the USK / ESRB picture when there is no PEGI one). Nothing is guessed: 0 = not written
+    m = re.search(r'PEGI[_ ](3|7|12|16|18)\b', html) or re.search(r'/pegi/(?:[a-z]+/)?(3|7|12|16|18)\.', html, re.I)
+    if m: return int(m.group(1))
+    m = re.search(r'USK[_ ](0|6|12|16|18)\b', html)
+    if m: return {'0': 3, '6': 7, '12': 12, '16': 16, '18': 18}[m.group(1)]
+    m = re.search(r'ESRB[_ ](EVERYONE_10|EVERYONE_10_PLUS|EVERYONE|TEEN|MATURE|ADULTS)', html)
+    return {'EVERYONE': 3, 'TEEN': 12, 'MATURE': 18, 'ADULTS': 18}.get(m.group(1), 7) if m else 0
 def items():
     V = json.load(open("pub/vitrin.json", encoding="utf-8")); S = json.load(open("pub/site.json", encoding="utf-8"))
     L = list(V.get("games", []))
@@ -85,14 +93,14 @@ def main():
         if not m: continue
         pid = m.group(0); K[slug(it.get("n") or it.get("t"))] = pid; K[slug(it.get("t"))] = pid
         g = G.get(pid)
-        if g and not probe and today - g.get("d", 0) < 14: continue
+        if g and not probe and "a" in g and today - g.get("d", 0) < 14: continue
         if probe and n >= probe: continue
         h = page(pid); time.sleep(0.5)
         if h is None: continue
         N = notices(h, pid) if h else []
         if probe:
-            print("PROBE", pid, it.get("t"), N, "len", len(h), "has", h.count("compatibilityNotices"))
-        G[pid] = {"n": N, "d": today}; n += 1
+            print("PROBE", pid, it.get("t"), N, "len", len(h), "has", h.count("compatibilityNotices"), "AGE", age(h), re.findall(r'.{0,60}(?:PEGI|ESRB|USK|GRAC|contentRating).{0,120}', h)[:3])
+        G[pid] = {"n": N, "d": today, "a": age(h) if h else 0}; n += 1
     if probe: return
     out = {"at": int(time.time() * 1000), "g": {p: G[p] for p in set(K.values()) if p in G}, "k": K}
     json.dump(out, open("pub/online.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("pages", n, "games", len(K))
