@@ -62,6 +62,8 @@ def lookup(pid, home='tr'):
     if not out[other] and out['cid']:
         hc = get('https://store.playstation.com/%s/concept/%s' % (LOC[other], out['cid'])) or ''; q = pid.split('-')
         ids = [x for x in dict.fromkeys(IDRE.findall(hc)) if x.split('-')[0] == q[0] and x.split('-')[2] == q[2]]
+        # 29.12 (his «hardan eynidi ps4 və ps5»): the concept page tells the PS4 and the PS4/PS5 product, both with the same last part → the same kind of number (CUSA / PPSA) first
+        ids.sort(key=lambda x: x.split('-')[1][:4] != q[1][:4])
         if ids:
             oid = ids[0]; o = price_of(hc, oid)
             if not o:
