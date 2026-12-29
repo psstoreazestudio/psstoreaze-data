@@ -103,6 +103,8 @@ for a in A.values():
     G.setdefault(k, []).append([a['id'], a['n'], a['pf'], img, a['c'], a['tr'], a['ua']] + ([a['uaid']] if a.get('uaid') else []))
 os.makedirs(os.path.join(ROOT, 'pub/store'), exist_ok=True)
 at = int(time.time() * 1000); idx = {'at': at, 'kinds': {}}
+try: idx['kinds']['vr'] = json.load(open(os.path.join(ROOT, 'pub/store/index.json')))['kinds']['vr']   # tools/vr.py makes this one
+except Exception: pass
 for k, L in G.items():
     L.sort(key=lambda r: r[1].lower())
     json.dump({'at': at, 'n': len(L), 'items': L}, open(os.path.join(ROOT, 'pub/store/%s.json' % k), 'w'), ensure_ascii=False, separators=(',', ':'))
