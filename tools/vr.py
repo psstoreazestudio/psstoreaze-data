@@ -87,7 +87,8 @@ for p, c in G.items():
 # add-ons of the games that need a headset
 D = load('pub/store/dlc.json', {}); bg = D.get('bg') or []; tid = {re.search(r'-([A-Z]{4}\d{5})', p).group(1): c for p, c in G.items() if c % 3 == 2 or c // 3 == 2}
 dl = [r[:7] + [r[7] if len(r) > 7 else 0, tid[m.group(1)], bg[r[8]] if len(r) > 8 and isinstance(r[8], int) and r[8] < len(bg) else ''] for r in D.get('items') or [] for m in [re.search(r'-([A-Z]{4}\d{5})', r[0])] if m and m.group(1) in tid]
-out.sort(key=lambda r: r[1].lower()); dl.sort(key=lambda r: r[1].lower())
+RT = load('pub/ratings.json', {}); rn = lambda r: max([(RT.get(p) or [0, 0])[1] for p in (r[0], r[7]) if isinstance(p, str)] or [0])
+out.sort(key=lambda r: (-rn(r), r[1].lower())); dl.sort(key=lambda r: r[1].lower())   # 13.2.2: the best known first (the site's search shows them in this order)
 json.dump({'at': at, 'n': len(out) + len(dl), 'items': out + dl}, open('pub/store/vr.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 I = load('pub/store/index.json', {'kinds': {}}); I['kinds']['vr'] = {'n': len(out) + len(dl), 'sale': sum(1 for r in out + dl if (r[5] and r[5][2]) or (r[6] and r[6][2])), 'at': at, 'all': 1}; json.dump(I, open('pub/store/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('pages', n, 'failed', bad, 'in', round(time.time() - t0), 's; PS4 pages left', left, '| VR:', len(G), 'PS VR', sum(1 for c in G.values() if c % 3), 'PS VR2', sum(1 for c in G.values() if c // 3), '| list', len(out), '+', len(dl), 'add-ons | site', len(K), K)
