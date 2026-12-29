@@ -30,6 +30,12 @@ for pid, t in posts.items():
     root = pid.split('_00-')[0]
     for cand in BYN.get(nk(t), []):
         if cand and cand != pid and cand.split('_00-')[0] == root: ALT[pid] = cand; break
+# 29.12 (his «şübhəli qiymətlər var»): HALLOWEEN - DIGITAL DELUXE EDITION carried the number of «Halloween Bundle», another publisher's product;
+# when the number's own name in the sale list is a different one and exactly one product has the post's exact name, that one is read
+OWN = {x.get('id'): {nk(x.get(k)) for k in ('n', 'ntr', 'nua') if x.get(k)} for x in (D.get('items') or [])}
+for pid, t in posts.items():
+    c = [i for i in dict.fromkeys(BYN.get(nk(t), [])) if i]
+    if pid not in ALT and pid in OWN and nk(t) not in OWN[pid] and len(c) == 1: ALT[pid] = c[0]; print('another product:', t, pid, '->', c[0])
 print('posts read under their exact edition:', len(ALT))
 def one(pid):
     try: return pid, psx.lookup(ALT.get(pid, pid))
