@@ -13,8 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/editions.py
+      - run: python3 tools/edn.py
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/editions.json; git diff --cached --quiet && exit 0
+          git add pub/editions.json pub/ed pub/edask.json; git diff --cached --quiet && exit 0
           git commit -q -m "editions: versiyalara nə daxildir"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

@@ -72,10 +72,12 @@ def read(item):
         if m.group(2) is not None and m.group(3) is None: own = own or jstr(m.group(2)); continue   # this product's own edition (no list)
         nm = jstr(m.group(2) if m.group(2) is not None else m.group(5)); fl = m.group(3) if m.group(2) is not None else m.group(6); ty = m.group(4) or m.group(7)
         f = [jstr(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', fl or "")]
+        if not nm and len(f) > 1 and "" not in eds: eds[""] = f; continue   # 14.4: a product with contents and no edition name: its own list
         if nm and nm not in eds and not re.search(r"(?i)\b(trial|deneme|demo|beta|playtest)\b", nm): eds[nm] = [nm, ty, f]   # a free trial is not an edition
     m0 = re.search(r'"Product:' + re.escape(pid) + r'[^"]*":\{[^{}]*?"edition":\{"__typename":"ProductEdition","name":"((?:[^"\\]|\\.)*)"', h)
     if exact and m0: own = jstr(m0.group(1))
-    return sl, (title, own if exact else "", list(eds.values()))
+    o = eds.pop("", None)
+    return sl, (title, own if exact else "", list(eds.values()), o if exact else None)
 def pick(title, own, all_):
     if own and any(e[0] == own for e in all_): return own
     T = slugN(title).replace("-", " ")
@@ -90,11 +92,11 @@ got = 0
 with CF.ThreadPoolExecutor(6) as ex:
     for sl, r in ex.map(read, todo[:LIMIT]):
         if not r: continue
-        title, own, all_ = r
-        if not all_: OUT[sl] = {"e": "", "f": [], "all": [], "at": now, "v": 2}; continue
+        title, own, all_, o = r; ox = {"o": o} if o else {}   # o = the contents of this very product
+        if not all_: OUT[sl] = {"e": "", "f": [], "all": [], "at": now, "v": 2, **ox}; continue
         e = pick(title, own, all_); f = next((x[2] for x in all_ if x[0] == e), [])
-        OUT[sl] = {"e": e, "f": f, "all": sorted(all_, key=lambda x: {"STANDARD": 0, "PREMIUM": 2}.get(x[1], 1)), "at": now, "v": 2}; got += 1
+        OUT[sl] = {"e": e, "f": f, "all": sorted(all_, key=lambda x: {"STANDARD": 0, "PREMIUM": 2}.get(x[1], 1)), "at": now, "v": 2, **ox}; got += 1
         b = base(sl)   # the same editions for the game's base name, so every edition of it on the site finds them
-        if b != sl and not (OUT.get(b) or {}).get("all"): OUT[b] = dict(OUT[sl], e="")
+        if b != sl and not (OUT.get(b) or {}).get("all"): OUT[b] = {k: v for k, v in dict(OUT[sl], e="").items() if k != "o"}
 json.dump(OUT, open("pub/editions.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("editions:", len(todo), "to read,", got, "with editions;", sum(1 for x in OUT.values() if x.get("all")), "games in the file")
