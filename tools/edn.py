@@ -82,6 +82,12 @@ for sl in sorted(set(posts) | set(E)):
     if not fx and (E.get(sl) or {}).get("o") and EDW.search(t) and (me < 0 or A[me][1] == "STANDARD" and len(A[me][2]) < 2) and len(E[sl]["o"]) > 1: fx = lines(E[sl]["o"], nm)   # the store's own list of this very product
     if fx:
         A = [a for a in A if a[1] == "STANDARD"]; std = bool(re.search(r"(?i)standard", t)); A.append([edname(t), "STANDARD" if std else "PREMIUM", fx]); me = len(A) - 1
+    # 14.4.1 (his 01.01 00:09 picture): one game under its short name («Modern Warfare 4») is the game itself, and an edition of another game of the series is no «other edition» of this one
+    if me >= 0 and not any(r[0] == "g" for r in A[me][2]):
+        G = [r for r in A[me][2] if r[0] == "n"]
+        if len(G) == 1:
+            k = W.bare(G[0][3]); same = lambda r: r[0] == "n" and W.bare(r[3]) == k; cur = A[me]; A = [a for a in A if a is cur or any(same(r) for r in a[2])]
+            A = [[a[0], a[1], [["g", "Əsas oyun", "Основная игра", r[3]] if same(r) else r for r in a[2]]] for a in A if True]; me = [a[0] for a in A].index(cur[0])
     if A and sl in posts and me >= 0 and A[me][1] == "STANDARD" and len(A[me][2]) < 2 and re.search(r"(?i)\b(bundle|collection|pack)\b", t) and not fx: me = -1
     if A and not (sl in posts and me < 0 and re.search(r"(?i)\b(bundle|collection|pack)\b", t)): put(sl, me, A)
     elif sl in posts and EDW.search(t) and OK.get(sl) != 0: want.append((sl, t))
