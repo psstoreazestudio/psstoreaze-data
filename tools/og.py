@@ -112,10 +112,10 @@ def put(im, out):
     os.makedirs(os.path.dirname(out), exist_ok=True); tmp = out + '.new.jpg'; im.save(tmp, quality=86, optimize=True)
     if os.path.exists(out) and hashlib.md5(open(out, 'rb').read()).digest() == hashlib.md5(open(tmp, 'rb').read()).digest(): os.remove(tmp); return False
     os.replace(tmp, out); return True
-def top9(label, end=''):
+def top9(label, end='', en=False):
     """logo, the section's name in a yellow strip"""
     im = ground(land=30); dd = ImageDraw.Draw(im); lg = logo.resize((76, 76)); im.paste(lg, (36, 26), lg); hol.name(im, 124, 32, 50)
-    up = label.replace('i', 'İ').upper(); fs = 50; x0 = 470; x1 = W - 36; lt = end + '-dək' if end else ''; lw = dd.textlength(lt, font=F(30)) + 36 if lt else 0
+    up = label.upper() if en else label.replace('i', 'İ').upper(); fs = 50; x0 = 470; x1 = W - 36; lt = end + '-dək' if end else ''; lw = dd.textlength(lt, font=F(30)) + 36 if lt else 0
     while fs > 24 and dd.textlength(up, font=F(fs)) > x1 - x0 - 48 - (lw + 14 if lt else 0): fs -= 2
     dd.rounded_rectangle((x0, 24, x1, 104), radius=20, fill=(251, 191, 36))
     ctext(dd, x0 + 24 if lt else (x0 + x1) / 2, 64, up, F(fs), (17, 17, 17), 'lm' if lt else 'mm')
@@ -214,6 +214,35 @@ for slug, label, end, fl, (kind, its) in SEC:
     if r: ch.append(slug)
     if slug == 'endirim' and kind == 'g' and r is not None and os.path.isfile(o): shutil.copyfile(o, os.path.join(ROOT, 'pub/og.jpg'))   # psstoreaze.com itself shows the same readable prices
 print('og sections:', len(SEC), 'changed:', ch)
+
+# 01.01.2027: the link of a game's currency (/g/apex-legends-tr) had neither a picture nor a price → pub/og/c/<slug>.jpg: every pack with its price
+def slug9(n):
+    import unicodedata
+    n = unicodedata.normalize("NFD", str(n or "")); n = "".join(c for c in n if unicodedata.category(c) != "Mn").lower()
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", re.sub(r"[™®©]", "", n)))[:50] or "oyun"
+def curcard(it, out):
+    P = [x for x in it.get('pk') or [] if x.get('p')][:12]; r = REG[1] if re.search(r'\bukr?\b', str(it.get('t')), re.I) else REG[0]
+    if not P: return None
+    nm = re.sub(r'\s*\b(TR|UKR?)\b\s*$', '', str(it.get('n') or it.get('t')), flags=re.I); im, dd = top9(nm, en=True); y0, y1 = 128, H - 30
+    dd.rounded_rectangle((36, y0, W - 36, y1), radius=28, fill=(6, 26, 92), outline=(61, 123, 255), width=3); dd.rounded_rectangle((56, y0 + 16, W - 56, y0 + 72), radius=16, fill=r[3]); ctext(dd, W / 2, y0 + 44, r[1] + ', AZN', F(38), r[4])
+    cols = 1 if len(P) <= 4 else 2; rows = -(-len(P) // cols); a0, a1 = y0 + 82, y1 - 12; rh = (a1 - a0) / rows; cw = (W - 112) / cols
+    lab = lambda x: re.sub(r'\s*\((\+[^)]*?)\s*bonus\)', r' \1', str(x['a'])); pf = F(min(70, int(rh * .72))); fs = min(40, int(rh * .5))
+    while fs > 20 and any(dd.textlength(lab(x), font=F(fs)) > cw - dd.textlength(str(x['p']), font=pf) - 46 for x in P): fs -= 1
+    for n, x in enumerate(P):
+        c, w = n // rows, n % rows; xx = 56 + c * cw; y = a0 + w * rh
+        if w: dd.line((xx + 8, y, xx + cw - 8, y), fill=(42, 75, 176), width=2)
+        ctext(dd, xx + cw - 14, y + rh / 2, str(x['p']), pf, (255, 255, 255), 'rm'); ctext(dd, xx + 10, y + rh / 2, lab(x), F(fs), (214, 228, 250), 'lm')
+    return put(im, out)
+CC9 = []
+for sec in s.get('secs', []):
+    for it in sec.get('items', []):
+        if it.get('pk') and not (it.get('tr') or it.get('ua')):
+            try: curcard(it, os.path.join(ROOT, 'pub/og/c', slug9(it['t']) + '.jpg')); CC9.append(slug9(it['t']) + '.jpg')
+            except Exception as e: print('og cur', it.get('t'), e)
+if os.path.isdir(os.path.join(ROOT, 'pub/og/c')):
+    for f9 in os.listdir(os.path.join(ROOT, 'pub/og/c')):
+        if f9 not in CC9: os.remove(os.path.join(ROOT, 'pub/og/c', f9))
+print('og currency:', len(CC9))
 
 # 11.85 (his pick 45): a shared game link (psstoreaze.com/g/<game>) shows his own card, not the bare PS Store picture: the game's
 # cover on the left, its name, his TR / UKR prices and the sale end (or release day) on the right → pub/og/g/<slug>.jpg.
