@@ -15,6 +15,6 @@ jobs:
       - run: python3 tools/after.py
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/after.json; git diff --cached --quiet && exit 0
+          git add pub/after.json pub/old.json; git diff --cached --quiet && exit 0
           git commit -q -m "after: endirimdən sonrakı qiymətlər"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1

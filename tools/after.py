@@ -71,7 +71,25 @@ def build():
     return V, G, T, A
 def main():
     V, G, T, A = build(); O = {'at': int(time.time() * 1000), 'g': A, 'b': pairs(G)}
-    json.dump(O, open('pub/after.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('after', len(A), 'of', len(G), 'pairs', len(O['b']))
+    json.dump(O, open('pub/after.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('after', len(A), 'of', len(G), 'pairs', len(O['b'])); old(V, G, A)
+KEEPD = 150   # days a game stays in old.json after it left the sale list
+def old(V, G, A):
+    """01.01.2027 (his pick 101/3): pub/old.json, the games whose sale ended stay open from a link and the search with the price after the sale.
+    A game stays here when its post leaves vitrin.json; the site itself drops the ones it sells in another place at that moment"""
+    day = int(time.time() // 86400)
+    try: O = {slug(x['t']): x for x in J('old').get('items', [])}
+    except Exception: O = {}
+    for g in G:
+        s = slug(g['t']); a = A.get(s)
+        if not a:
+            if s in O: O[s]['at'] = day
+            continue
+        x = {q: v for q, v in g.items() if q not in ('to', 'pe', 'trp', 'uap', 'tr', 'ua', 'u', 'vf', 'pl')}
+        if a[0]: x['tr'] = str(a[0])
+        if a[1]: x['ua'] = str(a[1])
+        x['at'] = day; O[s] = x
+    L = [x for x in O.values() if day - int(x.get('at') or 0) <= KEEPD]; L.sort(key=lambda x: (-(x.get('pop') if isinstance(x.get('pop'), (int, float)) else 0), x['t']))
+    json.dump({'items': L}, open('pub/old.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('old', len(L))
 def keep(n, ok=False):
     """the n most wanted games for the time after the sale: Sony's best sellers of both stores first, then his own popularity mark. One post of a game (the cheapest standing edition)"""
     V, G, T, A = build(); R = {}

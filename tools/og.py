@@ -1,6 +1,6 @@
 # 10.48 link preview picture (pub/og.jpg, 1200×630) for WhatsApp / Instagram / Telegram: logo, the sale strip (name + last end date)
 # and the 4 most popular sale posters. Made by GitHub (og.yml) whenever pub/vitrin.json or pub/site.json changes.
-import json, os, re, datetime, hashlib, collections
+import json, os, re, datetime, hashlib, collections, io, shutil, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(R)
 F = lambda s: ImageFont.truetype(os.path.join(R, 'm800.ttf'), s)
@@ -63,12 +63,13 @@ for p in paths:
 def tree(im, x):  # the empty place on the right gets the lit tree
     if HK in ('ny', 'nyp') and x < W - 170: t = hol.art('tree', 300); im.paste(t, (max(x, W - t.width - 6), H - 330), t)
 tree(img, x)
-out = os.path.join(ROOT, 'pub/og.jpg'); tmp = out + '.new.jpg'
-img.save(tmp, quality=86, optimize=True)
-old = open(out, 'rb').read() if os.path.exists(out) else b''
-new = open(tmp, 'rb').read()
-if hashlib.md5(old).digest() == hashlib.md5(new).digest(): os.remove(tmp); print('og: same')
-else: os.replace(tmp, out); print('og: updated', name, last, len(paths))
+if not games:   # with a sale the home picture is the «endirim» card below
+    out = os.path.join(ROOT, 'pub/og.jpg'); tmp = out + '.new.jpg'
+    img.save(tmp, quality=86, optimize=True)
+    old = open(out, 'rb').read() if os.path.exists(out) else b''
+    new = open(tmp, 'rb').read()
+    if hashlib.md5(old).digest() == hashlib.md5(new).digest(): os.remove(tmp); print('og: same')
+    else: os.replace(tmp, out); print('og: updated', name, last, len(paths))
 
 # 11.23 (his wish 07.12 19:12): every section's link (psstoreaze.com/b/<name>) has its own preview picture: pub/og/<name>.jpg —
 # logo, a yellow strip with the section's name (and the sale's last day for Endirim) and that section's first 4 posters
@@ -103,19 +104,117 @@ def files(items, n=4):
         if os.path.isfile(f) and f not in o: o.append(f)
         if len(o) == n: break
     return o
+# 01.01.2027 (his 10:15 «qiyməti görünmür»): a section's link showed a small copy of the posters, the prices could not be read in a chat.
+# Now the prices themselves are drawn: services as two big price boards (TR / UKR), game sections as four covers with TR / UKR under each
+REG = (('tr', 'TR HESAB', 'TR', (225, 29, 72), (255, 255, 255)), ('ua', 'UKR HESAB', 'UKR', (250, 204, 21), (17, 17, 17)))
+def ctext(dd, x, y, t, f, fill, a='mm'): dd.text((x, y), t, font=f, fill=fill, anchor=a)
+def put(im, out):
+    os.makedirs(os.path.dirname(out), exist_ok=True); tmp = out + '.new.jpg'; im.save(tmp, quality=86, optimize=True)
+    if os.path.exists(out) and hashlib.md5(open(out, 'rb').read()).digest() == hashlib.md5(open(tmp, 'rb').read()).digest(): os.remove(tmp); return False
+    os.replace(tmp, out); return True
+def top9(label, end=''):
+    """logo, the section's name in a yellow strip"""
+    im = ground(land=30); dd = ImageDraw.Draw(im); lg = logo.resize((76, 76)); im.paste(lg, (36, 26), lg); hol.name(im, 124, 32, 50)
+    up = label.replace('i', 'İ').upper(); fs = 50; x0 = 470; x1 = W - 36; lt = end + '-dək' if end else ''; lw = dd.textlength(lt, font=F(30)) + 36 if lt else 0
+    while fs > 24 and dd.textlength(up, font=F(fs)) > x1 - x0 - 48 - (lw + 14 if lt else 0): fs -= 2
+    dd.rounded_rectangle((x0, 24, x1, 104), radius=20, fill=(251, 191, 36))
+    ctext(dd, x0 + 24 if lt else (x0 + x1) / 2, 64, up, F(fs), (17, 17, 17), 'lm' if lt else 'mm')
+    if lt: dd.rounded_rectangle((x1 - lw - 12, 38, x1 - 12, 90), radius=12, fill=(17, 17, 17)); ctext(dd, x1 - 12 - lw / 2, 64, lt, F(30), (251, 191, 36))
+    return im, dd
+def board(label, items, out):
+    """items: the posts of one service with their packages: {r, pk: [{a, p, g}]}"""
+    B = [(r, [x for it in items if it.get('r') == r[0] for x in it.get('pk') or [] if x.get('p')]) for r in REG]; B = [b for b in B if b[1]]
+    if not B: return None
+    im, dd = top9(label); gap = 24; bw = (W - 72 - gap * (len(B) - 1)) // len(B); y0, y1 = 128, H - 30
+    for i, (r, P) in enumerate(B):
+        x0 = 36 + i * (bw + gap); dd.rounded_rectangle((x0, y0, x0 + bw, y1), radius=28, fill=(6, 26, 92), outline=(61, 123, 255), width=3)
+        dd.rounded_rectangle((x0 + 20, y0 + 18, x0 + bw - 20, y0 + 74), radius=16, fill=r[3]); ctext(dd, x0 + bw / 2, y0 + 46, r[1] + (', AZN' if len(P) > 4 else ''), F(38), r[4])
+        a0, a1 = y0 + 88, y1 - 14; G = []; [G.append(x['g']) for x in P if x.get('g') and x['g'] not in G]; T = lambda a: re.sub(r'(\d+)\s*ayl\S*', r'\1 ay', str(a))
+        if G:   # PS Plus: levels down, months across
+            M = []; [M.append(T(x['a'])) for x in P if T(x['a']) not in M]; lc = 180; cw = (bw - 34 - lc) / len(M); hh = 46; rh = (a1 - a0 - hh) / len(G)
+            for m, t in enumerate(M): ctext(dd, x0 + 20 + lc + cw * (m + .5), a0 + hh / 2, t, F(32), (190, 210, 255))
+            for g, n in enumerate(G):
+                y = a0 + hh + rh * g; dd.line((x0 + 20, y, x0 + bw - 20, y), fill=(42, 75, 176), width=2); ctext(dd, x0 + 22, y + rh / 2, n, F(33), (255, 214, 10), 'lm')
+                for m, t in enumerate(M):
+                    q = next((x['p'] for x in P if x.get('g') == n and T(x['a']) == t), '')
+                    if q: ctext(dd, x0 + 20 + lc + cw * (m + .5), y + rh / 2, str(q), F(62 if len(str(q)) < 3 else 54), (255, 255, 255))
+            continue
+        cols = 1 if len(P) <= 4 else 2; rows = -(-len(P) // cols); rh = min(190, (a1 - a0) / rows); cw = (bw - 40) / cols; yy = a0 + (a1 - a0 - rh * rows) / 2
+        for n, x in enumerate(P):
+            c, w = n // rows, n % rows; xx = x0 + 20 + c * cw; y = yy + w * rh
+            if w: dd.line((xx + 6, y, xx + cw - 6, y), fill=(42, 75, 176), width=2)
+            if cols == 1:
+                f = F(min(110, int(rh * .62))); pt = str(x['p']); az = F(38); aw = dd.textlength('AZN', font=az); ctext(dd, xx + 8, y + rh / 2, T(x['a']), F(min(58, int(rh * .36))), (214, 228, 250), 'lm')
+                ctext(dd, xx + cw - 8 - aw - 12, y + rh / 2, pt, f, (255, 255, 255), 'rm'); ctext(dd, xx + cw - 8, y + rh / 2 + 14, 'AZN', az, (190, 210, 255), 'rm')
+            else: ctext(dd, xx + 6, y + rh / 2, str(x['a']), F(25), (190, 210, 255), 'lm'); ctext(dd, xx + cw - 10, y + rh / 2, str(x['p']), F(48), (255, 255, 255), 'rm')
+    if HK in ('ny', 'nyp'): hol.snow(im, 470, W - 36, 24)
+    return put(im, out)
+def sqc(u, z):
+    """a square picture: from the repo or the store"""
+    try:
+        q = fp(u) if not str(u).startswith('http') else ''; im = Image.open(q).convert('RGB') if q else Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u + '?w=440', headers={'User-Agent': 'Mozilla/5.0'}), timeout=25).read())).convert('RGB')
+    except Exception as e: print('og tile skip', u, e); return None
+    m = min(im.size); return im.crop(((im.width - m) // 2, 0, (im.width - m) // 2 + m, m)).resize((z, z), Image.LANCZOS)
+def tiles(label, end, items, out):
+    """four games of a section: the cover, its TR and UKR prices"""
+    L = []; seen_ = set()
+    for it in items:
+        if it.get('to') and (dmy(it.get('to')) or today) < today: continue
+        n = str(it.get('n') or it.get('t') or ''); pk = it.get('pk') or []
+        if pk and not (it.get('tr') or it.get('ua')):   # in-game currency: one tile a game, the cheapest pack of each store
+            r = 'ua' if re.search(r'\bUKR?\b', str(it.get('t'))) else 'tr'; q = [x for x in pk if x.get('p')]
+            if not q: continue
+            lo = min(q, key=lambda x: float(str(x['p']).replace(',', '.'))); n = re.sub(r'\s*\b(TR|UKR?|PS4|PS5)\b', '', str(it.get('t') or '')).strip().lower(); o = next((z for z in L if z['n'] == n), None)
+            if o: o[r] = str(lo['p']); continue
+            o = {'n': n, 'u': it.get('ps') or next((x.get('im') for x in pk if x.get('im')), '') or it.get('i'), 'lo': 1, r: str(lo['p'])}
+        else:
+            k = re.sub(r'\s*(PS4|PS5)\s*$', '', n).lower()
+            if k in seen_: continue
+            seen_.add(k); o = {'n': n, 'u': it.get('ps') or it.get('i'), 'tr': it.get('tr'), 'ua': it.get('ua')}
+        if o['u']: L.append(o)
+    L = L[:4]
+    if not L or not any(o.get('tr') or o.get('ua') for o in L): return None
+    im, dd = top9(label, end); n = len(L); g = 18; z = 268; w = min(430, (W - 72 - g * (n - 1)) // n); x = (W - w * n - g * (n - 1)) // 2; drawn = 0
+    for o in L:
+        c = sqc(o['u'], z if n > 2 else 290)
+        dd.rounded_rectangle((x, 126, x + w, H - 26), radius=26, fill=(6, 26, 92), outline=(61, 123, 255), width=3)
+        if c is not None: q = c.width; m = Image.new('L', (q, q), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, q, q), radius=20, fill=255); im.paste(c, (int(x + (w - q) / 2), 134), m); drawn += 1
+        R9 = [(r, o.get(r[0])) for r in REG if o.get(r[0]) not in (None, '')]; y0 = 134 + (c.width if c is not None else z) + 6; rh = (H - 32 - y0) / max(1, len(R9))
+        for i, (r, v_) in enumerate(R9):
+            y = y0 + rh * (i + .5); free = str(v_) == '0'
+            if free:
+                if i == 0: ctext(dd, x + w / 2, (y0 + H - 32) / 2, 'PULSUZ', F(44), (79, 226, 118))
+                continue
+            lw = dd.textlength(r[2], font=F(29)) + 22; dd.rounded_rectangle((x + 14, y - 24, x + 14 + lw, y + 24), radius=12, fill=r[3]); ctext(dd, x + 14 + lw / 2, y, r[2], F(29), r[4])
+            t = str(v_); suf = 'AZN' if not o.get('lo') and (w > 340 or max(len(str(q[1])) for q in R9) < 3) else '-dən' if o.get('lo') else ''
+            sw = dd.textlength(suf, font=F(26)) + 8 if suf else 0; f = 72
+            while f > 40 and any(dd.textlength(str(q[1]), font=F(f)) > w - (dd.textlength(q[0][2], font=F(29)) + 22) - 44 - sw for q in R9): f -= 2
+            ctext(dd, x + w - 16 - sw, y, t, F(f), (255, 255, 255), 'rm')
+            if suf: ctext(dd, x + w - 16, y + 12, suf, F(26), (190, 210, 255), 'rm')
+        x += w + g
+    if not drawn: return None
+    if HK in ('ny', 'nyp'): hol.snow(im, 470, W - 36, 24)
+    return put(im, out)
 SEC = []
-SEC.append(('endirim', name or 'Endirim', last.strftime('%d.%m.%Y') if last else '', files(pool + list(ex.get('games') or []))))
+SEC.append(('endirim', name or 'Endirim', last.strftime('%d.%m.%Y') if last else '', files(pool + list(ex.get('games') or [])), ('g', pool + list(ex.get('games') or []))))
 NM = {'pre': 'on-sifaris', 'new': 'yeni-oyunlar', 'ask': 'cox-sorusulan', 'all': 'oyunlar', 'a-cur': 'oyun-valyutasi'}
 for sec in s.get('secs', []):
     if sec.get('k') == 'rev' or not sec.get('items'): continue
     slug = NM.get(sec['id']) or re.sub(r'^[ca]-', '', sec['id'])
-    SEC.append((slug, sec.get('t') or slug, '', files(sec['items'])))
+    SEC.append((slug, sec.get('t') or slug, '', files(sec['items']), ('g', sec['items'])))
 svc = [x for x in v.get('svc', []) if x]
 for k, slug, label in (('plus', 'ps-plus', 'PS Plus'), ('ea', 'ea-play', 'EA Play'), ('bal', 'balans', 'Balans artımı'), ('oth', 'abunelikler', 'Abunəliklər')):
-    SEC.append((slug, label, '', files([x for x in svc if x.get('s') == k] + list(ex.get(k) or []))))
+    SEC.append((slug, label, '', files([x for x in svc if x.get('s') == k] + list(ex.get(k) or [])), ('s', [x for x in svc if x.get('s') == k and not x.get('sale')])))
 sale = [x for x in svc if x.get('s') == 'plus' and x.get('sale')]
-if sale and (dmy(sale[0].get('to')) or today) >= today: SEC.append(('ps-plus-endirim', 'PS Plus endirimi', sale[0].get('to') or '', files(sale + list(ex.get('plussale') or []))))
-ch = [slug for slug, label, end, fl in SEC if fl and card(label, end, fl, os.path.join(ROOT, 'pub/og', slug + '.jpg'))]
+if sale and (dmy(sale[0].get('to')) or today) >= today: SEC.append(('ps-plus-endirim', 'PS Plus endirimi', sale[0].get('to') or '', files(sale + list(ex.get('plussale') or [])), ('s', sale)))
+ch = []
+for slug, label, end, fl, (kind, its) in SEC:
+    o = os.path.join(ROOT, 'pub/og', slug + '.jpg'); r = None
+    try: r = board(label, its, o) if kind == 's' else tiles(label, end, its, o)
+    except Exception as e: print('og prices', slug, e)
+    if r is None and fl: r = card(label, end, fl, o)   # no prices to draw: the posters, as before
+    if r: ch.append(slug)
+    if slug == 'endirim' and kind == 'g' and r is not None and os.path.isfile(o): shutil.copyfile(o, os.path.join(ROOT, 'pub/og.jpg'))   # psstoreaze.com itself shows the same readable prices
 print('og sections:', len(SEC), 'changed:', ch)
 
 # 11.85 (his pick 45): a shared game link (psstoreaze.com/g/<game>) shows his own card, not the bare PS Store picture: the game's
