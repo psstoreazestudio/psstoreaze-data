@@ -233,12 +233,32 @@ def curcard(it, out):
         if w: dd.line((xx + 8, y, xx + cw - 8, y), fill=(42, 75, 176), width=2)
         ctext(dd, xx + cw - 14, y + rh / 2, str(x['p']), pf, (255, 255, 255), 'rm'); ctext(dd, xx + 10, y + rh / 2, lab(x), F(fs), (214, 228, 250), 'lm')
     return put(im, out)
-CC9 = []
+# 14.6.0 (his 01.01 13:09 «valyutaların öz səhifəsi yoxdur»): a currency is one page now, /valyuta/<name>: both accounts in one picture → pub/og/c/<name>.jpg. lk9 = the same words as api/_lk.js
+def lk9(n):
+    import unicodedata
+    n = re.sub('[ıi\u0307]', 'i', str(n or '').lower().replace('ə', 'e')); n = ''.join(c for c in unicodedata.normalize('NFD', n) if not '\u0300' <= c <= '\u036f'); return re.sub(r'-+$', '', re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', re.sub('[™®©]', '', n)))[:60]) or 'x'
+def curboth(nm, D, out):
+    A = [r for r in REG if D.get(r[0])]; key = lambda x: re.sub(r'\s+', ' ', str(x['a'])).strip().lower(); K = []; [K.append(key(x)) for r in A for x in D[r[0]] if key(x) not in K]; K = K[:9]
+    im, dd = top9(nm, en=True); y0, y1 = 128, H - 30; dd.rounded_rectangle((36, y0, W - 36, y1), radius=28, fill=(6, 26, 92), outline=(61, 123, 255), width=3); cw = 250; X = [W - 56 - cw * (len(A) - i) + cw / 2 for i in range(len(A))]
+    for r, x in zip(A, X): dd.rounded_rectangle((x - cw / 2 + 6, y0 + 14, x + cw / 2 - 6, y0 + 66), radius=15, fill=r[3]); ctext(dd, x, y0 + 40, r[1].split(' ')[0] + ', AZN', F(32), r[4])
+    a0, a1 = y0 + 74, y1 - 10; rh = min(96, (a1 - a0) / len(K)); a0 += (a1 - a0 - rh * len(K)) / 2; L = {key(x): re.sub(r'\s*\((\+[^)]*?)\s*bonus\)', r' \1', str(x['a'])) for r in A for x in D[r[0]]}; fs = min(40, int(rh * .56)); mw = X[0] - cw / 2 - 76
+    while fs > 20 and any(dd.textlength(L[k], font=F(fs)) > mw for k in K): fs -= 1
+    for n, k in enumerate(K):
+        y = a0 + n * rh
+        if n: dd.line((56, y, W - 56, y), fill=(42, 75, 176), width=2)
+        ctext(dd, 62, y + rh / 2, L[k], F(fs), (214, 228, 250), 'lm')
+        for r, x in zip(A, X): q = next((z['p'] for z in D[r[0]] if key(z) == k), ''); ctext(dd, x, y + rh / 2, str(q or '–'), F(min(66, int(rh * .86))), (255, 255, 255))
+    return put(im, out)
+CC9 = []; CB9 = {}
 for sec in s.get('secs', []):
     for it in sec.get('items', []):
         if it.get('pk') and not (it.get('tr') or it.get('ua')):
             try: curcard(it, os.path.join(ROOT, 'pub/og/c', slug9(it['t']) + '.jpg')); CC9.append(slug9(it['t']) + '.jpg')
             except Exception as e: print('og cur', it.get('t'), e)
+            if 'cur' in str(sec.get('id')) + str(sec.get('auto') or ''): nm9 = re.sub(r'\s+(TR|UKR)$', '', str(it.get('n') or it.get('t')), flags=re.I); CB9.setdefault(lk9(nm9), [nm9, {}])[1]['ua' if re.search(r':ua$|\bUKR$', str(it.get('k') or '') + ' ' + str(it.get('t') or '').strip(), re.I) else 'tr'] = [x for x in it['pk'] if x.get('p')]
+for k9, (nm9, D9) in CB9.items():
+    try: curboth(nm9, D9, os.path.join(ROOT, 'pub/og/c', k9 + '.jpg')); CC9.append(k9 + '.jpg')
+    except Exception as e: print('og curboth', k9, e)
 if os.path.isdir(os.path.join(ROOT, 'pub/og/c')):
     for f9 in os.listdir(os.path.join(ROOT, 'pub/og/c')):
         if f9 not in CC9: os.remove(os.path.join(ROOT, 'pub/og/c', f9))
