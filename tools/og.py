@@ -147,7 +147,6 @@ def board(label, items, out):
                 f = F(min(110, int(rh * .62))); pt = str(x['p']); az = F(38); aw = dd.textlength('AZN', font=az); ctext(dd, xx + 8, y + rh / 2, T(x['a']), F(min(58, int(rh * .36))), (214, 228, 250), 'lm')
                 ctext(dd, xx + cw - 8 - aw - 12, y + rh / 2, pt, f, (255, 255, 255), 'rm'); ctext(dd, xx + cw - 8, y + rh / 2 + 14, 'AZN', az, (190, 210, 255), 'rm')
             else: ctext(dd, xx + 6, y + rh / 2, str(x['a']), F(25), (190, 210, 255), 'lm'); ctext(dd, xx + cw - 10, y + rh / 2, str(x['p']), F(48), (255, 255, 255), 'rm')
-    if HK in ('ny', 'nyp'): hol.snow(im, 470, W - 36, 24)
     return put(im, out)
 def sqc(u, z):
     """a square picture: from the repo or the store"""
@@ -193,7 +192,6 @@ def tiles(label, end, items, out):
             if suf: ctext(dd, x + w - 16, y + 12, suf, F(26), (190, 210, 255), 'rm')
         x += w + g
     if not drawn: return None
-    if HK in ('ny', 'nyp'): hol.snow(im, 470, W - 36, 24)
     return put(im, out)
 SEC = []
 SEC.append(('endirim', name or 'Endirim', last.strftime('%d.%m.%Y') if last else '', files(pool + list(ex.get('games') or [])), ('g', pool + list(ex.get('games') or []))))
