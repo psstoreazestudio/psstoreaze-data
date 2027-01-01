@@ -106,7 +106,7 @@ def files(items, n=4):
     return o
 # 01.01.2027 (his 10:15 «qiyməti görünmür»): a section's link showed a small copy of the posters, the prices could not be read in a chat.
 # Now the prices themselves are drawn: services as two big price boards (TR / UKR), game sections as four covers with TR / UKR under each
-REG = (('tr', 'TR HESAB', 'TR', (225, 29, 72), (255, 255, 255)), ('ua', 'UKR HESAB', 'UKR', (250, 204, 21), (17, 17, 17)))
+REG = (('tr', 'TR HESABI ÜÇÜN', 'TR', (225, 29, 72), (255, 255, 255)), ('ua', 'UKR HESABI ÜÇÜN', 'UKR', (250, 204, 21), (17, 17, 17)))
 def ctext(dd, x, y, t, f, fill, a='mm'): dd.text((x, y), t, font=f, fill=fill, anchor=a)
 def put(im, out):
     os.makedirs(os.path.dirname(out), exist_ok=True); tmp = out + '.new.jpg'; im.save(tmp, quality=86, optimize=True)
@@ -128,7 +128,7 @@ def board(label, items, out):
     im, dd = top9(label); gap = 24; bw = (W - 72 - gap * (len(B) - 1)) // len(B); y0, y1 = 128, H - 30
     for i, (r, P) in enumerate(B):
         x0 = 36 + i * (bw + gap); dd.rounded_rectangle((x0, y0, x0 + bw, y1), radius=28, fill=(6, 26, 92), outline=(61, 123, 255), width=3)
-        dd.rounded_rectangle((x0 + 20, y0 + 18, x0 + bw - 20, y0 + 74), radius=16, fill=r[3]); ctext(dd, x0 + bw / 2, y0 + 46, r[1] + (', AZN' if len(P) > 4 else ''), F(38), r[4])
+        dd.rounded_rectangle((x0 + 20, y0 + 18, x0 + bw - 20, y0 + 74), radius=16, fill=r[3]); ctext(dd, x0 + bw / 2, y0 + 46, r[1] + (', AZN' if len(P) > 4 else ''), F(36), r[4])
         a0, a1 = y0 + 88, y1 - 14; G = []; [G.append(x['g']) for x in P if x.get('g') and x['g'] not in G]; T = lambda a: re.sub(r'(\d+)\s*ayl\S*', r'\1 ay', str(a))
         if G:   # PS Plus: levels down, months across
             M = []; [M.append(T(x['a'])) for x in P if T(x['a']) not in M]; lc = 180; cw = (bw - 34 - lc) / len(M); hh = 46; rh = (a1 - a0 - hh) / len(G)
