@@ -60,6 +60,18 @@ def pairs(G):
 def build():
     V = J('vitrin'); G = [g for g in V.get('games', []) if g.get('t')]; PC = J('pricecheck').get('items', {}); T = {}
     for p in PC.values(): T.setdefault(p.get('t'), p)
+    # 01.01.2027 (his 10:31 «niyə bilinmir»): 26 posts had no store number, one of a newer kind (EB / UB / HB) or another edition's: the same
+    # game stands in the store's own sale list under the very same name, its full price is read there
+    nk = lambda t: re.sub(r'[^a-z0-9]+', ' ', re.sub(r'\b(ps4|ps5|for)\b', ' ', re.sub(r"[™®©]", '', str(t or '').lower()).replace('’', "'"))).strip()
+    try: BYN = {}; [BYN.setdefault(nk(x.get('n')), []).append(x) for x in J('deals').get('items', [])]
+    except Exception: BYN = {}
+    onsale = lambda p: bool(p) and any(p.get(r) and p[r][1] > 0 and p[r][0] > p[r][1] * 1.08 for r in ('tr', 'ua'))
+    for g in G:
+        if onsale(T.get(g['t'])): continue
+        H = BYN.get(nk(g.get('n') or g['t'])) or []; H = [x for x in H if pf(x) & pf(g)] or H
+        if not H: continue
+        x = max(H, key=lambda x: len(pf(x) & pf(g))); q = {r: [num(x[r].get('b')), num(x[r].get('p')), 0, 0] if isinstance(x.get(r), dict) else 0 for r in ('tr', 'ua')}
+        if onsale(q): T[g['t']] = q
     C = {}
     for r in ('tr', 'ua'): C[r] = curve([(T[g['t']][r][1], num(g.get(r))) for g in G if g['t'] in T and T[g['t']].get(r) and T[g['t']][r][1] > 0 and num(g.get(r))])
     A = {}

@@ -5,7 +5,7 @@
 import re, time, urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.8"}
 LOC = {'tr': 'en-tr', 'ua': 'uk-ua'}
-IDRE = re.compile(r'(?:EP|UP|HP|JP)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}')
+IDRE = re.compile(r'(?:EP|UP|HP|JP|EB|UB|HB|JB)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}')
 def get(url, tries=4):
     # the store slows a quick reader down (429 / 403 / timeouts on the first full night run, 15.12): wait longer each time
     for k in range(tries):

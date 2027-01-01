@@ -21,7 +21,7 @@ def over(to):  # a sale on D ends 03:59 Baku of D
     import calendar
     return calendar.timegm((int(m[3]), int(m[2]), int(m[1]), 0, 0, 0)) - 1 < time.time()
 def pid(g):
-    m = re.search(r'(?:EP|UP|HP|JP)\d{4}-([A-Z]{4}\d{5}_00-[A-Z0-9]{16})', str(g.get('pid') or g.get('lgs') or '')); return m and m.group(1)
+    m = re.search(r'(?:EP|UP|HP|JP|EB|UB|HB|JB)\d{4}-([A-Z]{4}\d{5}_00-[A-Z0-9]{16})', str(g.get('pid') or g.get('lgs') or '')); return m and m.group(1)
 def lost(a, b, to=''):
     K = set(key(x) for x in b); I = set(filter(None, (pid(x) for x in b)))
     return [x for x in a if key(x) and key(x) not in K and not (pid(x) and pid(x) in I) and not over(x.get('pe') or x.get('to') or to)]

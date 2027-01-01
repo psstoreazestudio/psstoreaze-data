@@ -7,7 +7,7 @@ import json, os, re, sys, time, datetime
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import psx
-R = re.compile(r'(?:EP|UP|HP|JP)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}')
+R = re.compile(r'(?:EP|UP|HP|JP|EB|UB|HB|JB)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}')
 def load(p, d):
     try: return json.load(open(os.path.join(ROOT, p)))
     except Exception: return d

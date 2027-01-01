@@ -82,7 +82,7 @@ for k, a in T.items():
 print('paired TR + UA numbers:', paired)
 try:
     import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import psx
-    R = re.compile(r'(?:EP|UP|HP|JP)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}'); have = set(A) | {a.get('uaid') for a in A.values() if a.get('uaid')}; want = {}
+    R = re.compile(r'(?:EP|UP|HP|JP|EB|UB|HB|JB)\d{4}-[A-Z]{4}\d{5}_00-[A-Z0-9]{16}'); have = set(A) | {a.get('uaid') for a in A.values() if a.get('uaid')}; want = {}
     V = json.load(open(os.path.join(ROOT, 'pub/vitrin.json'))); S = json.load(open(os.path.join(ROOT, 'pub/site.json')))
     for g in (V.get('games') or []) + [i for x in (S.get('secs') or []) for i in (x.get('items') or [])]:
         m = R.search(str(g.get('pid') or g.get('lgs') or ''))
