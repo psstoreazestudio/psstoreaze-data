@@ -300,7 +300,12 @@ def cover(g):
         try: return Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(ps + '?w=720', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())).convert('RGB'), ps
         except Exception as e: print('og g skip', g.get('t'), e)
     return None, ''
-def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + the PS Plus price under each store's price  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
+LDT = {'az': lambda e: e + '-dək', 'ru': lambda e: 'до ' + e, 'en': lambda e: 'until ' + e}; LPP = {'az': 'PS Plus varsa: ', 'ru': 'С PS Plus: ', 'en': 'With PS Plus: '}
+def dbar(im, t, x0, w, y):  # the yellow line with the last day; a longer word is made to fit
+    dd = ImageDraw.Draw(im); f = 32
+    while f > 22 and dd.textlength(t, font=F(f)) > w - 20: f -= 1
+    tw = dd.textlength(t, font=F(f)); dd.rounded_rectangle((x0, y, x0 + w, y + 56), radius=14, fill=(251, 191, 36)); dd.text((x0 + (w - tw) / 2, y + 9 + (32 - f) * .6), t, font=F(f), fill=(17, 17, 17))
+def sq(cv, tr, ua, end, S=600, trp=None, uap=None, lg='az'):  # 12.36.13 (his 22:49): + the PS Plus price under each store's price  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
     im=ground(S,S,120) if HK else Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
     for y in range(0 if HK else S):
         q=y/S; dd.line([(0,y),(S,y)], fill=(int(8+10*q),int(18+30*q),int(48-10*q)))
@@ -326,7 +331,7 @@ def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + t
             while pf>50 and dd.textlength(pt,font=F(pf))>w-20: pf-=6
             pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
         if pv:
-            pl='PS Plus varsa: '+str(pv)+' AZN'; ps_=32
+            pl=LPP[lg]+str(pv)+' AZN'; ps_=32
             while ps_>20 and dd.textlength(pl,font=F(ps_))>w-24: ps_-=2
             plw=dd.textlength(pl,font=F(ps_)); dd.rounded_rectangle((x0+12,y+bh-56,x0+w-12,y+bh-12),radius=12,fill=(255,214,10)); dd.text((x0+(w-plw)/2,y+bh-54+(40-ps_*1.2)/2),pl,font=F(ps_),fill=(17,17,17))
         else:
@@ -334,7 +339,7 @@ def sq(cv, tr, ua, end, S=600, trp=None, uap=None):  # 12.36.13 (his 22:49): + t
         y+=bh+14
     if HK in ('ny','nyp'): hol.snow(im, x0, x0+w, 20)
     if end:
-        t=end+'-dək'; tw=dd.textlength(t,font=F(32)); dd.rounded_rectangle((x0,y,x0+w,y+56),radius=14,fill=(251,191,36)); dd.text((x0+(w-tw)/2,y+9),t,font=F(32),fill=(17,17,17))
+        dbar(im, LDT[lg](end), x0, w, y)
     return im
 
 # a new holiday redraws every card: the store covers are read side by side, not one after another
@@ -348,7 +353,7 @@ for g, end, rel in allg:
     t = g.get('t')
     if not t or not (g.get('tr') or g.get('ua')) or slugN(t) in _sn: continue
     _sn.add(slugN(t)); src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or ''); sl = slugN(t)
-    if src and not (GH.get(sl) == hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK]).encode()).hexdigest()[:12] and os.path.exists(os.path.join(ROOT, 'pub/og/g', sl + '.jpg'))): _need.append(g)
+    if src and not (GH.get(sl) == hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12] and os.path.exists(os.path.join(ROOT, 'pub/og/g', sl + '.jpg'))): _need.append(g)
 with cf.ThreadPoolExecutor(10) as ex_: list(ex_.map(pre, _need))
 seen = set()
 for g, end, rel in allg:
@@ -358,7 +363,7 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK]).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
     if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
     cv, _ = CV.pop(id(g), None) or cover(g)
@@ -392,6 +397,8 @@ for g, end, rel in allg:
     if note: y += 4; lw = dd.textlength(note, font=F(30)); dd.rounded_rectangle((x0, y, x0 + lw + 36, y + 50), radius=12, fill=(251, 191, 36)); dd.text((x0 + 18, y + 8), note, font=F(30), fill=(17, 17, 17))
     os.makedirs(os.path.dirname(out), exist_ok=True); im.save(out, quality=82, optimize=True)
     so = os.path.join(ROOT, 'pub/og/s', sl + '.jpg'); os.makedirs(os.path.dirname(so), exist_ok=True); sq(cv, g.get('tr'), g.get('ua'), end, trp=g.get('trp'), uap=g.get('uap')).save(so, quality=84, optimize=True)
+    if g.get('trp') or g.get('uap'):  # 02.01.2027: words stand between its prices too, so it is drawn whole in Russian and English
+        for lg in ('ru', 'en'): lo = os.path.join(ROOT, 'pub/og/l', lg + '-g-' + sl + '.jpg'); os.makedirs(os.path.dirname(lo), exist_ok=True); sq(cv, g.get('tr'), g.get('ua'), end, trp=g.get('trp'), uap=g.get('uap'), lg=lg).save(lo, quality=84, optimize=True)
     GH[sl] = sig; made += 1
 for k in list(GH):
     if k not in keep:
@@ -400,5 +407,16 @@ for k in list(GH):
         except Exception: pass
         try: os.remove(os.path.join(ROOT, 'pub/og/s', k + '.jpg'))
         except Exception: pass
+# 02.01.2027 (his pick 107/6): the last day in Russian and English: only the place of the date (304..592 × 512..592), the site puts it on the square card (api/_jpx.js); the same ground and the same quality, so the blocks fit
+LD = os.path.join(ROOT, 'pub/og/l'); os.makedirs(LD, exist_ok=True); _ends = sorted({e for g, e, r_ in allg if e and slugN(g.get('t')) in GH}); _want = set()
+_gr = ground(600, 600, 120) if HK else Image.new('RGB', (600, 600))
+if not HK:
+    for y_ in range(600): q_ = y_ / 600; ImageDraw.Draw(_gr).line([(0, y_), (600, y_)], fill=(int(8 + 10 * q_), int(18 + 30 * q_), int(48 - 10 * q_)))
+for e_ in _ends:
+    for lg in ('ru', 'en'):
+        t_ = _gr.copy(); dbar(t_, LDT[lg](e_), 308, 274, 524); fn = lg + '-' + e_ + '.jpg'; _want.add(fn); b_ = io.BytesIO(); t_.crop((304, 512, 592, 592)).save(b_, 'JPEG', quality=84); fp_ = os.path.join(LD, fn)
+        if not os.path.exists(fp_) or open(fp_, 'rb').read() != b_.getvalue(): open(fp_, 'wb').write(b_.getvalue())
+for fn in os.listdir(LD):
+    if fn not in _want and not (re.match(r'(ru|en)-g-(.+)\.jpg$', fn) and fn[5:-4] in GH and any(slugN(g.get('t')) == fn[5:-4] and (g.get('trp') or g.get('uap')) for g, _, _ in allg)): os.remove(os.path.join(LD, fn))
 json.dump(GH, open(GI, 'w'), separators=(',', ':'))
 print('og games:', made, 'made,', len(GH), 'in all')
