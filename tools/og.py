@@ -3,7 +3,7 @@
 import json, os, re, datetime, hashlib, collections, io, shutil, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(R)
-F = lambda s: ImageFont.truetype(os.path.join(R, 'm800.ttf'), s)
+F = lambda s, t='': ImageFont.truetype(os.path.join(R, 'm800c.ttf' if re.search('[\u0400-\u04ff]', t) else 'm800.ttf'), s)  # m800 has no Russian letters, m800c has
 v = json.load(open(os.path.join(ROOT, 'pub/vitrin.json'))); s = json.load(open(os.path.join(ROOT, 'pub/site.json')))
 def dmy(x):
     m = re.match(r'^(\d{1,2})\.(\d{1,2})\.(\d{4})$', str(x or ''))
@@ -303,8 +303,8 @@ def cover(g):
 LDT = {'az': lambda e: e + '-dək', 'ru': lambda e: 'до ' + e, 'en': lambda e: 'until ' + e}; LPP = {'az': 'PS Plus varsa: ', 'ru': 'С PS Plus: ', 'en': 'With PS Plus: '}
 def dbar(im, t, x0, w, y):  # the yellow line with the last day; a longer word is made to fit
     dd = ImageDraw.Draw(im); f = 32
-    while f > 22 and dd.textlength(t, font=F(f)) > w - 20: f -= 1
-    tw = dd.textlength(t, font=F(f)); dd.rounded_rectangle((x0, y, x0 + w, y + 56), radius=14, fill=(251, 191, 36)); dd.text((x0 + (w - tw) / 2, y + 9 + (32 - f) * .6), t, font=F(f), fill=(17, 17, 17))
+    while f > 22 and dd.textlength(t, font=F(f, t)) > w - 20: f -= 1
+    tw = dd.textlength(t, font=F(f, t)); dd.rounded_rectangle((x0, y, x0 + w, y + 56), radius=14, fill=(251, 191, 36)); dd.text((x0 + (w - tw) / 2, y + 9 + (32 - f) * .6), t, font=F(f, t), fill=(17, 17, 17))
 def sq(cv, tr, ua, end, S=600, trp=None, uap=None, lg='az'):  # 12.36.13 (his 22:49): + the PS Plus price under each store's price  # 11.99.28 (his 19:54 «Et»): WhatsApp shows a small square — the whole card is a square, prices huge
     im=ground(S,S,120) if HK else Image.new('RGB',(S,S)); dd=ImageDraw.Draw(im)
     for y in range(0 if HK else S):
@@ -332,8 +332,8 @@ def sq(cv, tr, ua, end, S=600, trp=None, uap=None, lg='az'):  # 12.36.13 (his 22
             pw=dd.textlength(pt,font=F(pf)); dd.text((x0+(w-pw)/2,y+74),pt,font=F(pf),fill=(255,255,255))
         if pv:
             pl=LPP[lg]+str(pv)+' AZN'; ps_=32
-            while ps_>20 and dd.textlength(pl,font=F(ps_))>w-24: ps_-=2
-            plw=dd.textlength(pl,font=F(ps_)); dd.rounded_rectangle((x0+12,y+bh-56,x0+w-12,y+bh-12),radius=12,fill=(255,214,10)); dd.text((x0+(w-plw)/2,y+bh-54+(40-ps_*1.2)/2),pl,font=F(ps_),fill=(17,17,17))
+            while ps_>20 and dd.textlength(pl,font=F(ps_, pl))>w-40: ps_-=2
+            plw=dd.textlength(pl,font=F(ps_, pl)); dd.rounded_rectangle((x0+12,y+bh-56,x0+w-12,y+bh-12),radius=12,fill=(255,214,10)); dd.text((x0+(w-plw)/2,y+bh-54+(40-ps_*1.2)/2),pl,font=F(ps_, pl),fill=(17,17,17))
         else:
             aw=dd.textlength('AZN',font=F(34)); dd.text((x0+(w-aw)/2,y+bh-50),'AZN',font=F(34),fill=(190,205,230))
         y+=bh+14
@@ -353,7 +353,7 @@ for g, end, rel in allg:
     t = g.get('t')
     if not t or not (g.get('tr') or g.get('ua')) or slugN(t) in _sn: continue
     _sn.add(slugN(t)); src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or ''); sl = slugN(t)
-    if src and not (GH.get(sl) == hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12] and os.path.exists(os.path.join(ROOT, 'pub/og/g', sl + '.jpg'))): _need.append(g)
+    if src and not (GH.get(sl) == hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L3' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12] and os.path.exists(os.path.join(ROOT, 'pub/og/g', sl + '.jpg'))): _need.append(g)
 with cf.ThreadPoolExecutor(10) as ex_: list(ex_.map(pre, _need))
 seen = set()
 for g, end, rel in allg:
@@ -363,7 +363,7 @@ for g, end, rel in allg:
     seen.add(slugN(t))
     src = (str(g.get('i') or '') if poster_ok(g) else '') or (g.get('ps') or '')
     if not src: continue
-    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12]
+    sl = slugN(t); sig = hashlib.md5(json.dumps([t, g.get('tr'), g.get('ua'), g.get('trp'), g.get('uap'), end, rel, src, 'v6' + HK + ('L3' if g.get('trp') or g.get('uap') else '')]).encode()).hexdigest()[:12]
     out = os.path.join(ROOT, 'pub/og/g', sl + '.jpg')
     if GH.get(sl) == sig and os.path.exists(out) and os.path.exists(os.path.join(ROOT, 'pub/og/s', sl + '.jpg')): keep[sl] = sig; continue
     cv, _ = CV.pop(id(g), None) or cover(g)
