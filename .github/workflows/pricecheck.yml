@@ -17,7 +17,7 @@ jobs:
       - run: python3 tools/after.py || true
       - run: |
           git config user.name "psstoreaze-bot"; git config user.email "bot@psstoreaze.com"
-          git add pub/pricecheck.json pub/changes.json pub/after.json
+          git add pub/pricecheck.json pub/changes.json pub/after.json pub/old.json
           git diff --cached --quiet && exit 0
           git commit -m "pricecheck: saytdakı oyunların gecə qiymət yoxlanışı"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done; exit 1
+          for i in 1 2 3; do git pull --rebase --autostash -q -X theirs && git push -q && exit 0; sleep 3; done; exit 1
